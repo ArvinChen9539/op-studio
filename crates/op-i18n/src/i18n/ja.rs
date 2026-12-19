@@ -24,6 +24,7 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "toolbar.select" => "選択",
         "toolbar.text" => "テキスト",
         "toolbar.frame" => "フレーム",
+        "toolbar.create3d" => "3D 図形を作成",
         "toolbar.hand" => "ハンド",
         "toolbar.undo" => "元に戻す",
         "toolbar.redo" => "やり直す",

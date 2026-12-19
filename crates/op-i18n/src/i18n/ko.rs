@@ -24,6 +24,7 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "toolbar.select" => "선택",
         "toolbar.text" => "텍스트",
         "toolbar.frame" => "프레임",
+        "toolbar.create3d" => "3D 도형 만들기",
         "toolbar.hand" => "손",
         "toolbar.undo" => "실행 취소",
         "toolbar.redo" => "다시 실행",

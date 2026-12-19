@@ -249,6 +249,7 @@ pub struct VisibleSections {
     /// the NEXT value (`!checked`). Ignored for non-toggle widgets.
     pub widget_checked: bool,
     pub image: bool,
+    pub model3d: bool,
     /// Whether the selected image carries optional video metadata.
     pub video: bool,
     /// Generator section rows, when the selection is a generator frame.
@@ -304,6 +305,7 @@ impl VisibleSections {
         icon: false,
         widget: None,
         widget_checked: false,
+        model3d: false,
         image: false,
         video: false,
         generator: None,

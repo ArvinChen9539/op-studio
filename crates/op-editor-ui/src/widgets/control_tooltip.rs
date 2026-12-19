@@ -47,6 +47,7 @@ fn tool_hint(button: ToolbarHover, rect: Rect) -> Option<ControlHint> {
         ToolbarHover::Tool(Tool::Frame) => ("toolbar.frame", Some("F")),
         ToolbarHover::Tool(_) => return None,
         ToolbarHover::ShapeSlot => ("shapes.shapeTools", None),
+        ToolbarHover::Action(Create3d) => ("toolbar.create3d", None),
         ToolbarHover::Action(Undo) => ("toolbar.undo", desktop("⌘Z", "Ctrl+Z")),
         ToolbarHover::Action(Redo) => ("toolbar.redo", desktop("⇧⌘Z", "Ctrl+Shift+Z")),
         ToolbarHover::Action(ToggleVariablesPanel) => {
@@ -444,7 +445,8 @@ mod tests {
             assert!(rect.origin.x > point.x);
             assert!(rect.origin.x + rect.size.x <= viewport.x);
         }
-        assert_eq!(keys.len(), 10);
+        assert!(keys.contains(&"toolbar.create3d"));
+        assert_eq!(keys.len(), 11);
         state.editor_ui.touch = true;
         assert!(!visible(&state.editor_ui, 2000));
         state.editor_ui.touch = false;

@@ -3189,6 +3189,7 @@ name = "jian-ui"
 version = "0.1.4"
 dependencies = [
  "bitflags 2.11.1",
+ "image",
  "jian-a11y",
  "jian-core",
  "jian-gpu",
@@ -4897,6 +4898,7 @@ dependencies = [
  "jian-core",
  "jian-ops-schema",
  "jian-widgets",
+ "miniz_oxide",
  "op-ai",
  "op-i18n",
  "op-orchestrator",

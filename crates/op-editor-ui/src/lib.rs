@@ -53,6 +53,7 @@ pub mod preview_assets;
 // including the dirty host crates that must not be edited.
 pub use jian_scene::{layout_scene, layout_scene_hit};
 pub use op_editor_core::scene_vars;
+pub mod glb_export;
 pub mod scene_bounds;
 pub mod shader_clock;
 pub mod svg_export;

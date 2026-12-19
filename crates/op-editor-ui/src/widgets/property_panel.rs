@@ -358,6 +358,7 @@ impl PropertyPanel {
             widget: self.snapshot.widget.as_ref().map(|w| w.kind),
             widget_checked: self.snapshot.widget.as_ref().is_some_and(|w| w.checked),
             image: caps.image && self.snapshot.is_image_node,
+            model3d: self.snapshot.model3d.is_some(),
             video: caps.image && self.snapshot.video.is_some(),
             generator: self.snapshot.generator.as_ref().map(|g| g.rows()),
             image_warning: caps.image

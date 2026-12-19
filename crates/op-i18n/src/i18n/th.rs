@@ -24,6 +24,7 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "toolbar.select" => "เลือก",
         "toolbar.text" => "ข้อความ",
         "toolbar.frame" => "เฟรม",
+        "toolbar.create3d" => "สร้างรูปทรง 3 มิติ",
         "toolbar.hand" => "มือ",
         "toolbar.undo" => "เลิกทำ",
         "toolbar.redo" => "ทำซ้ำ",

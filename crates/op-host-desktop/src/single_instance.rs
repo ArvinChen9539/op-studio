@@ -74,6 +74,11 @@ pub struct PrimaryHandle {
 /// with two accounts via two `HOME` directories); release builds keep the
 /// fixed port so end users always get single-instance behaviour.
 fn instance_port() -> u16 {
+    // A stage launched explicitly for modeling can run alongside a 2D
+    // document without replacing that document through the forwarding port.
+    if std::env::args_os().any(|arg| arg == "--3d-stage") {
+        return INSTANCE_PORT + 1;
+    }
     #[cfg(any(test, debug_assertions))]
     {
         let configured = std::env::var("OPENPENCIL_DEV_INSTANCE_PORT").ok();

@@ -157,6 +157,17 @@ impl Widget for PropertyPanel {
             y,
             w,
         );
+        if let Some(model) = self.snapshot.model3d.as_ref() {
+            y += crate::widgets::property_panel_3d::paint(
+                cx,
+                &self.theme,
+                model,
+                self.locale,
+                x,
+                y,
+                w,
+            );
+        }
         let flex_section_y = y;
         if caps.flex_layout {
             y = crate::widgets::property_panel_flex::paint_flex_section(

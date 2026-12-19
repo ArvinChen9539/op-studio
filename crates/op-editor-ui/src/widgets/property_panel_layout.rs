@@ -263,6 +263,9 @@ pub fn action_button_rects_with_fill_picker(
     }
     y += SECTION_GAP;
 
+    if visible.model3d {
+        y += super::property_panel_3d::push_actions(&mut out, x0, y, w);
+    }
     if visible.flex_layout {
         y += SECTION_HEADER_HEIGHT;
         crate::widgets::property_panel_flex::push_flex_action_rects(

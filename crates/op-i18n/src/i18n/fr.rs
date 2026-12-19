@@ -24,6 +24,7 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "toolbar.select" => "Sélection",
         "toolbar.text" => "Texte",
         "toolbar.frame" => "Cadre",
+        "toolbar.create3d" => "Créer une forme 3D",
         "toolbar.hand" => "Main",
         "toolbar.undo" => "Annuler",
         "toolbar.redo" => "Rétablir",

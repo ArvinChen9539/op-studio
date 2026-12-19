@@ -24,6 +24,7 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "toolbar.select" => "Chọn",
         "toolbar.text" => "Văn bản",
         "toolbar.frame" => "Khung",
+        "toolbar.create3d" => "Tạo hình 3D",
         "toolbar.hand" => "Bàn tay",
         "toolbar.undo" => "Hoàn tác",
         "toolbar.redo" => "Làm lại",

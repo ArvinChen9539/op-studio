@@ -14,6 +14,12 @@ impl WidgetHostNative {
     /// Escape — priority cascade: rename → property → pickers →
     /// chat → selection. One layer per press.
     pub fn apply_escape(&mut self) -> bool {
+        if self.editor_state.editor_ui.model_orbit.take().is_some()
+            || self.editor_state.close_stage()
+        {
+            self.mark_dirty();
+            return true;
+        }
         if op_editor_ui::widgets::canvas_prototype_connections::cancel(&mut self.editor_state) {
             self.mark_dirty();
             return true;

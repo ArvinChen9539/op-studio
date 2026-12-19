@@ -37,6 +37,7 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "toolbar.select" => "选择",
         "toolbar.text" => "文本",
         "toolbar.frame" => "画框",
+        "toolbar.create3d" => "创建 3D 图形",
         "toolbar.hand" => "抓手",
         "toolbar.undo" => "撤销",
         "toolbar.redo" => "重做",
