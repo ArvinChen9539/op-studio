@@ -46,6 +46,7 @@ op-util = { path = "../op-util" }
 # placeholder. Workspace pinned via the same `base64` op-host-desktop
 # uses for the file picker.
 base64 = "0.22"
+png = "0.18"
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 

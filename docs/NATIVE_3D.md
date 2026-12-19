@@ -73,7 +73,8 @@ Use the returned `nodeId` in the following calls.
 An update merges the fields of a named part. New parts require `kind`.
 Use `removePart` to delete by id. The full MCP export returns
 `files[].bytes_base64`. Camera controls include yaw, pitch, light azimuth,
-zoom, shadows and spin. The stage origin is at the center, +Y up, +Z toward
+zoom, shadows, spin, vertical field of view (`fov`, 6–100 degrees) and indirect
+illumination (`fill_light`, 0–1). The stage origin is at the center, +Y up, +Z toward
 the viewer at zero yaw. Rotations are XYZ Euler angles in degrees.
 
 `kind` supports `box`, `sphere`, `cylinder`, `cone`, `torus` and `capsule`.
@@ -82,9 +83,53 @@ Each triangle contains three xyz positions in the centered unit cube (−0.5
 through +0.5). `size` scales the surface. Editing a transform, group, material
 or color leaves the custom surface intact. Omit `kind` during these updates.
 The read tool returns triangle counts instead of the packed geometry.
-Material parameters `roughness`, `metallic` and `emission` range from 0 to 1.
-The live preview uses directional shading and an unlit approximation for
-emissive surfaces. Materials can look different in an external PBR renderer.
+## Carved relief and tapered paths
+
+Choose **Add** and then **Relief** or **Sweep** to try an editable template.
+On a custom mesh the shape choices are behind the geometry disclosure. The
+inspector edits profile width and, for relief, the depth multiplier. The profile
+lives in the source document so edits regenerate the mesh without flattening it.
+
+To build a custom profile, supply an object for `part.surface`. Here is a
+carved plaque with a curved ridge above it.
+
+```json
+{
+  "sides": 12, "thickness": 1, "depth": 1,
+  "sweeps": [[[-0.38,0.23,0.06,0.04],[0,0.36,0.1,0.05],[0.37,0.23,0.12,0.008]]],
+  "relief": [{
+    "origin": [-0.45,-0.45,0], "u": [0.9,0,0], "v": [0,0.9,0],
+    "offset": [0,0,0.08], "grid": [64,64],
+    "lines": [[[0.1,0.24,0.075],[0.5,0.67,0.035],[0.9,0.24,0.075]]]
+  }]
+}
+```
+
+- Each sweep is a list of `[x,y,z,radius]` points. Tube sections use a
+  transported frame with 3–40 sides. Use a smaller radius toward a tip.
+- A relief is a grid on the plane spanned by `u` and `v` from `origin`.
+  Its strokes use `[u,v,radius]` in the patch's own unit square. The
+  displacement at each ridge is `offset` times `depth`. Use 3–180 grid cells
+  per edge, thickness 0.05–3 and depth −3 to 3. Keep generated coordinates
+  inside the local cube. A rejected edit leaves the previous shape intact.
+- `get_3d_scene` with `nodeId` and `partId` returns the named part and its
+  sculpt recipe when available. Send the modified surface back in a patch
+  to that part. Source triangles without a recipe report a null surface.
+
+## Surface and lighting
+
+Expand **Material** for plain color, stone, gold, iron, timber, glaze, snow or
+silk. A preset seeds the numeric settings. When using the API, specify the
+parameters directly. `finish` selects the procedural maps. `roughness`,
+`metallic` and `emission` range from 0 to 1. `bump` sets normal strength
+(0–4), `tile_size` sets one repeat in model units (0.1–1000) and `smooth`
+sets the normal crease angle for custom surfaces in degrees (0–180).
+
+The stage uses directional lighting, a procedural sky reflection, material
+response and optional shadows. GLB embeds the albedo and tangent-space normal
+textures with UVs, tangents, vertex visibility and standard metallic-roughness
+parameters. It contains static geometry. Lighting depends on the receiving
+renderer. Retain the original stage for further procedural edits.
 
 ## Storage and bounds
 
@@ -92,8 +137,9 @@ The layout rectangle holds a versioned `op:3d ` JSON payload in `explain`.
 The native loader turns it into an in-memory model widget. Custom surfaces
 use zlib-compressed little-endian float32 triangle positions encoded as base64.
 The optional `ao1:` encoding appends three linear visibility bytes per triangle.
-The payload is limited to 8 MiB, 256 named parts, 32,768 triangles per custom
-surface and 500,000 custom triangles per stage. Coordinates span −1000 to 1000.
+The `sc1:` encoding stores a compressed sculpt recipe. The payload is limited
+to 24 MiB, 256 named parts, 65,536 triangles per custom surface and 1,200,000
+custom triangles per stage. Coordinates span −1000 to 1000.
 Sizes span 1 to 1000. Use the inspector or AI tools to edit solid parts and
 the AI surface input to author arbitrary faces. The current stage is a part
 editor. It does not offer vertex sculpting or GLB import.

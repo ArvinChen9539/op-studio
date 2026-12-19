@@ -29,6 +29,8 @@ struct Binary {
     bytes: Vec<u8>,
     views: Vec<Value>,
     accessors: Vec<Value>,
+    images: Vec<Value>,
+    maps: HashMap<usize, usize>,
 }
 impl Binary {
     fn append(&mut self, data: impl Iterator<Item = u8>, count: usize, vector: bool) -> usize {
@@ -37,7 +39,33 @@ impl Binary {
         let index = self.views.len();
         self.views.push(json!({"buffer":0,"byteOffset":offset,"byteLength":self.bytes.len()-offset,"target":if vector {34962}else{34963}}));
         self.accessors.push(json!({"bufferView":index,"componentType":if vector{5126}else{5125},"count":count,"type":if vector{"VEC3"}else{"SCALAR"}}));
-        index
+        self.accessors.len() - 1
+    }
+    fn image(&mut self, map: &jian_widgets::scene3d::Texture3d) -> Result<usize, String> {
+        let key = map.pixels().as_ptr() as usize;
+        if let Some(&i) = self.maps.get(&key) {
+            return Ok(i);
+        }
+        let offset = self.bytes.len();
+        let [w, h] = map.size();
+        let mut encoder = png::Encoder::new(&mut self.bytes, w, h);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        {
+            let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
+            writer
+                .write_image_data(map.pixels())
+                .map_err(|e| e.to_string())?;
+            writer.finish().map_err(|e| e.to_string())?;
+        }
+        let index = self.images.len();
+        self.images
+            .push(json!({"bufferView":self.views.len(),"mimeType":"image/png"}));
+        self.views
+            .push(json!({"buffer":0,"byteOffset":offset,"byteLength":self.bytes.len()-offset}));
+        self.bytes.resize(self.bytes.len().next_multiple_of(4), 0);
+        self.maps.insert(key, index);
+        Ok(index)
     }
     fn vectors(&mut self, points: &[[f32; 3]]) -> usize {
         self.append(
@@ -82,19 +110,38 @@ impl Binary {
             false,
         );
         let mut primitive = json!({"attributes":{"POSITION":pos,"NORMAL":normal},"indices":index});
-        if let Some(uv) = mesh
-            .uvs()
-            .filter(|_| mesh.texture().is_some_and(|t| !t.unlit))
-        {
-            let visibility: Vec<_> = uv
-                .iter()
-                .map(|v| [((v[0] * 256. - 0.5) / 255.).clamp(0., 1.); 3])
-                .collect();
-            primitive["attributes"]["COLOR_0"] = json!(self.vectors(&visibility));
+        if let Some(light) = mesh.occlusion() {
+            let shade: Vec<_> = light.iter().map(|&v| [v; 3]).collect();
+            primitive["attributes"]["COLOR_0"] = json!(self.vectors(&shade));
+        }
+        if let Some(uv) = mesh.uvs() {
+            let coords = self.append(
+                uv.iter().flatten().flat_map(|v| v.to_le_bytes()),
+                uv.len(),
+                true,
+            );
+            self.accessors[coords]["type"] = json!("VEC2");
+            primitive["attributes"]["TEXCOORD_0"] = json!(coords);
+            let tangents = tangents(mesh, uv, normals);
+            let tangent = self.append(
+                tangents.iter().flatten().flat_map(|v| v.to_le_bytes()),
+                tangents.len(),
+                true,
+            );
+            self.accessors[tangent]["type"] = json!("VEC4");
+            primitive["attributes"]["TANGENT"] = json!(tangent);
         }
         Ok(primitive)
     }
     fn finish(self, mut doc: Value) -> Vec<u8> {
+        if !self.images.is_empty() {
+            doc["textures"] = Value::Array(
+                (0..self.images.len())
+                    .map(|source| json!({"source":source}))
+                    .collect(),
+            );
+            doc["images"] = Value::Array(self.images);
+        }
         doc["bufferViews"] = Value::Array(self.views);
         doc["accessors"] = Value::Array(self.accessors);
         doc["buffers"] = json!([{"byteLength":self.bytes.len()}]);
@@ -114,6 +161,37 @@ impl Binary {
     }
 }
 
+// The handedness is computed from the actual UV projection, including
+// mirrored planar faces. Degenerate faces get a stable orthogonal basis.
+fn tangents(mesh: &Mesh3d, uv: &[[f32; 2]], normals: &[[f32; 3]]) -> Vec<[f32; 4]> {
+    let mut directions = vec![(Vec3::ZERO, Vec3::ZERO); uv.len()];
+    for tri in mesh.indices().chunks_exact(3) {
+        let ids = [tri[0] as usize, tri[1] as usize, tri[2] as usize];
+        let [a, b, c] = ids.map(|i| Vec3::from(mesh.positions()[i]));
+        let [u, v, w] = ids.map(|i| glam::Vec2::from(uv[i]));
+        let (d, e) = (v - u, w - u);
+        let sign = d.perp_dot(e).signum();
+        let t = ((b - a) * e.y - (c - a) * d.y) * sign;
+        let b = ((c - a) * d.x - (b - a) * e.x) * sign;
+        for i in ids {
+            directions[i].0 += t;
+            directions[i].1 += b;
+        }
+    }
+    directions
+        .into_iter()
+        .zip(normals)
+        .map(|((t, b), &n)| {
+            let n = Vec3::from(n);
+            let t = (t - n * t.dot(n))
+                .try_normalize()
+                .filter(|t| t.dot(n).abs() < 0.0001)
+                .unwrap_or_else(|| n.any_orthonormal_vector());
+            t.extend(if n.cross(t).dot(b) < 0. { -1. } else { 1. })
+                .to_array()
+        })
+        .collect()
+}
 fn linear(c: u8) -> f32 {
     let c = c as f32 / 255.;
     if c <= 0.04045 {
@@ -134,10 +212,14 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
     let mut meshes = Vec::new();
     let mut materials = Vec::new();
     let mut groups = HashMap::<&str, usize>::new();
-    let mut geometry = HashMap::<*const [f32; 3], Value>::new();
+    let mut geometry = HashMap::<_, Value>::new();
     for obj in &stage.objects {
         let p = &model.parts[obj.id as usize];
-        let key = obj.mesh.positions().as_ptr();
+        let key = (
+            obj.mesh.positions().as_ptr(),
+            obj.mesh.uvs().map(|uv| uv.as_ptr()),
+            obj.mesh.normals().map(|n| n.as_ptr()),
+        );
         let mut prim = match geometry.get(&key) {
             Some(g) => g.clone(),
             None => {
@@ -149,6 +231,13 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
         let [r, g, b] = p.rgb().ok_or("invalid color")?.map(linear);
         prim["material"] = json!(materials.len());
         materials.push(json!({"name":p.id,"doubleSided":true,"emissiveFactor":[r*p.emission,g*p.emission,b*p.emission],"pbrMetallicRoughness":{"baseColorFactor":[r,g,b,1.0],"roughnessFactor":p.roughness,"metallicFactor":p.metallic}}));
+        let mat = materials.last_mut().unwrap();
+        if let Some(tex) = obj.mesh.texture() {
+            mat["pbrMetallicRoughness"]["baseColorTexture"] = json!({"index":bin.image(tex)?});
+        }
+        if let Some(tex) = obj.mesh.finish().and_then(|m| m.normal_map.as_ref()) {
+            mat["normalTexture"] = json!({"index":bin.image(tex)?,"scale":p.bump});
+        }
         let [x, y, z] = p.rotate.map(f32::to_radians);
         let q = Quat::from_euler(EulerRot::XYZ, x, y, z).normalize();
         let node = nodes.len();
@@ -203,5 +292,39 @@ mod tests {
             part.hidden = true;
         }
         assert!(encode(&m).is_err());
+    }
+}
+
+#[cfg(test)]
+mod material_tests {
+    use super::*;
+    use op_editor_core::model3d::{Control3d, Finish};
+    #[test]
+    fn model3d_shared_finish_exports_embedded_maps_normals_and_camera_independent_geometry() {
+        let mut model = Model3d::default();
+        model.change(Control3d::FinishType(Finish::Stone));
+        model.change(Control3d::Duplicate);
+        let bytes = encode(&model).unwrap();
+        let n = u32::from_le_bytes(bytes[12..16].try_into().unwrap()) as usize;
+        let json: Value = serde_json::from_slice(&bytes[20..20 + n]).unwrap();
+        assert_eq!(json["images"].as_array().unwrap().len(), 2);
+        for img in json["images"].as_array().unwrap() {
+            let view = &json["bufferViews"][img["bufferView"].as_u64().unwrap() as usize];
+            let i = n + 28 + view["byteOffset"].as_u64().unwrap() as usize;
+            assert_eq!(&bytes[i..i + 8], b"\x89PNG\r\n\x1a\n");
+        }
+        for m in json["materials"].as_array().unwrap() {
+            assert_eq!(m["normalTexture"]["index"], 1);
+            assert_eq!(m["pbrMetallicRoughness"]["baseColorTexture"]["index"], 0);
+        }
+        let attr = &json["meshes"][0]["primitives"][0]["attributes"];
+        for key in ["POSITION", "NORMAL", "TEXCOORD_0", "TANGENT"] {
+            assert!(attr[key].is_number());
+        }
+        model.fov = 28.;
+        model.yaw += 40.;
+        assert_eq!(bytes, encode(&model).unwrap());
+        model.change(Control3d::FinishType(Finish::Gold));
+        assert_ne!(bytes, encode(&model).unwrap());
     }
 }

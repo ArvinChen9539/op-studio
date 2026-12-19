@@ -10,6 +10,8 @@ use std::{cell::RefCell, collections::VecDeque, sync::Arc};
 pub struct Surface {
     packed: Arc<str>,
     pub mesh: Mesh3d,
+    /// Depth and width are ratios relative to the unmodified paths.
+    pub sculpt: Option<(bool, f32, f32)>,
 }
 impl PartialEq for Surface {
     fn eq(&self, other: &Self) -> bool {
@@ -21,12 +23,16 @@ impl Serialize for Surface {
         s.serialize_str(&self.packed)
     }
 }
+#[path = "model_sculpt.rs"]
+mod sculpt;
+use sculpt::Sculpt;
 type Triangle = [[f32; 3]; 3];
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum Source {
     Packed(String),
     Faces(Vec<Triangle>),
+    Sculpt(Sculpt),
 }
 thread_local! {static CACHE:RefCell<VecDeque<Surface>>=const{RefCell::new(VecDeque::new())};}
 impl<'de> Deserialize<'de> for Surface {
@@ -36,12 +42,42 @@ impl<'de> Deserialize<'de> for Surface {
     }
 }
 impl Surface {
+    pub fn prototype(relief: bool) -> Self {
+        Self::load(Source::Sculpt(Sculpt::prototype(relief)))
+            .expect("checked built-in sculpt template")
+    }
+    pub fn adjust(&self, depth: bool, value: f32) -> Option<Self> {
+        let mut s: Sculpt = serde_json::from_value(self.recipe()?).ok()?;
+        if depth {
+            s.depth = Some(value);
+        } else {
+            s.thickness = Some(value);
+        }
+        Self::load(Source::Sculpt(s)).ok()
+    }
+    pub fn recipe(&self) -> Option<serde_json::Value> {
+        let packed = self.packed.strip_prefix("sc1:")?;
+        let raw = STANDARD.decode(packed).ok()?;
+        let bytes =
+            miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&raw, 65536 * 39).ok()?;
+        serde_json::from_slice(&bytes).ok()
+    }
     fn load(src: Source) -> Result<Self, &'static str> {
-        const LIMIT: usize = 32_768 * 39;
+        const LIMIT: usize = 65_536 * 39;
         let packed = match src {
             Source::Packed(s) => s,
+            Source::Sculpt(s) => {
+                let raw = serde_json::to_vec(&s).map_err(|_| "invalid sculpt recipe")?;
+                if raw.len() > LIMIT {
+                    return Err("sculpt recipe too large");
+                }
+                format!(
+                    "sc1:{}",
+                    STANDARD.encode(miniz_oxide::deflate::compress_to_vec_zlib(&raw, 4))
+                )
+            }
             Source::Faces(tris) => {
-                if tris.len() > 32_768 {
+                if tris.len() > 65_536 {
                     return Err("too many triangles");
                 }
                 let raw: Vec<_> = tris
@@ -62,20 +98,34 @@ impl Surface {
             return Ok(item);
         }
         // v1 shades store three linear ambient-visibility bytes after each face.
-        let shaded = packed.starts_with("ao1:");
+        let sculpt = packed.starts_with("sc1:");
+        let shaded = packed.starts_with("ao1:") || sculpt;
         let stride = if shaded { 39 } else { 36 };
         let data = STANDARD
-            .decode(packed.strip_prefix("ao1:").unwrap_or(&packed))
+            .decode(if shaded { &packed[4..] } else { &packed })
             .map_err(|_| "invalid surface encoding")?;
         let bytes = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&data, LIMIT)
             .map_err(|_| "invalid or oversized surface")?;
-        if bytes.is_empty() || bytes.len() > stride * 32_768 || !bytes.len().is_multiple_of(stride)
+        let mut controls = None;
+        let bytes = if sculpt {
+            let recipe =
+                serde_json::from_slice::<Sculpt>(&bytes).map_err(|_| "invalid sculpt recipe")?;
+            controls = Some((
+                !recipe.relief.is_empty(),
+                recipe.depth.unwrap_or(1.),
+                recipe.thickness.unwrap_or(1.),
+            ));
+            recipe.tessellate()?
+        } else {
+            bytes
+        };
+        if bytes.is_empty() || bytes.len() > stride * 65_536 || !bytes.len().is_multiple_of(stride)
         {
             return Err("expected complete triangles");
         }
         let mut positions = Vec::with_capacity(bytes.len() / 12);
         let mut normals = Vec::with_capacity(bytes.len() / 12);
-        let mut uvs = Vec::new();
+        let mut visibility = Vec::new();
         for tri in bytes.chunks_exact(stride) {
             let mut values = tri
                 .chunks_exact(4)
@@ -95,29 +145,17 @@ impl Surface {
             positions.extend(pts.map(|p| p.to_array()));
             normals.extend([n.to_array(); 3]);
             if shaded {
-                uvs.extend(
-                    tri[36..39]
-                        .iter()
-                        .map(|a| [(f32::from(*a) + 0.5) / 256., 0.5]),
-                );
+                visibility.extend(tri[36..39].iter().map(|a| f32::from(*a) / 255.));
             }
         }
         let indices = (0..positions.len() as u32).collect();
         let mut mesh = Mesh3d::new(positions, indices)?.with_normals(normals)?;
         if shaded {
-            use jian_widgets::scene3d::{Texture3d, Wrap3d};
-            static RAMP: std::sync::OnceLock<Texture3d> = std::sync::OnceLock::new();
-            let map = RAMP.get_or_init(|| {
-                let mut t =
-                    Texture3d::from_rgba8(256, 1, (0..=255).flat_map(|i| [i, i, i, 255]).collect())
-                        .unwrap();
-                t.wrap = [Wrap3d::Clamp; 2];
-                t
-            });
-            mesh = mesh.with_uvs(uvs)?.with_texture(map.clone())?;
+            mesh = mesh.with_occlusion(visibility)?;
         }
         let item = Self {
             packed: packed.into(),
+            sculpt: controls,
             mesh,
         };
         CACHE.with(|c| {
@@ -126,7 +164,7 @@ impl Surface {
             for entry in queue.iter().rev() {
                 total += entry.mesh.indices().len();
             }
-            while queue.len() >= 256 || total > 1_500_000 {
+            while queue.len() >= 256 || total > 3_600_000 {
                 if let Some(old) = queue.pop_front() {
                     total -= old.mesh.indices().len();
                 } else {
@@ -136,5 +174,54 @@ impl Surface {
             queue.push_back(item.clone());
         });
         Ok(item)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::model3d::{Control3d, Finish, Model3d};
+    use serde_json::json;
+    #[test]
+    fn model3d_sculpt_reopens_with_paths_relief_depth_and_ao() {
+        let recipe = json!({
+         "sides":8,
+         "sweeps":[[[-0.34,0,0,0.07],[0,0.24,0,0.05],[0.34,0.31,0.06,0.009]]],
+         "relief":[{"origin":[-0.4,-0.4,0],"u":[0.8,0,0],"v":[0,0.8,0],"offset":[0,0,0.18],
+          "grid":[24,24],"lines":[[[0.1,0.1,0.06],[0.9,0.9,0.08]]]}]
+        });
+        let raw = json!({"parts":[{"id":"石刻","kind":"box","surface":recipe}]}).to_string();
+        let mut model = Model3d::parse(&raw).unwrap();
+        let surface = model.parts[0].surface.clone().unwrap();
+        assert_eq!(surface.mesh.indices().len() / 3, 24 * 24 * 2 + 48);
+        assert!(surface.mesh.positions().iter().any(|p| p[2] > 0.17));
+        assert!(surface.mesh.occlusion().unwrap().iter().any(|&l| l < 0.8));
+        assert_eq!(surface.recipe().unwrap()["sides"], 8);
+        model.change(Control3d::FinishType(Finish::Stone));
+        model.change(Control3d::Lock);
+        model.change(Control3d::FinishType(Finish::Iron));
+        assert_eq!(model.parts[0].finish, Finish::Stone);
+        let saved = model.encode().unwrap();
+        assert_eq!(
+            Model3d::parse(saved.strip_prefix("op:3d ").unwrap()).unwrap(),
+            model
+        );
+    }
+    #[test]
+    fn model3d_rejects_path_overflow_and_invalid_surface_settings() {
+        for surface in [
+            json!({"sides":70,"sweeps":[]}),
+            json!({"sweeps":[[[0.6,0.1,0,0.1],[0,0,0,0.1]]]}),
+            json!({"sweeps":[[[0,0,0,0.4],[0,0,0,0.1]]]}),
+        ] {
+            let input = json!({"parts":[{"id":"a","kind":"box","surface":surface}]}).to_string();
+            assert!(Model3d::parse(&input).is_err());
+        }
+        for prop in [
+            json!({"fov":0}),
+            json!({"fill_light":2}),
+            json!({"parts":[{"id":"a","kind":"box","tile_size":0}]}),
+        ] {
+            assert!(Model3d::parse(&prop.to_string()).is_err());
+        }
     }
 }

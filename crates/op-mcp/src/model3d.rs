@@ -40,7 +40,7 @@ fn patch(spec: &mut Model3d, args: &Args) -> Result<(), String> {
         for (key, v) in input.as_object().ok_or("view must be an object")? {
             if !matches!(
                 key.as_str(),
-                "yaw" | "pitch" | "light" | "zoom" | "spin" | "shadows"
+                "yaw" | "pitch" | "light" | "zoom" | "spin" | "shadows" | "fov" | "fill_light"
             ) {
                 return Err(format!("unknown camera property {key}"));
             }
@@ -162,7 +162,21 @@ impl SceneTool {
                 if let Some(surface) = &part.surface {
                     row.as_object_mut().unwrap().remove("surface");
                     row["triangles"] = json!(surface.mesh.indices().len() / 3);
+                    if args.get("partId") == Some(&part.id) {
+                        row["surface"] = surface.recipe().unwrap_or(Value::Null);
+                    }
                 }
+            }
+            if let Some(part) = args.get("partId") {
+                let found = summary["parts"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|p| p["id"].as_str() == Some(part.as_str()))
+                    .ok_or("part not found")?;
+                return Ok(ToolOutcome::OkJson(
+                    json!({"nodeId":id.as_str(),"part":found}).to_string(),
+                ));
             }
             return Ok(ToolOutcome::OkJson(
                 json!({"nodeId":id.as_str(),"scene":summary}).to_string(),

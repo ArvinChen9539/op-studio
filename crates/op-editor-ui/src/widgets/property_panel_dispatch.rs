@@ -635,6 +635,10 @@ pub fn apply_property_action(
             ui.export_picker_hover = None;
             Handled
         }
+        A::ToggleStageMaterial => {
+            state.editor_ui.stage.material_open = !state.editor_ui.stage.material_open;
+            Handled
+        }
         A::ToggleStageShapes => {
             state.editor_ui.stage.expanded_shapes = !state.editor_ui.stage.expanded_shapes;
             Handled

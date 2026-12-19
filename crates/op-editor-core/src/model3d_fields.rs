@@ -11,21 +11,49 @@ pub enum Field3d {
     Rotation(usize),
     Orbit,
     Tilt,
+    Fov,
+    FillLight,
     Zoom,
     Light,
+    Metallic,
+    Roughness,
+    Emission,
+    TileSize,
+    Bump,
+    Smooth,
+    Depth,
+    Thickness,
 }
 impl Field3d {
     pub fn is_view(self) -> bool {
-        matches!(self, Self::Orbit | Self::Tilt | Self::Zoom | Self::Light)
+        matches!(
+            self,
+            Self::Orbit | Self::Tilt | Self::Zoom | Self::Light | Self::Fov | Self::FillLight
+        )
     }
     pub fn seed(self, m: &Model3d) -> String {
         let p = &m.parts[m.active];
         match self {
             Self::Color => p.color.clone(),
             Self::Name => p.id.clone(),
+            Self::Metallic => p.metallic.to_string(),
+            Self::Roughness => p.roughness.to_string(),
+            Self::Emission => p.emission.to_string(),
+            Self::TileSize => p.tile_size.to_string(),
+            Self::Bump => p.bump.to_string(),
+            Self::Depth | Self::Thickness => p
+                .surface
+                .as_ref()
+                .and_then(|s| s.sculpt)
+                .map(|(_, d, t)| if self == Self::Depth { d } else { t })
+                .unwrap_or(1.)
+                .to_string(),
+            Self::Smooth => p.smooth.to_string(),
             Self::Position(i) => p.at.get(i).map(ToString::to_string).unwrap_or_default(),
             Self::Size(i) => p.size.get(i).map(ToString::to_string).unwrap_or_default(),
             Self::Rotation(i) => p.rotate.get(i).map(ToString::to_string).unwrap_or_default(),
+            Self::Fov => m.fov.to_string(),
+            Self::FillLight => m.fill_light.to_string(),
             Self::Orbit => m.yaw.to_string(),
             Self::Tilt => m.pitch.to_string(),
             Self::Light => m.light.to_string(),
@@ -68,9 +96,27 @@ impl EditorState {
                         m.yaw = v;
                         m.spin = false;
                     }
+                    Field3d::Fov => m.fov = v,
+                    Field3d::FillLight => m.fill_light = v,
                     Field3d::Tilt => m.pitch = v,
                     Field3d::Zoom => m.zoom = v / 100.,
                     Field3d::Light => m.light = v,
+                    Field3d::Metallic => p.metallic = v,
+                    Field3d::Roughness => p.roughness = v,
+                    Field3d::Emission => p.emission = v,
+                    Field3d::TileSize => p.tile_size = v,
+                    Field3d::Bump => p.bump = v,
+                    Field3d::Depth | Field3d::Thickness => {
+                        let Some(s) = p
+                            .surface
+                            .as_ref()
+                            .and_then(|s| s.adjust(field == Field3d::Depth, v))
+                        else {
+                            return false;
+                        };
+                        p.surface = Some(s);
+                    }
+                    Field3d::Smooth => p.smooth = v,
                     _ => return false,
                 }
             }

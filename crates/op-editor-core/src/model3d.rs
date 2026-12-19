@@ -27,6 +27,7 @@ pub struct StageState {
     pub layout_for: NodeId,
     pub wheel_zoom: f32,
     pub expanded_shapes: bool,
+    pub material_open: bool,
     pub composer_open: bool,
 }
 fn default_roughness() -> f32 {
@@ -72,6 +73,15 @@ impl Solid {
     }
 }
 
+#[path = "model_finish.rs"]
+mod finish;
+pub use finish::Finish;
+fn default_repeat() -> f32 {
+    12.
+}
+fn default_bump() -> f32 {
+    1.
+}
 fn default_size() -> [f32; 3] {
     [140.; 3]
 }
@@ -105,6 +115,14 @@ pub struct Part {
     pub roughness: f32,
     #[serde(default)]
     pub emission: f32,
+    #[serde(default)]
+    pub finish: Finish,
+    #[serde(default = "default_repeat")]
+    pub tile_size: f32,
+    #[serde(default = "default_bump")]
+    pub bump: f32,
+    #[serde(default)]
+    pub smooth: f32,
 }
 impl Part {
     pub fn new(id: String, kind: Solid) -> Self {
@@ -122,6 +140,10 @@ impl Part {
             metallic: 0.,
             roughness: default_roughness(),
             emission: 0.,
+            finish: Finish::Plain,
+            tile_size: default_repeat(),
+            bump: default_bump(),
+            smooth: 0.,
         }
     }
     pub fn rgb(&self) -> Option<[u8; 3]> {
@@ -151,6 +173,8 @@ pub struct Model3d {
     pub zoom: f32,
     pub spin: bool,
     pub shadows: bool,
+    pub fov: f32,
+    pub fill_light: f32,
 }
 impl Default for Model3d {
     fn default() -> Self {
@@ -164,6 +188,8 @@ impl Default for Model3d {
             zoom: 1.,
             spin: false,
             shadows: false,
+            fov: 36.,
+            fill_light: 0.65,
         }
     }
 }
@@ -171,6 +197,8 @@ impl Default for Model3d {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Control3d {
     Kind(Solid),
+    FinishType(Finish),
+    Sculpt(bool),
     Color(usize),
     Previous,
     Next,
@@ -207,13 +235,17 @@ impl Model3d {
         {
             return Err("invalid 3D view: pitch -85..85, zoom 0.1..4".into());
         }
+        if !(6.0..=100.).contains(&self.fov) || !(0.0..=1.).contains(&self.fill_light) {
+            return Err("expected FOV 6..100 degrees and fill light 0..1".into());
+        }
         let mut names = HashSet::new();
         let mut triangles = 0;
         for p in &self.parts {
             if let Some(surface) = &p.surface {
                 triangles += surface.mesh.indices().len() / 3;
             }
-            if triangles > 500_000 || p.group.len() > 96 || p.group.chars().any(char::is_control) {
+            if triangles > 1_200_000 || p.group.len() > 96 || p.group.chars().any(char::is_control)
+            {
                 return Err("surface or group limit exceeded".into());
             }
             if p.id.trim().is_empty()
@@ -222,6 +254,12 @@ impl Model3d {
                 || !names.insert(&p.id)
             {
                 return Err("part IDs must be unique, non-empty and at most 96 bytes".into());
+            }
+            if !(0.0..=4.).contains(&p.bump)
+                || !(0.1..=1000.).contains(&p.tile_size)
+                || !(0.0..=180.).contains(&p.smooth)
+            {
+                return Err("expected bump 0..4, tile_size 0.1..1000, smooth 0..180".into());
             }
             if [p.metallic, p.roughness, p.emission]
                 .into_iter()
@@ -238,8 +276,8 @@ impl Model3d {
         Ok(())
     }
     pub fn parse(raw: &str) -> Result<Self, String> {
-        if raw.len() > 8 * 1024 * 1024 {
-            return Err("3D scene exceeds 8 MiB".into());
+        if raw.len() > 24 * 1024 * 1024 {
+            return Err("3D scene exceeds 24 MiB".into());
         }
         // The inspector, stage, layers and pointer handlers all sample the same
         // scene. Reuse its decoded model but never key this by an ambiguous id.
@@ -266,8 +304,8 @@ impl Model3d {
     pub fn encode(&self) -> Result<String, String> {
         self.validate()?;
         let raw = serde_json::to_string(self).map_err(|e| e.to_string())?;
-        if raw.len() > 8 * 1024 * 1024 {
-            return Err("3D scene exceeds 8 MiB".into());
+        if raw.len() > 24 * 1024 * 1024 {
+            return Err("3D scene exceeds 24 MiB".into());
         }
         Ok(format!("{PREFIX}{raw}"))
     }
@@ -286,8 +324,26 @@ impl Model3d {
             _ if part.locked
                 && matches!(
                     control,
-                    Kind(_) | Color(_) | Remove | Move(..) | Size(..) | Rotate(..)
+                    Kind(_)
+                        | Sculpt(_)
+                        | FinishType(_)
+                        | Color(_)
+                        | Remove
+                        | Move(..)
+                        | Size(..)
+                        | Rotate(..)
                 ) => {}
+            Sculpt(relief) => {
+                part.surface = Some(crate::model_surface::Surface::prototype(relief));
+                part.smooth = if relief { 72. } else { 52. };
+                let preset = if relief { Finish::Stone } else { Finish::Gold };
+                part.finish = preset;
+                [part.metallic, part.roughness, part.bump, part.tile_size] = preset.preset();
+            }
+            FinishType(f) => {
+                part.finish = f;
+                [part.metallic, part.roughness, part.bump, part.tile_size] = f.preset();
+            }
             Kind(k) => {
                 part.kind = k;
                 part.surface = None;
@@ -343,6 +399,8 @@ impl Model3d {
                 self.yaw = d.yaw;
                 self.pitch = d.pitch;
                 self.light = d.light;
+                self.fov = d.fov;
+                self.fill_light = d.fill_light;
                 self.zoom = d.zoom;
                 self.spin = false;
             }
@@ -427,6 +485,7 @@ impl EditorState {
         if matches!(
             control,
             Control3d::Kind(_)
+                | Control3d::Sculpt(_)
                 | Control3d::Next
                 | Control3d::Previous
                 | Control3d::Add

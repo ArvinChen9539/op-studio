@@ -176,6 +176,17 @@ fn model3d_draw_optional_stage_fixture() {
     let id = op_editor_core::NodeId::new("n1");
     state.set_single_selection(id);
     assert!(state.stage_spec().is_some());
+    if let Some(name) = std::env::var_os("OP_STAGE_SHOW_MATERIAL") {
+        let mut spec = state.stage_spec().unwrap();
+        spec.active = spec
+            .parts
+            .iter()
+            .position(|p| p.id == name.to_string_lossy())
+            .unwrap();
+        state.set_model_3d(&state.selection.anchor.clone(), &spec);
+        state.editor_ui.stage.material_open = true;
+        state.editor_ui.stage.tool = op_editor_core::model3d::StageTool::View;
+    }
     let mut gpu = crate::WgpuDesktopRenderer::new_headless(1440, 900, 1.).unwrap();
     for (name, theme) in [
         ("dark", op_editor_core::ThemeMode::Dark),
@@ -328,4 +339,44 @@ fn model3d_collapsed_mesh_has_no_hidden_shape_targets() {
     assert!(host.editor_state().stage_spec().unwrap().parts[0]
         .surface
         .is_some());
+}
+
+#[test]
+fn model3d_create_and_edit_sculpt_profiles_in_inspector() {
+    use op_editor_core::model3d::{Field3d, Finish};
+    use op_editor_ui::widgets::{property_panel_commit, PropertyPanel};
+    let mut host = WidgetHostNative::new();
+    host.dispatch_toolbar_action(ToolbarAction::Create3d);
+    for relief in [true, false] {
+        host.apply_property_action(PropertyPanelAction::Model3d(Control3d::Sculpt(relief)));
+        let original = host.editor_state().stage_spec().unwrap();
+        let p = &original.parts[0];
+        assert_eq!(p.finish, if relief { Finish::Stone } else { Finish::Gold });
+        let surface = p.surface.as_ref().unwrap();
+        assert_eq!(surface.sculpt, Some((relief, 1., 1.)));
+        let focus = op_editor_core::PropertyFocus::Stage(if relief {
+            Field3d::Depth
+        } else {
+            Field3d::Thickness
+        });
+        let panel = PropertyPanel::for_selection(host.editor_state()).unwrap();
+        let field = property_panel_commit::property_focus_initial(focus, &panel);
+        assert_eq!(field, "1");
+        let state = host.editor_state_mut();
+        state.ui.property_focus = Some(focus);
+        state.ui.property_input.set_text("0.5");
+        assert!(property_panel_commit::commit_property_focus(state));
+        let changed = state.stage_spec().unwrap();
+        let sculpt = changed.parts[0].surface.as_ref().unwrap();
+        assert_ne!(surface.mesh.positions(), sculpt.mesh.positions());
+        assert!(state.undo());
+        assert_eq!(state.stage_spec().unwrap(), original);
+        host.apply_property_action(PropertyPanelAction::ToggleStageMaterial);
+        host.apply_property_action(PropertyPanelAction::Model3d(Control3d::FinishType(
+            Finish::Iron,
+        )));
+        let iron = host.editor_state().stage_spec().unwrap();
+        assert_eq!(iron.parts[0].finish, Finish::Iron);
+        assert_eq!(iron.parts[0].surface, original.parts[0].surface);
+    }
 }

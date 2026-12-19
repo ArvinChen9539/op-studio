@@ -139,13 +139,15 @@ pub fn scene(spec: &Model3d, aspect: f32, seconds: f32) -> Scene3d {
     let (s, c) = angle.to_radians().sin_cos();
     let (v, h) = spec.pitch.to_radians().sin_cos();
     let (lx, lz) = (angle + spec.light).to_radians().sin_cos();
-    let distance = 432. / spec.zoom / aspect.clamp(0.01, 1.);
+    let fov_y = spec.fov.to_radians();
+    let distance = (432. * 18f32.to_radians().tan())
+        / ((fov_y * 0.5).tan() * spec.zoom * aspect.clamp(0.01, 1.));
     let camera = Camera3d {
         eye: Vec3::new(s * h, v, c * h) * distance,
         target: Vec3::ZERO,
         near: 0.5,
         far: distance + 5000.,
-        fov_y: 36f32.to_radians(),
+        fov_y,
         ..Default::default()
     };
     let objects = spec
@@ -161,41 +163,19 @@ pub fn scene(spec: &Model3d, aspect: f32, seconds: f32) -> Scene3d {
                 Vec3::from(p.at),
             );
             let [r, g, b] = p.rgb().unwrap_or([120, 120, 120]);
-            let mut object = Object3d::new(
+            Object3d::new(
                 i as u64,
-                p.surface
-                    .as_ref()
-                    .map_or_else(|| mesh(p.kind), |s| s.mesh.clone()),
+                super::material3d::material_mesh(p),
                 transform,
                 Color::rgb_u8(r, g, b),
-            );
-            if p.emission > 0.0 {
-                use jian_widgets::scene3d::Texture3d;
-                static WHITE: OnceLock<Texture3d> = OnceLock::new();
-                let glow = WHITE.get_or_init(|| {
-                    let mut texture = Texture3d::from_rgba8(1, 1, vec![255; 4]).unwrap();
-                    texture.unlit = true;
-                    texture
-                });
-                let mut source = object.mesh.clone();
-                if source.uvs().is_none() {
-                    let count = source.positions().len();
-                    source = source.with_uvs(vec![[0.5, 0.5]; count]).unwrap();
-                }
-                object.mesh = source.with_texture(glow.clone()).unwrap();
-                let power = 0.65 + 0.6 * p.emission;
-                object.color.r = (object.color.r * power).min(1.);
-                object.color.g = (object.color.g * power).min(1.);
-                object.color.b = (object.color.b * power).min(1.);
-            }
-            object
+            )
         })
         .collect();
     Scene3d {
         camera,
         objects,
         light_direction: Vec3::new(lx, 1.15, lz),
-        ambient: if spec.shadows { 0.72 } else { 0.48 },
+        ambient: spec.fill_light,
         shadow: spec.shadows.then_some((Vec3::ZERO, 160.)),
         ..Default::default()
     }

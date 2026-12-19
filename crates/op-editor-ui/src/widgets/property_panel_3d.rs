@@ -14,12 +14,12 @@ use super::{
     PropertyPanel,
 };
 use op_editor_core::{
-    model3d::{Field3d as Field, MAX_PARTS},
+    model3d::{Field3d as Field, Finish, MAX_PARTS},
     EditorState, PropertyFocus,
 };
 pub const SUMMARY_HEIGHT: f32 = 54.;
 const GAP: f32 = 6.;
-const SHAPES_H: f32 = 72.;
+const SHAPES_H: f32 = 106.;
 const KINDS: [(&str, &str, &str); 6] = [
     (
         "Box",
@@ -60,6 +60,8 @@ pub(crate) struct StageLayout {
     single: bool,
     full: bool,
     mesh: bool,
+    sculpt: Option<bool>,
+    material: bool,
     shapes: bool,
     readonly: bool,
 }
@@ -77,19 +79,17 @@ impl StageLayout {
             single: m.parts.len() == 1,
             full: m.parts.len() >= MAX_PARTS,
             mesh,
+            sculpt: part.surface.as_ref().and_then(|s| s.sculpt).map(|c| c.0),
+            material: state.editor_ui.stage.material_open,
             shapes: !mesh || state.editor_ui.stage.expanded_shapes,
             readonly,
         })
     }
     fn extra(self) -> f32 {
-        if self.shapes {
-            SHAPES_H
-        } else {
-            0.
-        }
+        (if self.shapes { SHAPES_H } else { 0. }) + if self.sculpt.is_some() { 36. } else { 0. }
     }
     pub fn height(self) -> f32 {
-        670. + self.extra()
+        746. + self.extra() + if self.material { 178. } else { 0. }
     }
     fn disabled(self, cell: Cell) -> bool {
         match cell {
@@ -99,7 +99,7 @@ impl StageLayout {
                         C::Remove => self.locked || self.single,
                         C::Previous | C::Next => self.single,
                         C::Duplicate | C::Add => self.full,
-                        C::Kind(_) | C::Color(_) => self.locked,
+                        C::Kind(_) | C::Sculpt(_) | C::FinishType(_) | C::Color(_) => self.locked,
                         _ => false,
                     }
             }
@@ -118,6 +118,7 @@ enum Cell {
     Row(usize),
     Value(Field),
     Tool(C),
+    Material,
     Geometry,
     Open,
     Export,
@@ -178,26 +179,92 @@ fn walk(x: f32, y: f32, width: f32, stage: Option<StageLayout>, mut visit: impl 
         visit(Cell::Tool(C::Color(i)), r(sw * i as f32, 361., sw, 28.));
     }
     visit(Cell::Geometry, r(0., 397., w, 30.));
+    let offset = if let Some(has_relief) = stage.sculpt {
+        if has_relief {
+            visit(Cell::Value(Field::Depth), r(0., 434., half, 30.));
+        }
+        visit(
+            Cell::Value(Field::Thickness),
+            if has_relief {
+                r(half + GAP, 434., half, 30.)
+            } else {
+                r(0., 434., w, 30.)
+            },
+        );
+        36.
+    } else {
+        0.
+    };
     if stage.shapes {
+        visit(Cell::Tool(C::Sculpt(true)), r(0., offset + 502., half, 29.));
+        visit(
+            Cell::Tool(C::Sculpt(false)),
+            r(half + GAP, offset + 502., half, 29.),
+        );
         for (i, kind) in Solid::ALL.into_iter().enumerate() {
             visit(
                 Cell::Tool(C::Kind(kind)),
                 r(
                     (i % 3) as f32 * (third + GAP),
-                    434. + (i / 3) as f32 * 34.,
+                    434. + offset + (i / 3) as f32 * 34.,
                     third,
                     29.,
                 ),
             );
         }
     }
-    let dy = stage.extra();
+    let mut dy = stage.extra();
+    visit(Cell::Material, r(0., dy + 435., w, 30.));
+    if stage.material {
+        let quarter = (w - 12.) * 0.25;
+        for (i, finish) in Finish::ALL.into_iter().enumerate() {
+            visit(
+                Cell::Tool(C::FinishType(finish)),
+                r(
+                    (quarter + 4.) * (i % 4) as f32,
+                    dy + 473. + (i / 4) as f32 * 31.,
+                    quarter,
+                    27.,
+                ),
+            );
+        }
+        for (i, f) in [
+            Field::Metallic,
+            Field::Roughness,
+            Field::TileSize,
+            Field::Bump,
+            Field::Smooth,
+            Field::Emission,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            visit(
+                Cell::Value(f),
+                r(
+                    (half + GAP) * (i % 2) as f32,
+                    dy + 539. + (i / 2) as f32 * 36.,
+                    half,
+                    30.,
+                ),
+            );
+        }
+        dy += 178.;
+    }
+    dy += 40.;
     visit(Cell::Divider, div(dy + 442.));
     visit(Cell::Title(3), r(0., dy + 453., w - 72., 26.));
     visit(Cell::Tool(C::Reset), r(w - 66., dy + 453., 66., 26.));
-    for (i, f) in [Field::Orbit, Field::Tilt, Field::Zoom, Field::Light]
-        .into_iter()
-        .enumerate()
+    for (i, f) in [
+        Field::Orbit,
+        Field::Tilt,
+        Field::Zoom,
+        Field::Fov,
+        Field::Light,
+        Field::FillLight,
+    ]
+    .into_iter()
+    .enumerate()
     {
         visit(
             Cell::Value(f),
@@ -209,10 +276,10 @@ fn walk(x: f32, y: f32, width: f32, stage: Option<StageLayout>, mut visit: impl 
             ),
         );
     }
-    visit(Cell::Tool(C::Spin), r(0., dy + 561., half, 28.));
-    visit(Cell::Tool(C::Shadows), r(half + GAP, dy + 561., half, 28.));
-    visit(Cell::Divider, div(dy + 602.));
-    visit(Cell::Export, r(0., dy + 620., w, 34.));
+    visit(Cell::Tool(C::Spin), r(0., dy + 597., half, 28.));
+    visit(Cell::Tool(C::Shadows), r(half + GAP, dy + 597., half, 28.));
+    visit(Cell::Divider, div(dy + 638.));
+    visit(Cell::Export, r(0., dy + 656., w, 34.));
 }
 
 pub(super) fn actions(
@@ -227,6 +294,7 @@ pub(super) fn actions(
             return;
         }
         let action = match cell {
+            Cell::Material => PropertyPanelAction::ToggleStageMaterial,
             Cell::Tool(c) => PropertyPanelAction::Model3d(c),
             Cell::Geometry if stage.is_some_and(|s| s.mesh) => {
                 PropertyPanelAction::ToggleStageShapes
@@ -377,6 +445,24 @@ fn input(
         Field::Rotation(i) => format!("{}°", compact(p.rotate[i])),
         _ => {
             let (name, n, unit) = match field {
+                Field::Depth => (
+                    dual(zh, "Depth", "雕深"),
+                    p.surface.as_ref().and_then(|s| s.sculpt).unwrap().1,
+                    "×",
+                ),
+                Field::Thickness => (
+                    dual(zh, "Width", "线宽"),
+                    p.surface.as_ref().and_then(|s| s.sculpt).unwrap().2,
+                    "×",
+                ),
+                Field::Metallic => (dual(zh, "Metal", "金属"), p.metallic, ""),
+                Field::Roughness => (dual(zh, "Rough", "粗糙"), p.roughness, ""),
+                Field::TileSize => (dual(zh, "Tile", "纹距"), p.tile_size, ""),
+                Field::Bump => (dual(zh, "Bump", "凹凸"), p.bump, ""),
+                Field::Smooth => (dual(zh, "Angle", "平滑"), p.smooth, "°"),
+                Field::Emission => (dual(zh, "Glow", "发光"), p.emission, ""),
+                Field::Fov => (dual(zh, "FOV", "视角"), m.fov, "°"),
+                Field::FillLight => (dual(zh, "Fill", "补光"), m.fill_light, ""),
                 Field::Orbit => (dual(zh, "Yaw", "环绕"), m.yaw, "°"),
                 Field::Tilt => (dual(zh, "Tilt", "俯仰"), m.pitch, "°"),
                 Field::Zoom => (dual(zh, "Zoom", "缩放"), m.zoom * 100., "%"),
@@ -428,110 +514,9 @@ fn input(
     }
 }
 
-fn button(cx: &mut PaintCx<'_>, t: &Theme, m: &Model3d, r: Rect, c: C, zh: bool, disabled: bool) {
-    let part = &m.parts[m.active];
-    let fg = if disabled {
-        t.muted_foreground
-    } else {
-        t.foreground
-    };
-    let word = |en, cn| dual(zh, en, cn);
-    match c {
-        C::Previous | C::Next | C::Visibility | C::Lock => {
-            let (glyph, marked) = match c {
-                C::Previous => (Icon::ChevronLeft, false),
-                C::Next => (Icon::ChevronRight, false),
-                C::Visibility if part.hidden => (Icon::EyeOff, true),
-                C::Visibility => (Icon::Eye, false),
-                _ if part.locked => (Icon::Lock, true),
-                _ => (Icon::LockOpen, false),
-            };
-            if marked {
-                cx.backend.fill_round_rect(r, 6., t.row_selected_primary);
-            }
-            icon(cx, r, glyph, 16., if marked { t.primary } else { fg });
-        }
-        C::Add | C::Duplicate | C::Remove => {
-            let (i, s) = match c {
-                C::Add => (Icon::Plus, word("Add", "添加")),
-                C::Duplicate => (Icon::Copy, word("Copy", "复制")),
-                _ => (Icon::Trash, word("Delete", "删除")),
-            };
-            cx.backend.stroke_round_rect(r, 7., t.border, 1.);
-            glyph_label(cx, r, i, s, fg);
-        }
-        C::Reset => glyph_label(
-            cx,
-            r,
-            Icon::RotateCw,
-            word("Reset", "复位"),
-            t.muted_foreground,
-        ),
-        C::Spin | C::Shadows => {
-            let (s, on) = if c == C::Spin {
-                (word("Spin", "自转"), m.spin)
-            } else {
-                (word("Shadows", "阴影"), m.shadows)
-            };
-            text(cx, slot(r, 2., r.size.x - 37.), s, fg, 12., 0., false);
-            let track = Rect::xywh(r.origin.x + r.size.x - 33., center(r).y - 8., 30., 16.);
-            cx.backend
-                .fill_round_rect(track, 8., if on { t.primary } else { t.input });
-            cx.backend.fill_round_rect(
-                Rect::xywh(
-                    track.origin.x + if on { 16. } else { 2. },
-                    track.origin.y + 2.,
-                    12.,
-                    12.,
-                ),
-                6.,
-                Color::rgb_u8(255, 255, 255),
-            );
-        }
-        C::Color(i) => {
-            let d = (r.size.x - 6.).clamp(8., 19.);
-            let swatch = |s| Rect {
-                origin: center(r) - Point2D::splat(s * 0.5),
-                size: Point2D::splat(s),
-            };
-            let col = super::property_panel_snapshot::color_from_hex(SWATCHES[i]).unwrap_or(fg);
-            cx.backend.fill_round_rect(swatch(d), d / 2., col);
-            if part.color.eq_ignore_ascii_case(SWATCHES[i]) {
-                cx.backend.stroke_round_rect(swatch(d + 3.), d, fg, 1.4);
-            }
-        }
-        C::Kind(kind) => {
-            let current = part.surface.is_none() && part.kind == kind;
-            let ink = if current { t.primary } else { fg };
-            cx.backend.fill_round_rect(
-                r,
-                6.,
-                if current {
-                    t.row_selected_primary
-                } else {
-                    t.muted
-                },
-            );
-            let (en, cn, path) = KINDS[kind as usize];
-            let label = word(en, cn);
-            let label_w = text_metrics::measure_chrome(cx.backend, label, 11.);
-            let dx = ((r.size.x - label_w - 20.) * 0.5).max(4.);
-            cx.backend
-                .stroke_svg_path(path, r.origin + Point2D::new(dx, 7.), 15., ink, 1.35);
-            text(
-                cx,
-                slot(r, dx + 20., r.size.x - dx - 22.),
-                label,
-                ink,
-                11.,
-                0.,
-                false,
-            );
-        }
-        _ => {}
-    }
-}
-
+#[path = "property_panel_3d_buttons.rs"]
+mod buttons;
+use buttons::button;
 pub(super) fn paint(
     panel: &PropertyPanel,
     cx: &mut PaintCx<'_>,
@@ -637,6 +622,31 @@ pub(super) fn paint(
                     cx.backend.fill_round_rect(r, 8., surface);
                     glyph_label(cx, r, i, s, ink);
                 }
+                Cell::Material => {
+                    let open = stage.is_some_and(|s| s.material);
+                    cx.backend.fill_round_rect(r, 7., t.muted);
+                    icon(cx, slot(r, 7., 16.), Icon::Palette, 15., t.muted_foreground);
+                    text(
+                        cx,
+                        slot(r, 30., w - 58.),
+                        &format!("{} · {}", word("Material", "材质"), p.finish.label(zh)),
+                        fg,
+                        11.,
+                        0.,
+                        false,
+                    );
+                    icon(
+                        cx,
+                        slot(r, w - 22., 16.),
+                        if open {
+                            Icon::ChevronUp
+                        } else {
+                            Icon::ChevronDown
+                        },
+                        14.,
+                        t.muted_foreground,
+                    );
+                }
                 Cell::Geometry => {
                     if let Some(mesh) = &p.surface {
                         let open = stage.is_some_and(|s| s.shapes);
@@ -646,7 +656,12 @@ pub(super) fn paint(
                         let s = if open {
                             word("Replace mesh with shape", "用基础形体替换网格").to_owned()
                         } else if zh {
-                            format!("自定义网格 · {count} 面")
+                            let kind = match stage.and_then(|s| s.sculpt) {
+                                Some(true) => "参数浮雕",
+                                Some(false) => "曲线扫掠",
+                                _ => "自定义网格",
+                            };
+                            format!("{kind} · {count} 面")
                         } else {
                             format!("Mesh · {count} triangles")
                         };

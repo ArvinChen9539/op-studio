@@ -89,6 +89,7 @@ pub fn collab_gate_action(action: &PropertyPanelAction) -> op_editor_core::Colla
         | A::SetExportScale(_)
         | A::SetExportFormat(_)
         | A::ExportGlb
+        | A::ToggleStageMaterial
         | A::ToggleStageShapes
         | A::OpenStage
         | A::ExportImageNow

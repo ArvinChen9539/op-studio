@@ -273,6 +273,7 @@ pub enum PropertyPanelAction {
     ExportGlb,
     OpenStage,
     ToggleStageShapes,
+    ToggleStageMaterial,
     /// User clicked the Effects section's "+" — host toggles the
     /// three-kind add-menu.
     ToggleEffectAddPicker,
