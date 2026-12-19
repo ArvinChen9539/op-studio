@@ -348,6 +348,9 @@ impl Widget for Toolbar {
     }
 
     fn paint(&self, cx: &mut PaintCx<'_>, rect: Rect) {
+        if rect.size.min_element() <= 0. {
+            return;
+        }
         // Floating column on top of the canvas — paint a translucent
         // popover-ish background so it reads as a panel against any
         // canvas content beneath.

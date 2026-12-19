@@ -138,6 +138,7 @@ pub(super) fn click(state: &mut EditorState, hit: &LayerPanelHit) -> bool {
     }
     state.set_single_selection(root.clone());
     state.editor_ui.stage.layout_for = NodeId::NONE;
+    state.editor_ui.stage.expanded_shapes = false;
     state.tool = op_editor_core::Tool::Select;
     if !state.model_editable(&root) {
         return true;

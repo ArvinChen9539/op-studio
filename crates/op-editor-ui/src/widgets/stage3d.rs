@@ -36,10 +36,148 @@ fn text(cx: &mut PaintCx<'_>, at: P, s: &str, c: Color) {
     let t = TextLayout::single_run(s, "system-ui", 12., c.to_jian(), P::ZERO);
     cx.backend.draw_text(&t, at + P::new(-w * 0.5, 4.));
 }
-fn bar(rect: Rect) -> [Rect; 6] {
-    let w = ((rect.size.x - 130.) / 6.).clamp(26., 68.);
-    let p = rect.origin + P::new((rect.size.x - w * 6.) * 0.5, 15.);
-    std::array::from_fn(|i| Rect::xywh(p.x + i as f32 * w, p.y, w - 2., 30.))
+// Reserve a band for the manipulator palette. The exact same adjusted
+// viewport must be used by the camera, the gizmos, and the picking ray.
+fn scene_bounds(rect: Rect) -> Rect {
+    let inset = (rect.size.y * 0.075).min(56.);
+    Rect::xywh(
+        rect.origin.x,
+        rect.origin.y + inset,
+        rect.size.x,
+        rect.size.y - inset,
+    )
+}
+
+const LABELS: [(&str, &str, &str); 9] = [
+    ("stage.move", "Move", "移动"),
+    ("stage.rotate", "Rotate", "旋转"),
+    ("stage.scale", "Scale", "缩放"),
+    ("stage.orbit", "Orbit view", "环绕视角"),
+    ("stage.exit", "Exit stage", "退出舞台"),
+    ("stage.previous", "Previous part", "上一个部件"),
+    ("stage.next", "Next part", "下一个部件"),
+    ("stage.visible", "Show / hide part", "显示或隐藏部件"),
+    ("stage.lock", "Lock / unlock part", "锁定或解锁部件"),
+];
+pub(super) fn part_hint(c: op_editor_core::model3d::Control3d) -> Option<&'static str> {
+    use op_editor_core::model3d::Control3d::*;
+    Some(
+        LABELS[match c {
+            Previous => 5,
+            Next => 6,
+            Visibility => 7,
+            Lock => 8,
+            _ => return None,
+        }]
+        .0,
+    )
+}
+pub(super) fn hint_label(key: &str, locale: Locale) -> Option<&'static str> {
+    let (_, en, zh) = LABELS.iter().find(|s| s.0 == key)?;
+    Some(if matches!(locale, Locale::ZhCn | Locale::ZhTw) {
+        zh
+    } else {
+        en
+    })
+}
+fn bar(rect: Rect) -> [Rect; 5] {
+    let step = ((rect.size.x - 22.) / 5.).clamp(16., 40.);
+    let side = (step - 4.).min(34.);
+    let x = rect.origin.x + (rect.size.x - 5. * step - 8.) * 0.5;
+    std::array::from_fn(|i| {
+        centered(
+            P::new(
+                x + (i as f32 + 0.5) * step + if i == 4 { 8. } else { 0. },
+                rect.origin.y + 34.,
+            ),
+            side,
+            side,
+        )
+    })
+}
+fn pill(buttons: &[Rect; 5]) -> Rect {
+    let a = buttons[0];
+    Rect {
+        origin: a.origin - P::splat(5.),
+        size: buttons[4].origin - a.origin + a.size + P::splat(10.),
+    }
+}
+pub(super) fn hint_at(rect: Rect, p: P) -> Option<(&'static str, Rect, Option<&'static str>)> {
+    let buttons = bar(rect);
+    let i = buttons.iter().position(|r| r.contains(p))?;
+    Some((LABELS[i].0, buttons[i], (i == 4).then_some("Esc")))
+}
+fn palette(
+    cx: &mut PaintCx<'_>,
+    rect: Rect,
+    theme: &Theme,
+    mode: StageTool,
+    hover: Option<&'static str>,
+) {
+    let buttons = bar(rect);
+    let outer = pill(&buttons);
+    let shade = Color {
+        r: 0.,
+        g: 0.,
+        b: 0.,
+        a: if theme.card.r > 0.5 { 0.06 } else { 0.19 },
+    };
+    cx.backend.fill_round_rect(
+        Rect {
+            origin: outer.origin + P::new(0., 2.),
+            ..outer
+        },
+        13.,
+        shade,
+    );
+    cx.backend.fill_round_rect(outer, 13., theme.popover);
+    cx.backend.stroke_round_rect(outer, 13., theme.border, 1.);
+    let mark = (buttons[3].origin.x + buttons[3].size.x + buttons[4].origin.x) * 0.5;
+    cx.backend.fill_rect(
+        Rect::xywh(mark, center_y(outer) - 10., 1., 20.),
+        theme.border,
+    );
+    // Distinct silhouettes for translate, rotate, scale, orbit and leave.
+    let paths = [
+        "M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3",
+        "M3 4v6h6M3 10a9 9 0 1 1 2.3 8.2",
+        "M3 13h8v8H3zM14 3h7v7M20 4l-9 9M4 10V4h6M14 20h6v-6",
+        "M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6 5a2 2 0 1 0 0 4a2 2 0 0 0 0-4M18 15a2 2 0 1 0 0 4a2 2 0 0 0 0-4M8 4A9 9 0 0 1 21 14M16 20A9 9 0 0 1 3 10",
+        "M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M10 12h11M16 7l5 5-5 5",
+    ];
+    for (i, b) in buttons.iter().enumerate() {
+        let active = TOOLS.get(i) == Some(&mode);
+        let hovered = hover == Some(LABELS[i].0);
+        if active || hovered {
+            cx.backend.fill_round_rect(
+                *b,
+                8.,
+                if active {
+                    theme.primary
+                } else {
+                    theme.button_hover
+                },
+            );
+        }
+        let side = 20f32.min(b.size.x - 3.);
+        let color = if active {
+            theme.primary_foreground
+        } else if i == 4 {
+            theme.muted_foreground
+        } else {
+            theme.foreground
+        };
+        cx.backend.stroke_svg_path(
+            paths[i],
+            b.origin + (b.size - P::splat(side)) * 0.5,
+            side,
+            color,
+            1.7,
+        );
+    }
+}
+fn center_y(r: Rect) -> f32 {
+    r.origin.y + r.size.y * 0.5
 }
 fn project(camera: &Camera3d, rect: Rect, v: Vec3) -> Option<P> {
     let m = camera.view_projection(rect.size.x / rect.size.y)?;
@@ -82,6 +220,7 @@ pub struct Stage {
     spec: Model3d,
     mode: StageTool,
     zh: bool,
+    hover: Option<&'static str>,
 }
 impl Stage {
     pub fn new(state: &EditorState) -> Option<Self> {
@@ -90,7 +229,11 @@ impl Stage {
         Some(Self {
             spec,
             mode: state.editor_ui.stage.tool,
-            zh: matches!(state.editor_ui.locale, Locale::ZhCn | Locale::ZhTw),
+            hover: state.editor_ui.control_hint.map(|h| h.key),
+            zh: matches!(
+                state.editor_ui.effective_locale(),
+                Locale::ZhCn | Locale::ZhTw
+            ),
         })
     }
     pub fn label(&self) -> &'static str {
@@ -195,6 +338,8 @@ impl Stage {
         } else {
             0.
         };
+        let full = r;
+        let r = scene_bounds(full);
         let scene = model3d::scene(&self.spec, r.size.x / r.size.y, time);
         let c = scene.camera;
         let background = if t.background.r > 0.5 {
@@ -202,7 +347,7 @@ impl Stage {
         } else {
             Color::rgb_u8(28, 32, 41)
         };
-        cx.backend.fill_rect(r, background);
+        cx.backend.fill_rect(full, background);
         self.grid(cx, r, &c, t);
         cx.backend.draw_scene_3d(r, Arc::new(scene));
         let handles = self.handles(&c, r);
@@ -234,55 +379,13 @@ impl Stage {
                 dot(cx, center, 3., t.primary);
             }
         }
-        let buttons = bar(r);
-        let outer = Rect::xywh(
-            buttons[0].origin.x - 4.,
-            buttons[0].origin.y - 4.,
-            buttons[5].origin.x - buttons[0].origin.x + buttons[5].size.x + 8.,
-            38.,
-        );
-        cx.backend.fill_round_rect(outer, 10., t.card);
-        cx.backend.stroke_round_rect(outer, 10., t.border, 1.);
-        let words = if self.zh {
-            ["3D 舞台", "移动", "旋转", "缩放", "环绕", "退出"]
-        } else {
-            ["Stage", "Move", "Rotate", "Scale", "Orbit", "Exit"]
-        };
-        for (i, b) in buttons.iter().enumerate() {
-            let active = i > 0 && i <= 4 && TOOLS[i - 1] == self.mode;
-            if active {
-                cx.backend.fill_round_rect(*b, 7., t.primary);
-            }
-            text(
-                cx,
-                b.origin + b.size * 0.5,
-                words[i],
-                if active {
-                    t.primary_foreground
-                } else if i == 0 {
-                    t.primary
-                } else {
-                    t.foreground
-                },
-            );
-        }
-        let (origin, ends) = compass(&c, r);
+        palette(cx, full, t, self.mode, self.hover);
+        let (origin, ends) = compass(&c, full);
         for (i, &p) in ends.iter().enumerate() {
             cx.backend.stroke_line(origin, p, color(i), 2.);
             dot(cx, p, 10., color(i));
             text(cx, p, LABEL[i], Color::rgb_u8(255, 255, 255));
         }
-        let label = if part.group.is_empty() {
-            part.id.clone()
-        } else {
-            format!("{}  /  {}", part.group, part.id)
-        };
-        let label = text_metrics::fit_chrome(cx.backend, &label, r.size.x * 0.55, 12.);
-        let center = r.origin + P::new(r.size.x * 0.5, 68.);
-        let w = text_metrics::measure_chrome(cx.backend, &label, 12.);
-        cx.backend
-            .fill_round_rect(centered(center, w + 24., 22.), 11., t.card);
-        text(cx, center, &label, t.foreground);
     }
 }
 
@@ -290,14 +393,19 @@ pub fn press(state: &mut EditorState, r: Rect, p: P) -> bool {
     let Some(stage) = Stage::new(state) else {
         return false;
     };
-    if let Some(i) = bar(r).iter().position(|b| b.contains(p)) {
-        if i == 5 {
-            state.close_stage();
-        } else if i > 0 {
-            state.editor_ui.stage.tool = TOOLS[i - 1];
+    let buttons = bar(r);
+    if pill(&buttons).contains(p) {
+        if let Some(i) = buttons.iter().position(|b| b.contains(p)) {
+            if let Some(tool) = TOOLS.get(i) {
+                state.editor_ui.stage.tool = *tool;
+            } else {
+                state.close_stage();
+            }
         }
         return true;
     }
+    let full = r;
+    let r = scene_bounds(full);
     let time = crate::shader_clock::last_time_seconds();
     let scene = model3d::scene(&stage.spec, r.size.x / r.size.y, time);
     let c = scene.camera;
@@ -305,7 +413,7 @@ pub fn press(state: &mut EditorState, r: Rect, p: P) -> bool {
     if !state.model_editable(&root) {
         return true;
     }
-    let (_, ends) = compass(&c, r);
+    let (_, ends) = compass(&c, full);
     if let Some(i) = ends.iter().position(|&q| (q - p).length() <= 11.) {
         let Some(mut spec) = state.stage_spec() else {
             return false;
@@ -363,12 +471,13 @@ mod tests {
         state.create_model_3d(Model3d::default(), (0., 0.)).unwrap();
         let r = Rect::xywh(240., 40., 934., 840.);
         for (i, tool) in TOOLS.into_iter().take(3).enumerate() {
-            let b = bar(r)[i + 1];
+            let b = bar(r)[i];
             assert!(press(&mut state, r, b.origin + b.size * 0.5));
             let stage = Stage::new(&state).unwrap();
             assert_eq!(stage.mode, tool);
-            let c = model3d::scene(&stage.spec, r.size.x / r.size.y, 0.).camera;
-            let handles = stage.handles(&c, r);
+            let view = scene_bounds(r);
+            let c = model3d::scene(&stage.spec, view.size.x / view.size.y, 0.).camera;
+            let handles = stage.handles(&c, view);
             assert_eq!(handles.len(), 3);
             for h in &handles {
                 let start = h
@@ -401,5 +510,38 @@ mod tests {
         }
         assert!(state.close_stage());
         assert!(Stage::new(&state).is_none());
+    }
+}
+#[cfg(test)]
+mod palette_tests {
+    use super::*;
+    use crate::widgets::{control_tooltip, host_canvas_geometry};
+    #[test]
+    fn model3d_stage_palette_hits_and_shows_hints_at_desktop_and_narrow_widths() {
+        for w in [810., 1440.] {
+            let mut state = EditorState::starter();
+            state
+                .create_model_3d(Model3d::default(), (100., 100.))
+                .unwrap();
+            let viewport = P::new(w, 890.);
+            let rect = host_canvas_geometry::canvas_rect(&state, w, viewport.y);
+            let buttons = bar(rect);
+            assert!(rect.contains(pill(&buttons).origin));
+            for (i, b) in buttons.iter().enumerate() {
+                let point = b.origin + b.size * 0.5;
+                control_tooltip::update(&mut state, point, viewport, None, 0, 1000);
+                let hint = state.editor_ui.control_hint.unwrap();
+                assert_eq!(hint.key, LABELS[i].0);
+                assert_eq!(hint_label(hint.key, Locale::ZhCn), Some(LABELS[i].2));
+                assert!(control_tooltip::visible(&state.editor_ui, 1900));
+                assert!(press(&mut state, rect, point));
+                if i < 4 {
+                    assert_eq!(state.editor_ui.stage.tool, TOOLS[i]);
+                } else {
+                    assert!(!state.stage_active());
+                }
+                assert!(state.editor_ui.model_orbit.is_none());
+            }
+        }
     }
 }

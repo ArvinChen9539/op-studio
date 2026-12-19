@@ -7,6 +7,11 @@ combining editable solids with a custom roof.
 
 ## Edit the model
 
+The stage toolbar shows Move, Rotate, Scale, Orbit and Exit from left to right.
+Hover for labels. While editing a stage, the inspector presents only model
+properties. The regular 2D controls return on exit. Open the compact AI
+composer at the lower left to work with an agent.
+
 - In Layers, expand the stage. Click a part to select it. The eye and lock icons
   work for individual parts and groups. Groups organize parts and support bulk
   visibility and locking. Each part has its own transform.
@@ -16,7 +21,11 @@ combining editable solids with a custom roof.
   change the view. The orientation widget snaps to the side, near-top and front
   views. The wheel adjusts editor magnification. The inspector's zoom sets the
   saved view. Stop auto-spin before using a handle.
-- Use **+** for a new sphere. Choose a shape, color or transform in the inspector.
+- Click a part name to rename it, or edit its hex color, XYZ coordinates,
+  dimensions and angles directly. View zoom accepts percentages. Enter
+  commits an edit and Escape discards an active input before leaving the stage.
+- Use **Add** for a new sphere. For a custom mesh, expand the mesh row to
+  reveal the primitive shapes.
   Choosing a primitive on a custom surface replaces that surface. Use undo to
   restore it. The editor can duplicate or remove a part, retaining at least one.
 - **Exit** or Escape restores the 2D layout. Move and resize the outer layer there.

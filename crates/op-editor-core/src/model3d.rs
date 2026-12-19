@@ -26,6 +26,8 @@ pub struct StageState {
     pub tool: StageTool,
     pub layout_for: NodeId,
     pub wheel_zoom: f32,
+    pub expanded_shapes: bool,
+    pub composer_open: bool,
 }
 fn default_roughness() -> f32 {
     0.72
@@ -183,6 +185,9 @@ pub enum Control3d {
     Light(i8),
     Zoom(i8),
     Spin,
+    Shadows,
+    Visibility,
+    Lock,
     Reset,
 }
 
@@ -330,6 +335,9 @@ impl Model3d {
             Light(d) => self.light = (self.light + f32::from(d) * 30.).rem_euclid(360.),
             Zoom(d) => self.zoom = (self.zoom + f32::from(d) * 0.1).clamp(0.1, 4.),
             Spin => self.spin = !self.spin,
+            Shadows => self.shadows = !self.shadows,
+            Visibility => part.hidden = !part.hidden,
+            Lock => part.locked = !part.locked,
             Reset => {
                 let d = Self::default();
                 self.yaw = d.yaw;
@@ -416,6 +424,17 @@ impl EditorState {
         if control == Control3d::Reset {
             self.editor_ui.stage.wheel_zoom = 0.;
         }
+        if matches!(
+            control,
+            Control3d::Kind(_)
+                | Control3d::Next
+                | Control3d::Previous
+                | Control3d::Add
+                | Control3d::Remove
+                | Control3d::Duplicate
+        ) {
+            self.editor_ui.stage.expanded_shapes = false;
+        }
         spec.change(control);
         self.set_model_3d(&self.selection.anchor.clone(), &spec)
     }
@@ -462,6 +481,16 @@ pub struct AxisDrag {
     pub units_per_pixel: f32,
 }
 impl EditorState {
+    pub fn composer_collapsed(&self) -> bool {
+        if self.stage_active() {
+            !self.editor_ui.stage.composer_open && !self.chat.focused
+        } else {
+            self.editor_ui.composer_collapsed
+        }
+    }
+    pub fn stage_active(&self) -> bool {
+        self.stage_spec().is_some()
+    }
     pub fn stage_spec(&self) -> Option<Model3d> {
         if self.selection_count() != 1
             || self.selection.anchor == self.editor_ui.stage.layout_for
@@ -626,6 +655,9 @@ impl EditorState {
     }
 }
 
+#[path = "model3d_fields.rs"]
+mod fields;
+pub use fields::Field3d;
 #[cfg(test)]
 mod tests {
     use super::*;

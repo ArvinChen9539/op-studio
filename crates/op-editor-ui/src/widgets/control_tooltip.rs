@@ -113,6 +113,7 @@ pub(super) fn property_label(action: super::PropertyPanelAction) -> Option<&'sta
     use super::PropertyPanelAction::*;
     use op_editor_core::FlexLayout;
     Some(match action {
+        Model3d(c) => super::stage3d::part_hint(c)?,
         SetFlexLayout(FlexLayout::Free) => "layout.freedom",
         SetFlexLayout(FlexLayout::Horizontal) => "layout.horizontal",
         SetFlexLayout(FlexLayout::Vertical) => "layout.vertical",
@@ -195,7 +196,7 @@ fn target(
     if let Some(button) = ui.chat_header_hover {
         let key = match button {
             ChatHeaderButton::ToggleCollapse
-                if ui.chat_composer_only() && ui.composer_collapsed =>
+                if ui.chat_composer_only() && state.composer_collapsed() =>
             {
                 "ai.restore"
             }
@@ -270,6 +271,10 @@ fn target(
     let canvas = geometry::canvas_rect(state, viewport.x, viewport.y);
     if !canvas.contains(point) {
         return None;
+    }
+    if state.stage_active() {
+        return super::stage3d::hint_at(canvas, point)
+            .map(|(key, r, shortcut)| hint(HintGroup::Selection, r, key, shortcut));
     }
     if let Some((hit, rect)) = (point.y <= canvas.origin.y + 16.0 + super::ALIGN_TOOLBAR_HEIGHT)
         .then(|| AlignToolbar::for_canvas_region(canvas, state))
@@ -364,7 +369,8 @@ pub fn paint(
         );
         count_label.as_str()
     } else {
-        translate(ui, hint.key)
+        super::stage3d::hint_label(hint.key, ui.effective_locale())
+            .unwrap_or_else(|| translate(ui, hint.key))
     };
     let width = tooltip::tooltip_width(cx, label, hint.shortcut);
     let [left, top, wide, high] = hint.anchor;

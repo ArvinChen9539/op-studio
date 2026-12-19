@@ -176,7 +176,156 @@ fn model3d_draw_optional_stage_fixture() {
     let id = op_editor_core::NodeId::new("n1");
     state.set_single_selection(id);
     assert!(state.stage_spec().is_some());
-    let mut gpu = crate::WgpuDesktopRenderer::new_headless(1600, 1080, 1.).unwrap();
-    let pixels = gpu.paint_host_to_rgba8(&mut host).unwrap();
-    std::fs::write(out, pixels).unwrap();
+    let mut gpu = crate::WgpuDesktopRenderer::new_headless(1440, 900, 1.).unwrap();
+    for (name, theme) in [
+        ("dark", op_editor_core::ThemeMode::Dark),
+        ("light", op_editor_core::ThemeMode::Light),
+    ] {
+        host.editor_state_mut().editor_ui.theme_mode = theme;
+        let pixels = gpu.paint_host_to_rgba8(&mut host).unwrap();
+        std::fs::write(std::path::Path::new(&out).with_extension(name), pixels).unwrap();
+    }
+}
+
+#[test]
+fn model3d_stage_inputs_undo_escape_and_restore_2d_tools() {
+    use op_editor_core::{model3d::Field3d as F, PropertyFocus};
+    use op_editor_ui::{
+        widgets::{host_canvas_geometry as geom, PropertyPanel},
+        Point2D,
+    };
+    let (w, h) = (1420., 900.);
+    let mut host = WidgetHostNative::new();
+    host.last_viewport_w = w;
+    host.last_viewport_h = h;
+    assert!(host.dispatch_toolbar_action(ToolbarAction::Create3d));
+    assert!(geom::status_bar_rect(host.editor_state(), w, h).is_none());
+    assert_eq!(
+        geom::toolbar_rect_for(host.editor_state()).size,
+        Point2D::ZERO
+    );
+    assert!(host.editor_state().composer_collapsed());
+    let panel = PropertyPanel::for_selection(host.editor_state()).unwrap();
+    let rail = host.property_rect(w, h);
+    let points: Vec<_> = (0..82)
+        .flat_map(|i| {
+            (0..23)
+                .map(move |j| rail.origin + Point2D::new(j as f32 * 10. + 4., i as f32 * 10. + 4.))
+        })
+        .collect();
+    let locate = |f| {
+        points
+            .iter()
+            .copied()
+            .find(|&p| panel.hit_test(rail, p) == Some(PropertyFocus::Stage(f)))
+            .unwrap()
+    };
+    assert!(points.iter().all(|&p| matches!(
+        panel.hit_test(rail, p),
+        None | Some(PropertyFocus::Stage(_))
+    )));
+    assert!(points.iter().all(|&p| !matches!(
+        panel.hit_test_action(rail, p),
+        Some(
+            PropertyPanelAction::SetPropertyTab(_)
+                | PropertyPanelAction::CreateComponent
+                | PropertyPanelAction::OpenStage
+        )
+    )));
+    let type_value = |host: &mut WidgetHostNative, f, value: &str| {
+        let p = locate(f);
+        host.apply_press(p.x, p.y, w, h);
+        host.apply_release_with_viewport(w, h);
+        assert_eq!(
+            host.editor_state().ui.property_focus,
+            Some(PropertyFocus::Stage(f))
+        );
+        host.apply_select_all();
+        for c in value.chars() {
+            host.apply_text(c);
+        }
+        host.commit_property_focus_if_any();
+    };
+    type_value(&mut host, F::Position(1), "-19.25");
+    assert_eq!(
+        host.editor_state().stage_spec().unwrap().parts[0].at,
+        [0., -19.25, 0.]
+    );
+    assert!(host.editor_state_mut().undo());
+    assert_eq!(
+        host.editor_state().stage_spec().unwrap().parts[0].at,
+        [0.; 3]
+    );
+    type_value(&mut host, F::Color, "1188FF");
+    type_value(&mut host, F::Name, "飞檐");
+    type_value(&mut host, F::Rotation(2), "32.5");
+    type_value(&mut host, F::Size(0), "28");
+    type_value(&mut host, F::Zoom, "126");
+    let spec = host.editor_state().stage_spec().unwrap();
+    let part = &spec.parts[0];
+    assert_eq!(part.color, "#1188FF");
+    assert_eq!(part.id, "飞檐");
+    assert_eq!(part.rotate[2], 32.5);
+    assert_eq!(part.size[0], 28.);
+    assert_eq!(spec.zoom, 1.26);
+    let point = locate(F::Size(0));
+    host.apply_press(point.x, point.y, w, h);
+    host.apply_release_with_viewport(w, h);
+    host.apply_property_step(1.);
+    assert_eq!(
+        host.editor_state().stage_spec().unwrap().parts[0].size[0],
+        29.
+    );
+    host.apply_escape();
+    assert!(host.editor_state().ui.property_focus.is_none());
+    assert!(host.editor_state().stage_active());
+    host.apply_escape();
+    assert!(!host.editor_state().stage_active());
+    assert!(!host.editor_state().composer_collapsed());
+    assert!(geom::toolbar_rect_for(host.editor_state()).size.x > 0.);
+    assert!(geom::status_bar_rect(host.editor_state(), w, h).is_some());
+    let panel = PropertyPanel::for_selection(host.editor_state()).unwrap();
+    assert!(points
+        .iter()
+        .any(|&p| panel.hit_test(rail, p) == Some(PropertyFocus::PositionX)));
+    assert!(points
+        .iter()
+        .any(|&p| panel.hit_test_action(rail, p) == Some(PropertyPanelAction::OpenStage)));
+}
+
+#[test]
+fn model3d_collapsed_mesh_has_no_hidden_shape_targets() {
+    use op_editor_ui::{widgets::PropertyPanel, Point2D};
+    let spec = Model3d::parse(
+        r#"{"parts":[{"id":"roof","kind":"cone","surface":[[[-0.5,0,0],[0.5,0,0],[0,0.5,0]]]}]}"#,
+    )
+    .unwrap();
+    let mut host = WidgetHostNative::new();
+    host.editor_state_mut()
+        .create_model_3d(spec, (350., 300.))
+        .unwrap();
+    let rail = host.property_rect(1200., 900.);
+    let probes = |host: &WidgetHostNative| {
+        let panel = PropertyPanel::for_selection(host.editor_state()).unwrap();
+        let mut kinds = std::collections::HashSet::new();
+        for i in 0..82 {
+            for j in 0..22 {
+                let p = rail.origin + Point2D::new(5. + j as f32 * 10., 5. + i as f32 * 10.);
+                if let Some(PropertyPanelAction::Model3d(Control3d::Kind(k))) =
+                    panel.hit_test_action(rail, p)
+                {
+                    kinds.insert(k);
+                }
+            }
+        }
+        kinds.len()
+    };
+    assert_eq!(probes(&host), 0);
+    let history = host.editor_state().history.past.len();
+    host.apply_property_action(PropertyPanelAction::ToggleStageShapes);
+    assert_eq!(probes(&host), 6);
+    assert_eq!(history, host.editor_state().history.past.len());
+    assert!(host.editor_state().stage_spec().unwrap().parts[0]
+        .surface
+        .is_some());
 }

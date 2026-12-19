@@ -250,6 +250,7 @@ pub struct VisibleSections {
     pub widget_checked: bool,
     pub image: bool,
     pub model3d: bool,
+    pub(crate) stage: Option<super::property_panel_3d::StageLayout>,
     /// Whether the selected image carries optional video metadata.
     pub video: bool,
     /// Generator section rows, when the selection is a generator frame.
@@ -306,6 +307,7 @@ impl VisibleSections {
         widget: None,
         widget_checked: false,
         model3d: false,
+        stage: None,
         image: false,
         video: false,
         generator: None,

@@ -635,6 +635,10 @@ pub fn apply_property_action(
             ui.export_picker_hover = None;
             Handled
         }
+        A::ToggleStageShapes => {
+            state.editor_ui.stage.expanded_shapes = !state.editor_ui.stage.expanded_shapes;
+            Handled
+        }
         A::OpenStage => {
             state.editor_ui.stage.layout_for = op_editor_core::NodeId::NONE;
             state.tool = op_editor_core::Tool::Select;
