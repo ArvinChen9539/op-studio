@@ -47,8 +47,10 @@ pub(super) fn button(
             word("Reset", "复位"),
             t.muted_foreground,
         ),
-        C::Spin | C::Shadows => {
-            let (s, on) = if c == C::Spin {
+        C::Spin | C::Shadows | C::Softbox => {
+            let (s, on) = if c == C::Softbox {
+                (word("Softbox lighting", "柔光棚灯"), m.softbox)
+            } else if c == C::Spin {
                 (word("Spin", "自转"), m.spin)
             } else {
                 (word("Shadows", "阴影"), m.shadows)

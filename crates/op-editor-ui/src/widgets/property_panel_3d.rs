@@ -89,7 +89,7 @@ impl StageLayout {
         (if self.shapes { SHAPES_H } else { 0. }) + if self.sculpt.is_some() { 36. } else { 0. }
     }
     pub fn height(self) -> f32 {
-        746. + self.extra() + if self.material { 178. } else { 0. }
+        780. + self.extra() + if self.material { 214. } else { 0. }
     }
     fn disabled(self, cell: Cell) -> bool {
         match cell {
@@ -229,6 +229,8 @@ fn walk(x: f32, y: f32, width: f32, stage: Option<StageLayout>, mut visit: impl 
             );
         }
         for (i, f) in [
+            Field::Opacity,
+            Field::Openwork,
             Field::Metallic,
             Field::Roughness,
             Field::TileSize,
@@ -249,7 +251,7 @@ fn walk(x: f32, y: f32, width: f32, stage: Option<StageLayout>, mut visit: impl 
                 ),
             );
         }
-        dy += 178.;
+        dy += 214.;
     }
     dy += 40.;
     visit(Cell::Divider, div(dy + 442.));
@@ -278,8 +280,9 @@ fn walk(x: f32, y: f32, width: f32, stage: Option<StageLayout>, mut visit: impl 
     }
     visit(Cell::Tool(C::Spin), r(0., dy + 597., half, 28.));
     visit(Cell::Tool(C::Shadows), r(half + GAP, dy + 597., half, 28.));
-    visit(Cell::Divider, div(dy + 638.));
-    visit(Cell::Export, r(0., dy + 656., w, 34.));
+    visit(Cell::Tool(C::Softbox), r(0., dy + 631., w, 28.));
+    visit(Cell::Divider, div(dy + 672.));
+    visit(Cell::Export, r(0., dy + 690., w, 34.));
 }
 
 pub(super) fn actions(
@@ -455,6 +458,8 @@ fn input(
                     p.surface.as_ref().and_then(|s| s.sculpt).unwrap().2,
                     "×",
                 ),
+                Field::Opacity => (dual(zh, "Opacity", "不透明度"), p.opacity * 100., "%"),
+                Field::Openwork => (dual(zh, "Holes", "镂空率"), p.openwork * 100., "%"),
                 Field::Metallic => (dual(zh, "Metal", "金属"), p.metallic, ""),
                 Field::Roughness => (dual(zh, "Rough", "粗糙"), p.roughness, ""),
                 Field::TileSize => (dual(zh, "Tile", "纹距"), p.tile_size, ""),
@@ -468,7 +473,11 @@ fn input(
                 Field::Zoom => (dual(zh, "Zoom", "缩放"), m.zoom * 100., "%"),
                 _ => (dual(zh, "Light", "光照"), m.light, "°"),
             };
-            let lead = if zh { 35. } else { 42. };
+            // Reserve the measured label width, including the margin used
+            // by text(). The opacity label is longer than a two-glyph axis.
+            let lead = (text_metrics::measure_chrome_weighted(cx.backend, name, 11., 400).ceil()
+                + 11.)
+                .max(if zh { 35. } else { 42. });
             text(
                 cx,
                 slot(r, 9., lead - 7.),

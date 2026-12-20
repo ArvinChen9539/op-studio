@@ -40,7 +40,15 @@ fn patch(spec: &mut Model3d, args: &Args) -> Result<(), String> {
         for (key, v) in input.as_object().ok_or("view must be an object")? {
             if !matches!(
                 key.as_str(),
-                "yaw" | "pitch" | "light" | "zoom" | "spin" | "shadows" | "fov" | "fill_light"
+                "yaw"
+                    | "pitch"
+                    | "light"
+                    | "zoom"
+                    | "spin"
+                    | "shadows"
+                    | "softbox"
+                    | "fov"
+                    | "fill_light"
             ) {
                 return Err(format!("unknown camera property {key}"));
             }

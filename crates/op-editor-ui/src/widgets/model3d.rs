@@ -142,10 +142,20 @@ pub fn scene(spec: &Model3d, aspect: f32, seconds: f32) -> Scene3d {
     let fov_y = spec.fov.to_radians();
     let distance = (432. * 18f32.to_radians().tan())
         / ((fov_y * 0.5).tan() * spec.zoom * aspect.clamp(0.01, 1.));
+    // The authored geometry fits a centred unit box before scaling. Fit the
+    // near plane conservatively so a long-lens camera can distinguish layers
+    // of fabric and trim without depth-buffer flicker. Retain clearance for
+    // the transient pat deformation and the hand in front of the surface.
+    let radius = spec
+        .parts
+        .iter()
+        .filter(|p| !p.hidden)
+        .map(|p| Vec3::from(p.at).length() + 0.501 * Vec3::from(p.size).length())
+        .fold(0.0_f32, f32::max);
     let camera = Camera3d {
         eye: Vec3::new(s * h, v, c * h) * distance,
         target: Vec3::ZERO,
-        near: 0.5,
+        near: ((distance - radius) * 0.25).max(0.5),
         far: distance + 5000.,
         fov_y,
         ..Default::default()
@@ -176,6 +186,7 @@ pub fn scene(spec: &Model3d, aspect: f32, seconds: f32) -> Scene3d {
         objects,
         light_direction: Vec3::new(lx, 1.15, lz),
         ambient: spec.fill_light,
+        softbox: spec.softbox,
         shadow: spec.shadows.then_some((Vec3::ZERO, 160.)),
         ..Default::default()
     }
@@ -302,6 +313,30 @@ mod tests {
                 "{kind:?}"
             );
         }
+    }
+    #[test]
+    fn model3d_long_lens_resolves_layered_surfaces() {
+        let mut m = Model3d {
+            yaw: 0.,
+            pitch: 0.,
+            fov: 6.,
+            softbox: true,
+            ..Default::default()
+        };
+        let stage = scene(&m, 1., 0.);
+        assert!(stage.softbox);
+        let c = stage.camera;
+        let vp = c.view_projection(1.).unwrap();
+        let front = vp.project_point3(Vec3::Z * 70.01);
+        let nested = vp.project_point3(Vec3::Z * 70.);
+        assert!(nested.z - front.z > 1. / 16_777_216.);
+        m.parts[0].size = [1000.; 3];
+        m.zoom = 4.;
+        m.fov = 80.;
+        assert_eq!(scene(&m, 1., 0.).camera.near, 0.5);
+        m.change(Control3d::Softbox);
+        assert!(!scene(&m, 1., 0.).softbox);
+        assert!(!m.encode().unwrap().contains("softbox"));
     }
     #[test]
     fn model3d_depth_pick_and_spin() {

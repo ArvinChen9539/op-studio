@@ -230,8 +230,14 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
         };
         let [r, g, b] = p.rgb().ok_or("invalid color")?.map(linear);
         prim["material"] = json!(materials.len());
-        materials.push(json!({"name":p.id,"doubleSided":true,"emissiveFactor":[r*p.emission,g*p.emission,b*p.emission],"pbrMetallicRoughness":{"baseColorFactor":[r,g,b,1.0],"roughnessFactor":p.roughness,"metallicFactor":p.metallic}}));
+        materials.push(json!({"name":p.id,"doubleSided":true,"emissiveFactor":[r*p.emission,g*p.emission,b*p.emission],"pbrMetallicRoughness":{"baseColorFactor":[r,g,b,p.opacity],"roughnessFactor":p.roughness,"metallicFactor":p.metallic}}));
         let mat = materials.last_mut().unwrap();
+        if p.opacity < 1. {
+            mat["alphaMode"] = json!("BLEND");
+        } else if p.openwork > 0. {
+            mat["alphaMode"] = json!("MASK");
+            mat["alphaCutoff"] = json!(0.5);
+        }
         if let Some(tex) = obj.mesh.texture() {
             mat["pbrMetallicRoughness"]["baseColorTexture"] = json!({"index":bin.image(tex)?});
         }
@@ -299,6 +305,28 @@ mod tests {
 mod material_tests {
     use super::*;
     use op_editor_core::model3d::{Control3d, Finish};
+    #[test]
+    fn model3d_openwork_and_opacity_survive_glb_export() {
+        let mut m = Model3d::default();
+        m.parts[0].openwork = 0.5;
+        m.change(Control3d::Duplicate);
+        m.parts[1].opacity = 0.75;
+        let bytes = encode(&m).unwrap();
+        let n = u32::from_le_bytes(bytes[12..16].try_into().unwrap()) as usize;
+        let doc: Value = serde_json::from_slice(&bytes[20..20 + n]).unwrap();
+        assert_eq!(doc["materials"][0]["alphaMode"], "MASK");
+        assert_eq!(doc["materials"][0]["alphaCutoff"], 0.5);
+        assert_eq!(doc["materials"][1]["alphaMode"], "BLEND");
+        assert_eq!(
+            doc["materials"][1]["pbrMetallicRoughness"]["baseColorFactor"][3],
+            0.75
+        );
+        assert_eq!(doc["images"].as_array().unwrap().len(), 1);
+        for mesh in doc["meshes"].as_array().unwrap() {
+            assert!(mesh["primitives"][0]["attributes"]["TEXCOORD_0"].is_number());
+        }
+    }
+
     #[test]
     fn model3d_shared_finish_exports_embedded_maps_normals_and_camera_independent_geometry() {
         let mut model = Model3d::default();

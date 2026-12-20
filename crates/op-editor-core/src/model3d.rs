@@ -20,16 +20,13 @@ pub enum StageTool {
     Rotate,
     Scale,
     View,
+    Pat,
 }
-#[derive(Debug, Clone, Default)]
-pub struct StageState {
-    pub tool: StageTool,
-    pub layout_for: NodeId,
-    pub wheel_zoom: f32,
-    pub expanded_shapes: bool,
-    pub material_open: bool,
-    pub composer_open: bool,
-}
+
+#[path = "stage_interaction.rs"]
+mod interaction;
+pub use interaction::{StagePat, StageState};
+
 fn default_roughness() -> f32 {
     0.72
 }
@@ -79,7 +76,13 @@ pub use finish::Finish;
 fn default_repeat() -> f32 {
     12.
 }
-fn default_bump() -> f32 {
+fn opaque(value: &f32) -> bool {
+    *value == 1.
+}
+fn solid(value: &f32) -> bool {
+    *value == 0.
+}
+fn unit_default() -> f32 {
     1.
 }
 fn default_size() -> [f32; 3] {
@@ -109,6 +112,10 @@ pub struct Part {
     pub rotate: [f32; 3],
     #[serde(default = "default_color")]
     pub color: String,
+    #[serde(default = "unit_default", skip_serializing_if = "opaque")]
+    pub opacity: f32,
+    #[serde(default, skip_serializing_if = "solid")]
+    pub openwork: f32,
     #[serde(default)]
     pub metallic: f32,
     #[serde(default = "default_roughness")]
@@ -119,7 +126,7 @@ pub struct Part {
     pub finish: Finish,
     #[serde(default = "default_repeat")]
     pub tile_size: f32,
-    #[serde(default = "default_bump")]
+    #[serde(default = "unit_default")]
     pub bump: f32,
     #[serde(default)]
     pub smooth: f32,
@@ -137,12 +144,14 @@ impl Part {
             size: default_size(),
             rotate: [0.; 3],
             color: default_color(),
+            opacity: 1.,
+            openwork: 0.,
             metallic: 0.,
             roughness: default_roughness(),
             emission: 0.,
             finish: Finish::Plain,
             tile_size: default_repeat(),
-            bump: default_bump(),
+            bump: unit_default(),
             smooth: 0.,
         }
     }
@@ -173,6 +182,8 @@ pub struct Model3d {
     pub zoom: f32,
     pub spin: bool,
     pub shadows: bool,
+    #[serde(skip_serializing_if = "off")]
+    pub softbox: bool,
     pub fov: f32,
     pub fill_light: f32,
 }
@@ -188,6 +199,7 @@ impl Default for Model3d {
             zoom: 1.,
             spin: false,
             shadows: false,
+            softbox: false,
             fov: 36.,
             fill_light: 0.65,
         }
@@ -214,6 +226,7 @@ pub enum Control3d {
     Zoom(i8),
     Spin,
     Shadows,
+    Softbox,
     Visibility,
     Lock,
     Reset,
@@ -261,7 +274,7 @@ impl Model3d {
             {
                 return Err("expected bump 0..4, tile_size 0.1..1000, smooth 0..180".into());
             }
-            if [p.metallic, p.roughness, p.emission]
+            if [p.metallic, p.roughness, p.emission, p.opacity, p.openwork]
                 .into_iter()
                 .any(|x| !(0.0..=1.0).contains(&x))
                 || p.rgb().is_none()
@@ -392,6 +405,7 @@ impl Model3d {
             Zoom(d) => self.zoom = (self.zoom + f32::from(d) * 0.1).clamp(0.1, 4.),
             Spin => self.spin = !self.spin,
             Shadows => self.shadows = !self.shadows,
+            Softbox => self.softbox = !self.softbox,
             Visibility => part.hidden = !part.hidden,
             Lock => part.locked = !part.locked,
             Reset => {
@@ -677,7 +691,7 @@ impl EditorState {
                 StageTool::Move => (&mut p.at[i], value.clamp(-1000., 1000.)),
                 StageTool::Scale => (&mut p.size[i], value.clamp(1., 1000.)),
                 StageTool::Rotate => (&mut p.rotate[i], value.rem_euclid(360.)),
-                StageTool::View => return false,
+                StageTool::View | StageTool::Pat => return false,
             };
             if (drag.changed || dx.hypot(dy) > 2.) && (*dest - next).abs() > 0.0001 {
                 *dest = next;

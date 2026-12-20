@@ -99,13 +99,25 @@ impl Surface {
         }
         // v1 shades store three linear ambient-visibility bytes after each face.
         let sculpt = packed.starts_with("sc1:");
-        let shaded = packed.starts_with("ao1:") || sculpt;
-        let stride = if shaded { 39 } else { 36 };
+        // An unwrapped face stores its six little-endian UV components
+        // after the existing positions and three visibility bytes.
+        let unwrapped = packed.starts_with("uv1:");
+        let shaded = packed.starts_with("ao1:") || sculpt || unwrapped;
+        let stride = if unwrapped {
+            63
+        } else if shaded {
+            39
+        } else {
+            36
+        };
         let data = STANDARD
             .decode(if shaded { &packed[4..] } else { &packed })
             .map_err(|_| "invalid surface encoding")?;
-        let bytes = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&data, LIMIT)
-            .map_err(|_| "invalid or oversized surface")?;
+        let bytes = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(
+            &data,
+            if unwrapped { 65536 * 63 } else { LIMIT },
+        )
+        .map_err(|_| "invalid or oversized surface")?;
         let mut controls = None;
         let bytes = if sculpt {
             let recipe =
@@ -126,6 +138,7 @@ impl Surface {
         let mut positions = Vec::with_capacity(bytes.len() / 12);
         let mut normals = Vec::with_capacity(bytes.len() / 12);
         let mut visibility = Vec::new();
+        let mut uv = Vec::new();
         for tri in bytes.chunks_exact(stride) {
             let mut values = tri
                 .chunks_exact(4)
@@ -144,12 +157,27 @@ impl Surface {
             };
             positions.extend(pts.map(|p| p.to_array()));
             normals.extend([n.to_array(); 3]);
+            if unwrapped {
+                for xy in tri[39..].chunks_exact(8) {
+                    let pair = [
+                        f32::from_le_bytes(xy[..4].try_into().unwrap()),
+                        f32::from_le_bytes(xy[4..].try_into().unwrap()),
+                    ];
+                    if pair.iter().any(|v| !v.is_finite() || v.abs() > 10000.) {
+                        return Err("invalid surface UV");
+                    }
+                    uv.push(pair);
+                }
+            }
             if shaded {
                 visibility.extend(tri[36..39].iter().map(|a| f32::from(*a) / 255.));
             }
         }
         let indices = (0..positions.len() as u32).collect();
         let mut mesh = Mesh3d::new(positions, indices)?.with_normals(normals)?;
+        if unwrapped {
+            mesh = mesh.with_uvs(uv)?;
+        }
         if shaded {
             mesh = mesh.with_occlusion(visibility)?;
         }
@@ -219,6 +247,8 @@ mod tests {
         for prop in [
             json!({"fov":0}),
             json!({"fill_light":2}),
+            json!({"parts":[{"id":"a","kind":"box","openwork":1.02}]}),
+            json!({"parts":[{"id":"a","kind":"box","opacity":-0.5}]}),
             json!({"parts":[{"id":"a","kind":"box","tile_size":0}]}),
         ] {
             assert!(Model3d::parse(&prop.to_string()).is_err());

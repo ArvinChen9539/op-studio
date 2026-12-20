@@ -112,6 +112,53 @@ fn maps(f: Finish) -> (Texture3d, Texture3d) {
         .clone()
 }
 
+// A diagonal, periodically repeating two-thread weave. The opening area
+// (rather than the thread thickness) is the quantity the inspector edits.
+// Cache a small bounded number of masks across animation frames.
+fn openwork_map(finish: Finish, fraction: f32) -> Texture3d {
+    type Masks = VecDeque<((Finish, u32), Texture3d)>;
+    thread_local! { static MASKS: RefCell<Masks> = const {RefCell::new(VecDeque::new())}; }
+    let key = (finish, fraction.to_bits());
+    MASKS.with(|store| {
+        let mut masks = store.borrow_mut();
+        if let Some((_, map)) = masks.iter().find(|e| e.0 == key) {
+            return map.clone();
+        }
+        let mut bytes = if finish == Finish::Plain {
+            vec![255; N * N * 4]
+        } else {
+            maps(finish).0.pixels().to_vec()
+        };
+        let gap = 0.5 * fraction.sqrt();
+        // Supersample one cell, then repeat it. Sub-texel coverage lets a
+        // one-percent adjustment affect the rendered density of the fabric.
+        const CELL: usize = N / 8;
+        let mut cell = [0u8; CELL * CELL];
+        let dist = |v: f32| (v - v.floor() - 0.5).abs();
+        for (i, a) in cell.iter_mut().enumerate() {
+            let mut covered = 0u32;
+            for y in 0..8 {
+                for x in 0..8 {
+                    let u = ((i % CELL) as f32 + (x as f32 + 0.5) / 8.) / CELL as f32;
+                    let v = ((i / CELL) as f32 + (y as f32 + 0.5) / 8.) / CELL as f32;
+                    covered += u32::from(fraction < 1. && dist(u + v).max(dist(u - v)) >= gap);
+                }
+            }
+            *a = ((covered * 255 + 32) / 64) as u8;
+        }
+        for (i, texel) in bytes.chunks_exact_mut(4).enumerate() {
+            texel[3] = cell[(i / N % CELL) * CELL + i % CELL];
+        }
+        let mut map = Texture3d::from_rgba8(N as u32, N as u32, bytes).unwrap();
+        map.cutoff = 0.5;
+        if masks.len() >= 16 {
+            masks.pop_front();
+        }
+        masks.push_back((key, map.clone()));
+        map
+    })
+}
+
 // A hard crease remains sharp. Position buckets join duplicate corners from
 // adjacent faces without welding the independent parts of the stage.
 fn smooth_normals(mesh: &Mesh3d, size: Vec3, degrees: f32) -> Vec<[f32; 3]> {
@@ -231,7 +278,7 @@ struct Cached {
 }
 thread_local! {static CACHE:RefCell<VecDeque<Cached>>=const{RefCell::new(VecDeque::new())};}
 fn prepared(p: &Part, base: Mesh3d) -> Mesh3d {
-    let textured = p.finish != Finish::Plain;
+    let textured = p.finish != Finish::Plain || p.openwork > 0.;
     if !textured && p.smooth == 0. {
         return base;
     }
@@ -249,7 +296,13 @@ fn prepared(p: &Part, base: Mesh3d) -> Mesh3d {
         }
         let mut mesh = base.clone();
         if textured {
-            let uv = project_uv(&mesh, p.size.into(), p.tile_size);
+            let uv = if let Some(uv) = mesh.uvs().filter(|_| p.surface.is_some()) {
+                uv.iter()
+                    .map(|pair| pair.map(|v| v / p.tile_size))
+                    .collect()
+            } else {
+                project_uv(&mesh, p.size.into(), p.tile_size)
+            };
             mesh = mesh.with_uvs(uv).unwrap();
         }
         if p.smooth > 0. && p.surface.is_some() {
@@ -290,7 +343,13 @@ pub(super) fn material_mesh(p: &Part) -> Mesh3d {
         mesh = mesh.with_texture(albedo).unwrap();
         Some(normal)
     };
+    if p.openwork > 0. {
+        mesh = mesh
+            .with_texture(openwork_map(p.finish, p.openwork))
+            .unwrap();
+    }
     mesh.with_finish(Finish3d {
+        opacity: p.opacity,
         metallic: p.metallic,
         roughness: p.roughness,
         emission: p.emission,
@@ -298,4 +357,22 @@ pub(super) fn material_mesh(p: &Part) -> Mesh3d {
         normal_map,
     })
     .unwrap()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn model3d_mask_has_controllable_open_area() {
+        for ratio in [0.15_f32, 0.50, 0.86, 1.0] {
+            let mask = openwork_map(Finish::Plain, ratio);
+            let cut = mask
+                .pixels()
+                .chunks_exact(4)
+                .map(|px| 1. - f32::from(px[3]) / 255.)
+                .sum::<f32>();
+            assert!((cut / (N * N) as f32 - ratio).abs() < 0.009);
+            assert_eq!(mask.cutoff, 0.5);
+        }
+    }
 }
