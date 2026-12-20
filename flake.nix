@@ -309,7 +309,7 @@
 
         webSdkWasm = craneLib.buildPackage (commonArgs
           // {
-            pname = "openpencil-web-sdk-wasm";
+            pname = "op-studio-web-sdk-wasm";
             CARGO_PROFILE_RELEASE_OPT_LEVEL = "z";
             cargoBuildCommand = "cargo build --release --target wasm32-unknown-unknown --package op-studio-web-sdk";
             nativeBuildInputs = commonArgs.nativeBuildInputs ++ [wasmBindgen.package pkgs.binaryen pkgs.nodejs pkgs.gzip];
@@ -364,10 +364,10 @@
           postInstallNormalize = ''
             rm -f packages/node_modules/.bun/node_modules/{string-width,strip-ansi,wrap-ansi}
           '';
-          hash = "sha256-aY3Nr1+a1o7TojefRcozmntbdfrF2JRtOrRY8Hqs8rE=";
+          hash = "sha256-a8wk+bH1c9N+lbw0B48kP72382cJgtnWD3J5sZLtohg=";
         };
         webSdkPackages = pkgs.stdenvNoCC.mkDerivation {
-          pname = "openpencil-web-sdk-packages";
+          pname = "op-studio-web-sdk-packages";
           inherit version;
           src = source;
           # nodejs_22 (LTS), not pkgs.nodejs: vitest's tinypool 1.x crashes on
