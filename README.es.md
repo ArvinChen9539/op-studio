@@ -166,7 +166,7 @@ El instalador `.exe` de Windows, ambos paquetes de Scoop y el instalador CLI `in
 ```bash
 nix develop
 nix run .                         # iniciar la aplicación de escritorio
-nix build .#openpencil            # host web nativo + bundle web de wgpu
+nix build .#op-studio            # host web nativo + bundle web de wgpu
 nix build .#op-cli                # la CLI `op`
 nix build .#prebuilt              # usar el archivo de escritorio upstream correspondiente
 nix build .#prebuilt-cli          # usar el archivo CLI upstream correspondiente
@@ -246,7 +246,7 @@ Las releases Rust etiquetadas publican una única imagen de web host. Las imáge
 
 | Imagen | Incluye |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle y recursos de wgpu |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle y recursos de wgpu |
 
 La UI web expone solo perfiles de agente integrados; las herramientas Claude/Codex/OpenCode/Copilot CLI no se incluyen en las imágenes Docker.
 
@@ -254,7 +254,7 @@ La UI web expone solo perfiles de agente integrados; las herramientas Claude/Cod
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 Luego abre `http://localhost:3100/`.
@@ -262,8 +262,8 @@ Luego abre `http://localhost:3100/`.
 **Compilar localmente:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## Diseño Nativo de IA

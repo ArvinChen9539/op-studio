@@ -174,7 +174,7 @@ Windows `.exe` 安裝程式、兩個 Scoop 套件以及 `install-op.ps1` CLI 安
 ```bash
 nix develop
 nix run .                         # 啟動桌面應用程式
-nix build .#openpencil            # 原生 Web host + wgpu Web bundle
+nix build .#op-studio            # 原生 Web host + wgpu Web bundle
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # 使用對應的 upstream 桌面封存檔
 nix build .#prebuilt-cli          # 使用對應的 upstream CLI 封存檔
@@ -252,7 +252,7 @@ cargo run -p op-host-desktop
 
 | 映像檔 | 包含 |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host、wasm bundle 和 wgpu 資源 |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host、wasm bundle 和 wgpu 資源 |
 
 Web UI 僅公開內建 agent profiles；Docker 映像檔不再內建 Claude/Codex/OpenCode/Copilot CLI 工具。
 
@@ -260,7 +260,7 @@ Web UI 僅公開內建 agent profiles；Docker 映像檔不再內建 Claude/Code
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 然後開啟 `http://localhost:3100/`。
@@ -268,8 +268,8 @@ docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
 **本地建置：**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## AI 原生設計

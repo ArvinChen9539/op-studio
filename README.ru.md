@@ -166,7 +166,7 @@ scoop install op-studio/op-studio
 ```bash
 nix develop
 nix run .                         # запустить десктопное приложение
-nix build .#openpencil            # нативный web host + wgpu web bundle
+nix build .#op-studio            # нативный web host + wgpu web bundle
 nix build .#op-cli                # CLI `op`
 nix build .#prebuilt              # использовать соответствующий upstream-архив десктопа
 nix build .#prebuilt-cli          # использовать соответствующий upstream-архив CLI
@@ -245,7 +245,7 @@ cargo run -p op-host-desktop
 
 | Образ | Содержит |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle и ресурсы wgpu |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle и ресурсы wgpu |
 
 Веб-интерфейс показывает только встроенные профили агентов; инструменты Claude/Codex/OpenCode/Copilot CLI не входят в Docker-образы.
 
@@ -253,7 +253,7 @@ cargo run -p op-host-desktop
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 Затем откройте `http://localhost:3100/`.
@@ -261,8 +261,8 @@ docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
 **Локальная сборка:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## AI-нативный дизайн

@@ -166,7 +166,7 @@ Windows `.exe` yükleyicisi, iki Scoop paketi ve `install-op.ps1` CLI yükleyici
 ```bash
 nix develop
 nix run .                         # masaüstü uygulamasını başlat
-nix build .#openpencil            # yerel web host + wgpu web paketi
+nix build .#op-studio            # yerel web host + wgpu web paketi
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # eşleşen upstream masaüstü arşivini kullan
 nix build .#prebuilt-cli          # eşleşen upstream CLI arşivini kullan
@@ -246,7 +246,7 @@ Etiketli Rust sürümleri tek bir web host görüntüsü yayımlar. AI CLI'ları
 
 | Görüntü | İçerik |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle ve wgpu varlıkları |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle ve wgpu varlıkları |
 
 Web UI yalnızca yerleşik agent profillerini gösterir; Claude/Codex/OpenCode/Copilot CLI araçları Docker görüntülerine dahil değildir.
 
@@ -254,7 +254,7 @@ Web UI yalnızca yerleşik agent profillerini gösterir; Claude/Codex/OpenCode/C
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 Ardından `http://localhost:3100/` adresini açın.
@@ -262,8 +262,8 @@ Ardından `http://localhost:3100/` adresini açın.
 **Yerel olarak derle:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## AI Destekli Tasarım

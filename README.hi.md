@@ -166,7 +166,7 @@ Windows `.exe` इंस्टॉलर, दोनों Scoop पैकेज �
 ```bash
 nix develop
 nix run .                         # desktop app शुरू करें
-nix build .#openpencil            # native web host + wgpu web bundle
+nix build .#op-studio            # native web host + wgpu web bundle
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # मेल खाने वाला upstream desktop archive उपयोग करें
 nix build .#prebuilt-cli          # मेल खाने वाला upstream CLI archive उपयोग करें
@@ -246,7 +246,7 @@ cargo run -p op-host-desktop
 
 | इमेज | शामिल |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle और wgpu assets |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle और wgpu assets |
 
 Web UI केवल built-in agent profiles दिखाता है; Claude/Codex/OpenCode/Copilot CLI tools Docker images में शामिल नहीं हैं।
 
@@ -254,7 +254,7 @@ Web UI केवल built-in agent profiles दिखाता है; Claude/Co
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 फिर `http://localhost:3100/` खोलें।
@@ -262,8 +262,8 @@ docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
 **स्थानीय रूप से बिल्ड करें:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## AI-नेटिव डिज़ाइन

@@ -166,7 +166,7 @@ Windows `.exe` 설치 프로그램, 두 Scoop 패키지, `install-op.ps1` CLI �
 ```bash
 nix develop
 nix run .                         # 데스크톱 앱 실행
-nix build .#openpencil            # 네이티브 웹 호스트 + wgpu 웹 번들
+nix build .#op-studio            # 네이티브 웹 호스트 + wgpu 웹 번들
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # 일치하는 upstream 데스크톱 아카이브 사용
 nix build .#prebuilt-cli          # 일치하는 upstream CLI 아카이브 사용
@@ -245,7 +245,7 @@ cargo run -p op-host-desktop
 
 | 이미지 | 포함 내용 |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle, wgpu assets |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle, wgpu assets |
 
 웹 UI는 내장 agent profiles만 노출합니다. Claude/Codex/OpenCode/Copilot CLI 도구는 Docker 이미지에 포함되지 않습니다.
 
@@ -253,7 +253,7 @@ cargo run -p op-host-desktop
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 그런 다음 `http://localhost:3100/`을 여세요.
@@ -261,8 +261,8 @@ docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
 **로컬 빌드:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## AI 네이티브 디자인

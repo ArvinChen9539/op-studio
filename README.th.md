@@ -166,7 +166,7 @@ scoop install op-studio/op-studio
 ```bash
 nix develop
 nix run .                         # เปิดแอป desktop
-nix build .#openpencil            # native web host + wgpu web bundle
+nix build .#op-studio            # native web host + wgpu web bundle
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # ใช้ upstream desktop archive ที่ตรงกัน
 nix build .#prebuilt-cli          # ใช้ upstream CLI archive ที่ตรงกัน
@@ -245,7 +245,7 @@ Rust release ที่มี tag จะเผยแพร่ image แบบ web
 
 | Image | รวม |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle และ wgpu assets |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle และ wgpu assets |
 
 Web UI แสดงเฉพาะ built-in agent profiles เท่านั้น เครื่องมือ Claude/Codex/OpenCode/Copilot CLI จะไม่ถูกบันเดิลใน Docker images
 
@@ -253,7 +253,7 @@ Web UI แสดงเฉพาะ built-in agent profiles เท่านั้
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 จากนั้นเปิด `http://localhost:3100/`
@@ -261,8 +261,8 @@ docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
 **Build ในเครื่อง:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## การออกแบบที่ขับเคลื่อนด้วย AI

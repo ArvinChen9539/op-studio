@@ -166,7 +166,7 @@ Installer `.exe` Windows, kedua paket Scoop, dan installer CLI `install-op.ps1` 
 ```bash
 nix develop
 nix run .                         # jalankan aplikasi desktop
-nix build .#openpencil            # web host native + bundle web wgpu
+nix build .#op-studio            # web host native + bundle web wgpu
 nix build .#op-cli                # CLI `op`
 nix build .#prebuilt              # gunakan arsip desktop upstream yang sesuai
 nix build .#prebuilt-cli          # gunakan arsip CLI upstream yang sesuai
@@ -246,7 +246,7 @@ Rilis Rust bertag menerbitkan satu image web host. Image TypeScript lama yang me
 
 | Image | Termasuk |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle, dan aset wgpu |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle, dan aset wgpu |
 
 Web UI hanya menampilkan built-in agent profiles; alat Claude/Codex/OpenCode/Copilot CLI tidak dibundel ke dalam image Docker.
 
@@ -254,7 +254,7 @@ Web UI hanya menampilkan built-in agent profiles; alat Claude/Codex/OpenCode/Cop
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 Lalu buka `http://localhost:3100/`.
@@ -262,8 +262,8 @@ Lalu buka `http://localhost:3100/`.
 **Build secara lokal:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## Desain Berbasis AI

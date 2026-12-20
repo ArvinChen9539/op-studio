@@ -630,9 +630,9 @@ jobs:
           tools/pinned-release-tools.sh buildx "$buildx"
           docker buildx version | grep -F 'github.com/docker/buildx v0.36.1 '
           buildkit=moby/buildkit:v0.32.2@sha256:28a898719c18a33f4e8000685287fa36fd0dd9560c6440227d3a732d79bb41d8
-          docker buildx create --name openpencil-release --driver docker-container \
+          docker buildx create --name op-studio-release --driver docker-container \
             --driver-opt "image=$buildkit" --use
-          docker buildx inspect openpencil-release --bootstrap
+          docker buildx inspect op-studio-release --bootstrap
       - name: Log in to GHCR
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
@@ -644,7 +644,7 @@ jobs:
         shell: bash
         run: |
           version="$OP_VERSION"
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/openpencil-web"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/op-studio-web"
           tag="${image}:v${version}"
           echo "image=${image}" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"

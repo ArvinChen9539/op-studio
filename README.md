@@ -180,7 +180,7 @@ before using those artifacts directly.
 ```bash
 nix develop
 nix run .                         # launch the desktop app
-nix build .#openpencil            # native web host + wgpu web bundle
+nix build .#op-studio            # native web host + wgpu web bundle
 nix build .#op-cli                # the `op` CLI
 nix build .#prebuilt              # use the matching upstream desktop archive
 nix build .#prebuilt-cli          # use the matching upstream CLI archive
@@ -285,7 +285,7 @@ Tagged Rust releases publish a single web-host image. The retired TypeScript ima
 
 | Image | Includes |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle, and wgpu assets |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle, and wgpu assets |
 
 The web UI exposes built-in agent profiles only; Claude/Codex/OpenCode/Copilot CLI tooling is not bundled into Docker images.
 
@@ -293,7 +293,7 @@ The web UI exposes built-in agent profiles only; Claude/Codex/OpenCode/Copilot C
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 Then open `http://localhost:3100/`.
@@ -301,8 +301,8 @@ Then open `http://localhost:3100/`.
 **Build locally:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## AI-Native Design

@@ -166,7 +166,7 @@ Windows の `.exe` インストーラー、2 つの Scoop パッケージ、`ins
 ```bash
 nix develop
 nix run .                         # デスクトップアプリを起動
-nix build .#openpencil            # ネイティブ Web ホスト + wgpu Web バンドル
+nix build .#op-studio            # ネイティブ Web ホスト + wgpu Web バンドル
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # 対応する upstream デスクトップアーカイブを使用
 nix build .#prebuilt-cli          # 対応する upstream CLI アーカイブを使用
@@ -246,7 +246,7 @@ cargo run -p op-host-desktop
 
 | イメージ | 含まれるもの |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host、wasm bundle、wgpu assets |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host、wasm bundle、wgpu assets |
 
 Web UI は built-in agent profiles のみを公開します。Claude/Codex/OpenCode/Copilot CLI ツールは Docker イメージに同梱されません。
 
@@ -254,7 +254,7 @@ Web UI は built-in agent profiles のみを公開します。Claude/Codex/OpenC
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 その後 `http://localhost:3100/` を開いてください。
@@ -262,8 +262,8 @@ docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
 **ローカルビルド：**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## AI ネイティブデザイン

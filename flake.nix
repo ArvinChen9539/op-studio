@@ -523,6 +523,7 @@
       in {
         packages = {
           default = webServerPackage;
+          op-studio = webServerPackage;
           openpencil = webServerPackage;
           op-cli = opCliPackage;
           runtime = runtimePackage;

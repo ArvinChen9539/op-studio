@@ -166,7 +166,7 @@ Trình cài đặt `.exe` cho Windows, cả hai gói Scoop và trình cài đặ
 ```bash
 nix develop
 nix run .                         # khởi chạy ứng dụng desktop
-nix build .#openpencil            # web host native + web bundle wgpu
+nix build .#op-studio            # web host native + web bundle wgpu
 nix build .#op-cli                # CLI `op`
 nix build .#prebuilt              # dùng archive desktop upstream tương ứng
 nix build .#prebuilt-cli          # dùng archive CLI upstream tương ứng
@@ -245,7 +245,7 @@ Các bản phát hành Rust có tag chỉ phát hành một image web host. Các
 
 | Image | Bao gồm |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle và tài nguyên wgpu |
+| `ghcr.io/zseven-w/op-studio-web:vX.Y.Z` | Rust web host, wasm bundle và tài nguyên wgpu |
 
 Web UI chỉ hiển thị các built-in agent profiles; công cụ Claude/Codex/OpenCode/Copilot CLI không được đóng gói trong Docker images.
 
@@ -253,7 +253,7 @@ Web UI chỉ hiển thị các built-in agent profiles; công cụ Claude/Codex/
 
 ```bash
 VERSION="$(scripts/workspace-version.sh)"
-docker run -d -p 3100:3100 "ghcr.io/zseven-w/openpencil-web:v${VERSION}"
+docker run -d -p 3100:3100 "ghcr.io/zseven-w/op-studio-web:v${VERSION}"
 ```
 
 Sau đó mở `http://localhost:3100/`.
@@ -261,8 +261,8 @@ Sau đó mở `http://localhost:3100/`.
 **Build cục bộ:**
 
 ```bash
-docker build -f Dockerfile.web-rust -t openpencil-web-rust .
-docker run -p 3100:3100 openpencil-web-rust
+docker build -f Dockerfile.web-rust -t op-studio-web .
+docker run -p 3100:3100 op-studio-web
 ```
 
 ## Thiết kế thuần AI
