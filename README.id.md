@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="./crates/op-host-desktop/assets/icon.png" alt="OpenPencil" width="120" />
+  <img src="./crates/op-host-desktop/assets/icon.png" alt="OP Studio" width="120" />
 </p>
 
-<h1 align="center">OpenPencil</h1>
+<h1 align="center">OP Studio</h1>
+
+<p align="center"><a href="https://github.com/ZSeven-W/op-studio/releases/latest">Cloudspire · 云阙</a> &nbsp;·&nbsp; 3D &nbsp;·&nbsp; GLB</p>
 
 <p align="center">
-  <strong>Alat desain vektor open-source berbasis AI pertama di dunia.</strong><br />
+  <strong>Desain berbasis AI untuk grafis vektor, prototipe, dan adegan 3D yang dapat diedit.</strong><br />
   <sub>Tim Agen Konkuren &bull; Design-as-Code &bull; Server MCP Bawaan &bull; Kecerdasan Multi-model</sub>
 </p>
 
@@ -14,26 +16,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/rust-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/rust-check.yml?label=CI" alt="CI" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fopenpencil | Trendshift" width="250" height="55" /></a>
+  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fop-studio | Trendshift" width="250" height="55" /></a>
 </p>
 
 <br />
 
 <p align="center">
   <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OpenPencil — klik untuk menonton demo" width="100%" />
+    <img src="./screenshot/op-cover.png" alt="OP Studio — klik untuk menonton demo" width="100%" />
   </a>
 </p>
 <p align="center"><sub>Klik gambar untuk menonton video demo</sub></p>
 
-## Mengapa OpenPencil
+## Mengapa OP Studio
 
 <table>
 <tr>
@@ -143,7 +145,7 @@ Mendesain bersama melalui sesi peer-to-peer terautentikasi dengan relay publik d
 ```bash
 brew tap zseven-w/openpencil
 brew trust --tap zseven-w/openpencil
-brew install --cask openpencil
+brew install --cask zseven-w/openpencil/openpencil
 ```
 
 **Windows (Scoop):**
@@ -153,7 +155,7 @@ scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
 scoop install openpencil
 ```
 
-**Unduh langsung untuk Linux / Windows:** [GitHub Releases](https://github.com/ZSeven-W/openpencil/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
+**Unduh langsung untuk Linux / Windows:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
 
 Installer `.exe` Windows, kedua paket Scoop, dan installer CLI `install-op.ps1` memeriksa dan, bila perlu, memperbaiki runtime Visual C++ v14 yang disematkan dan ditandatangani Microsoft pada setiap instalasi atau pembaruan. Arsip `.zip` portabel Windows dan paket VSIX Windows tidak menjalankan installer sistem dengan hak elevasi; instal [Visual C++ Redistributable terbaru yang didukung](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) dari Microsoft sebelum memakai artefak tersebut secara langsung.
 
@@ -195,36 +197,36 @@ brew install zseven-w/openpencil/op
 Atau gunakan skrip instalasi (macOS / Linux):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 Untuk mengizinkan pre-release terbaru:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 Untuk mengizinkan pre-release terbaru:
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Clone (dengan submodule)
 
 ```bash
-git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
 # Sudah di-clone? Sinkronkan dahulu agar URL submodule lama mengikuti perubahan .gitmodules:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
 
-Tiga submodule berada di bawah `vendor/`; semuanya publik dan diambil melalui HTTPS (tanpa kunci SSH): `jian` (framework UI GPU-Skia — widget/render/event), `casement` (fork winit), dan `agent` (`agent-rs` — runtime agen Rust lintas produk yang digunakan bersama oleh OP dan Zode). `vendor/anthropic-agent-sdk` dilacak langsung di repository dan bukan submodule.
+Tiga submodule berada di bawah `vendor/`; semuanya publik dan diambil melalui HTTPS (tanpa kunci SSH): `jian` (framework UI wgpu — widget/render/event), `casement` (fork winit), dan `agent` (`agent-rs` — runtime agen Rust lintas produk yang digunakan bersama oleh OP dan Zode). `vendor/anthropic-agent-sdk` dilacak langsung di repository dan bukan submodule.
 
 ## Mulai Cepat
 
@@ -327,19 +329,19 @@ brew install zseven-w/openpencil/op
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -405,7 +407,7 @@ Mendukung string inline, `@filepath`, dan stdin (`-`). Bekerja dengan aplikasi d
 - Pusat templat scene — katalog yang dapat dijelajahi berisi 58 templat di enam scene, dibuka dari File ▸ New from template
 - Pusat prompt dengan entri web, dashboard, component, dan modify serta pratinjau prompt visual
 - Pusat aset — galeri responsif satu jendela penuh dengan templat aksi ganda dan impor gaya DESIGN.md
-- [Ekstensi web-capture Chrome](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — snapshot halaman web apa pun ke OpenPencil dengan penangkapan HTML / layout yang setia; snapshot dikirim ke kotak masuk akun Anda di hub, atau diunduh sebagai file `.op` yang siap dibuka secara offline
+- [Ekstensi web-capture Chrome](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — snapshot halaman web apa pun ke OP Studio dengan penangkapan HTML / layout yang setia; snapshot dikirim ke kotak masuk akun Anda di hub, atau diunduh sebagai file `.op` yang siap dibuka secara offline
 
 **Integrasi Git**
 
@@ -428,7 +430,7 @@ Mendukung string inline, `@filepath`, dan stdin (`-`). Bekerja dengan aplikasi d
 
 **Aplikasi Desktop**
 
-- macOS, Windows, dan Linux native — satu binary mandiri (winit + GPU Skia, tanpa Electron)
+- macOS, Windows, dan Linux native — satu binary mandiri (winit + wgpu, tanpa Electron)
 - Asosiasi file `.op` — klik dua kali untuk membuka, kunci instans tunggal
 - Pemeriksaan pembaruan latar belakang terhadap GitHub Releases
 - Menu aplikasi native dengan Simpan sebagai, Buka Terbaru, dan dialog perubahan belum tersimpan saat ditutup
@@ -439,8 +441,8 @@ Mendukung string inline, `@filepath`, dan stdin (`-`). Bekerja dengan aplikasi d
 |                 |                                                                                  |
 | --------------- | -------------------------------------------------------------------------------- |
 | **Inti**        | Workspace Rust (`crates/`) — state editor, widget, host, MCP, AI, codegen        |
-| **Rendering**   | GPU Skia di mana saja — `skia-safe` (GL) pada native, CanvasKit (WASM/WebGL2) di browser |
-| **Framework UI** | jian — framework UI GPU-Skia murni-Rust yang di-vendor: widget, layout, event, hot reload (`vendor/jian`) |
+| **Rendering**   | wgpu di mana saja — `skia-safe` (GL) pada native, CanvasKit (WASM/WebGL2) di browser |
+| **Framework UI** | jian — framework UI wgpu murni-Rust yang di-vendor: widget, layout, event, hot reload (`vendor/jian`) |
 | **Windowing**   | winit (fork `casement` yang di-vendor)                                          |
 | **Desktop**     | Binary native `openpencil-desktop` — tanpa engine browser                        |
 | **Web SDK**     | `op-web-sdk` + adapter React 19 / Vue 3 — viewer `.op` baca-saja (TypeScript)     |
@@ -451,24 +453,24 @@ Mendukung string inline, `@filepath`, dan stdin (`-`). Bekerja dengan aplikasi d
 
 ## Ekosistem
 
-OpenPencil adalah bagian dari keluarga alat murni-Rust, berbasis AI dari **[ZSeven-W](https://github.com/ZSeven-W)**. Mereka saling melengkapi: `jian` merender OpenPencil, `agent-rs` menjalankan agennya, `noema` mengingat, dan `zode` mendesain dari terminal.
+OP Studio adalah bagian dari keluarga alat murni-Rust, berbasis AI dari **[ZSeven-W](https://github.com/ZSeven-W)**. Mereka saling melengkapi: `jian` merender OP Studio, `agent-rs` menjalankan agennya, `noema` mengingat, dan `zode` mendesain dari terminal.
 
 | Proyek | Apa itu |
 | ------ | ------- |
-| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OpenPencil" width="40" /> **[DSH OpenPencil](./packages/op-dsh)** | Plugin DeepSeek Harness untuk OpenPencil — pratinjau `.op` multi-bingkai yang presisi, kanvas interaktif, dan editor terkelola dengan alat desain asli untuk agen, langsung di dalam percakapan. |
-| **[Codex OpenPencil](./packages/op-codex)** | Plugin Codex untuk OpenPencil — kanvas Rust/WASM interaktif untuk desain UI berbantuan AI dengan penyiapan satu prompt, penyempurnaan seleksi, dan penyimpanan `.op`. |
-| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | Asisten koding open-source berbasis AI untuk terminal Anda — TUI Rust yang cepat (`ratatui`) yang membaca kode Anda, menjalankan perintah, mencari file, dan mengelola git. Menggerakkan OpenPencil melalui MCP. |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Runtime async murni-Rust untuk merilis agen LLM — multi-penyedia, mampu memakai alat secara ujung-ke-ujung, izin terstruktur, MCP asli, tanpa `unsafe`. Menggerakkan runtime agen bawaan OpenPencil (`vendor/agent`) dan Zode. |
-| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | Framework UI GPU-Skia murni-Rust — widget, layout, event, dan hot reload dalam satu stack. Mengubah dokumen `.op` deklaratif menjadi aplikasi native yang dapat dikendalikan AI tanpa runtime JS, tanpa DOM, tanpa Electron. Framework UI OpenPencil (`vendor/jian`). |
+| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OP Studio" width="40" /> **[DSH OP Studio](./packages/op-dsh)** | Plugin DeepSeek Harness untuk OP Studio — pratinjau `.op` multi-bingkai yang presisi, kanvas interaktif, dan editor terkelola dengan alat desain asli untuk agen, langsung di dalam percakapan. |
+| **[Codex OP Studio](./packages/op-codex)** | Plugin Codex untuk OP Studio — kanvas Rust/WASM interaktif untuk desain UI berbantuan AI dengan penyiapan satu prompt, penyempurnaan seleksi, dan penyimpanan `.op`. |
+| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | Asisten koding open-source berbasis AI untuk terminal Anda — TUI Rust yang cepat (`ratatui`) yang membaca kode Anda, menjalankan perintah, mencari file, dan mengelola git. Menggerakkan OP Studio melalui MCP. |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | Runtime async murni-Rust untuk merilis agen LLM — multi-penyedia, mampu memakai alat secara ujung-ke-ujung, izin terstruktur, MCP asli, tanpa `unsafe`. Menggerakkan runtime agen bawaan OP Studio (`vendor/agent`) dan Zode. |
+| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | Framework UI wgpu murni-Rust — widget, layout, event, dan hot reload dalam satu stack. Mengubah dokumen `.op` deklaratif menjadi aplikasi native yang dapat dikendalikan AI tanpa runtime JS, tanpa DOM, tanpa Electron. Framework UI OP Studio (`vendor/jian`). |
 | <img src="./screenshot/logo-noema-rounded.png" alt="noema logo" width="84" /> **[noema](https://github.com/ZSeven-W/noema)** | Sistem memori local-first, non-vektor untuk agen koding. Memori tahan lama sebagai file yang dapat diperiksa, antrean tinjauan untuk entri baru, dan pengambilan leksikal (tanpa embedding) — bekerja di seluruh Zode, Codex, Claude Code, dan runtime MCP. |
 
 ## Mengapa Rust
 
-OpenPencil telah ditulis ulang dari awal dalam **Rust** ([#129](https://github.com/ZSeven-W/openpencil/issues/129)). Penulisan ulang ini telah selesai — editor TypeScript + Electron dipensiunkan pada `v0.7.5`, dan workspace Rust di repo ini adalah produknya: satu inti native yang jauh lebih kecil dan lebih cepat, serta berjalan di lebih banyak platform dari satu basis kode.
+OP Studio telah ditulis ulang dari awal dalam **Rust** ([#129](https://github.com/ZSeven-W/op-studio/issues/129)). Penulisan ulang ini telah selesai — editor TypeScript + Electron dipensiunkan pada `v0.7.5`, dan workspace Rust di repo ini adalah produknya: satu inti native yang jauh lebih kecil dan lebih cepat, serta berjalan di lebih banyak platform dari satu basis kode.
 
 |                           | TypeScript + Electron (dipensiunkan, `v0.7.5`)     | Rust (saat ini)                                                                |
 | ------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------- |
-| **Runtime desktop**       | Electron — menyertakan Chromium + Node.js          | Jendela native (`winit` + GPU Skia), tanpa engine browser                     |
+| **Runtime desktop**       | Electron — menyertakan Chromium + Node.js          | Jendela native (`winit` + wgpu), tanpa engine browser                     |
 | **Jejak desktop**         | Runtime Chromium penuh per instalasi               | Satu binary mandiri — **55.5 MB**                                             |
 | **Payload web**           | Bundle JS + WASM                                   | **8.2 MB** wasm / **2.18 MB** gzip melalui jaringan                          |
 | **Rendering**             | CanvasKit/Skia di web                              | Satu backend Skia berakselerasi GPU di **setiap** target                      |
@@ -482,7 +484,7 @@ OpenPencil telah ditulis ulang dari awal dalam **Rust** ([#129](https://github.c
 - **Skalabel untuk dokumen besar** — kanvas live dengan **10,000 node** (auto-layout bertingkat, empat level dalam) menulis, membaca, dan mengambil snapshot layout **tanpa panik dan ~0% CPU idle**; snapshot layout penuh dari semua 10k node dikembalikan dalam **~0.68 dtk**.
 - **Interaksi cepat** — pan/zoom tidak lagi menyerial ulang dokumen setiap frame (satu perbaikan hot-path memotong CPU wheel-zoom dari **~69% menjadi ~0%**); seret menambal scene secara inkremental, pengukuran teks di-cache, dan repaint digabungkan menjadi satu per frame.
 - **Satu inti, setiap layar** — state editor yang sama dan backend render yang sama dikompilasi ke desktop native, mobile, dan browser melalui WASM — tanpa reimplementasi paralel yang perlu disinkronkan.
-- **GPU Skia di mana saja** — native merender melalui `skia-safe` pada konteks GL; browser merender melalui CanvasKit pada WebGL2 — kode gambar yang sama, keluaran yang sama.
+- **wgpu di mana saja** — native merender melalui `skia-safe` pada konteks GL; browser merender melalui CanvasKit pada WebGL2 — kode gambar yang sama, keluaran yang sama.
 - **Aksesibilitas native** — AccessKit di macOS, Windows, dan Linux, ditambah mirror DOM di web, alih-alih mengandalkan pohon a11y browser.
 - **Satu workspace bertipe** — host MCP, CLI, penyedia AI, pembuatan kode, impor Figma, dan integrasi Git semuanya berada dalam satu workspace Rust, dengan penjagaan rantai pasokan `cargo-deny` di CI.
 
@@ -491,7 +493,7 @@ OpenPencil telah ditulis ulang dari awal dalam **Rust** ([#129](https://github.c
 ## Struktur Proyek
 
 ```text
-openpencil/
+op-studio/
 ├── crates/                   Workspace Rust — produknya
 │   ├── op-editor-core/       State editor `.op` (PenDocument) kanonis + EditorCommand + variabel desain
 │   ├── op-editor-ui/         Widget platform-independen + fasad RenderBackend (wasm32-clean)
@@ -525,7 +527,7 @@ openpencil/
 │   ├── op-dsh/               Plugin DeepSeek Harness (`@zseven-w/dsh-openpencil`)
 │   └── op-codex/             Plugin Codex (`@zseven-w/codex-openpencil`)
 ├── vendor/                   Subsistem yang di-vendor (git submodules)
-│   ├── jian/                 Framework UI GPU-Skia — widget/render/event
+│   ├── jian/                 Framework UI wgpu — widget/render/event
 │   ├── casement/             Fork winit
 │   └── agent/                Runtime agen Rust lintas produk (agent-rs)
 └── .githooks/                Pemeriksaan drift versi pre-commit
@@ -643,13 +645,13 @@ Kontribusi sangat disambut! Lihat [CLAUDE.md](./CLAUDE.md) untuk detail arsitekt
 
 ## Kontributor
 
-<a href="https://github.com/ZSeven-W/openpencil/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ZSeven-W/openpencil" alt="Contributors" />
+<a href="https://github.com/ZSeven-W/op-studio/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ZSeven-W/op-studio" alt="Contributors" />
 </a>
 
 ## Sponsor
 
-OpenPencil gratis dan open source. Pengembangan didanai oleh orang-orang yang merasa terbantu — terima kasih telah menjaga kanvas tetap terbuka.
+OP Studio gratis dan open source. Pengembangan didanai oleh orang-orang yang merasa terbantu — terima kasih telah menjaga kanvas tetap terbuka.
 
 <a href="https://github.com/mrqyun" title="MrQyun">
   <img src="https://wsrv.nl/?url=github.com/mrqyun.png&w=128&h=128&mask=circle&maxage=7d" width="64" height="64" alt="MrQyun" />
@@ -669,7 +671,7 @@ Terima kasih kepada **[MrQyun](https://github.com/mrqyun)** — ingin nama Anda 
 
 ## Library pihak ketiga hasil fork
 
-Kami berterima kasih kepada para pengelola upstream yang karyanya menjadi fondasi OpenPencil. Salinan ini dipelihara hanya untuk kebutuhan integrasi khusus OpenPencil:
+Kami berterima kasih kepada para pengelola upstream yang karyanya menjadi fondasi OP Studio. Salinan ini dipelihara hanya untuk kebutuhan integrasi khusus OP Studio:
 
 - **[casement](https://github.com/ZSeven-W/casement)** — fork dari **[winit](https://github.com/rust-windowing/winit)**.
 - **[anthropic-agent-sdk](./vendor/anthropic-agent-sdk)** — di-vendor dari **[bartolli/anthropic-agent-sdk](https://github.com/bartolli/anthropic-agent-sdk)** dan dipelihara sebagai fork lokal.

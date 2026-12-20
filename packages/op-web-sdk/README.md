@@ -1,9 +1,9 @@
 # @zseven-w/op-web-sdk
 
-Read-only OpenPencil `.op` file viewer SDK for the web, backed by a Rust/wasm renderer.
+Read-only OP Studio `.op` file viewer SDK for the web, backed by a Rust/wasm renderer.
 
 > **Editing is not supported.** This SDK provides a read-only view of `.op` documents.
-> For full editing capability use the [OpenPencil app](https://openpencil.app).
+> For full editing capability use the [OP Studio app](https://openpencil.app).
 
 ---
 
@@ -185,7 +185,7 @@ It does **not** support:
 - AI / MCP integrations
 
 For the full editing experience, including AI-powered design generation and
-the complete node editing surface, use the [OpenPencil app](https://openpencil.app)
+the complete node editing surface, use the [OP Studio app](https://openpencil.app)
 or the `@zseven-w/pen-sdk` package (internal monorepo SDK).
 
 React and Vue adapter packages (`@zseven-w/op-web-sdk-react`,

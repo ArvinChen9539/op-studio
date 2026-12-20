@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil web host — pure-Rust WebGPU/WebGL2 wasm32-unknown-unknown web bundle entry"
+description = "OP Studio web host — pure-Rust WebGPU/WebGL2 wasm32-unknown-unknown web bundle entry"
 
 [lib]
 name = "op_host_web"

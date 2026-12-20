@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="./crates/op-host-desktop/assets/icon.png" alt="OpenPencil" width="120" />
+  <img src="./crates/op-host-desktop/assets/icon.png" alt="OP Studio" width="120" />
 </p>
 
-<h1 align="center">OpenPencil</h1>
+<h1 align="center">OP Studio</h1>
+
+<p align="center"><a href="https://github.com/ZSeven-W/op-studio/releases/latest">Cloudspire · 云阙</a> &nbsp;·&nbsp; 3D &nbsp;·&nbsp; GLB</p>
 
 <p align="center">
-  <strong>The world's first open-source AI-native vector design tool.</strong><br />
+  <strong>AI-native design for vectors, prototypes and editable 3D scenes.</strong><br />
   <sub>Concurrent Agent Teams &bull; Design-as-Code &bull; Built-in MCP Server &bull; Multi-model Intelligence</sub>
 </p>
 
@@ -14,26 +16,34 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/rust-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/rust-check.yml?label=CI" alt="CI" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fopenpencil | Trendshift" width="250" height="55" /></a>
+  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fop-studio | Trendshift" width="250" height="55" /></a>
 </p>
 
 <br />
 
 <p align="center">
   <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OpenPencil — click to watch demo" width="100%" />
+    <img src="./screenshot/op-cover.png" alt="OP Studio — click to watch demo" width="100%" />
   </a>
 </p>
 <p align="center"><sub>Click the image to watch the demo video</sub></p>
 
-## Why OpenPencil
+## Build a model in OP Studio
+
+OP Studio is the new name for OpenPencil. Open your existing `.op` files as usual.
+
+Choose the cube in the toolbar and enter the **3D Stage**. Add a primitive, select its layer and drag an axis to move, rotate or scale it. Orbit by dragging empty space. Save the editable scene in your `.op` file, then choose **Export GLB** to use the model in a game or another 3D tool.
+
+The stage uses our [Jian](https://github.com/ZSeven-W/jian) rendering framework. See the [3D guide](./docs/3d-stage.md) for a prompt, the editing workflow and export notes.
+
+## Why OP Studio
 
 <table>
 <tr>
@@ -143,7 +153,7 @@ Design together over authenticated peer-to-peer sessions with a public relay and
 ```bash
 brew tap zseven-w/openpencil
 brew trust --tap zseven-w/openpencil
-brew install --cask openpencil
+brew install --cask zseven-w/openpencil/openpencil
 ```
 
 **Windows (Scoop):**
@@ -153,7 +163,7 @@ scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
 scoop install openpencil
 ```
 
-**Linux / Windows direct download:** [GitHub Releases](https://github.com/ZSeven-W/openpencil/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
+**Linux / Windows direct download:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
 
 The Windows `.exe` installer, both Scoop packages, and the `install-op.ps1`
 CLI installer check and, when needed, service the pinned, Microsoft-signed
@@ -200,36 +210,36 @@ brew install zseven-w/openpencil/op
 Or use the install script (macOS / Linux):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 To allow the newest pre-release:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 To allow the newest pre-release:
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Cloning (with submodules)
 
 ```bash
-git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
 # Or already cloned — sync first so stale submodule URLs pick up .gitmodules changes:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
 
-Three submodules live under `vendor/`, all public and fetched over HTTPS (no SSH key needed): `jian` (GPU-Skia UI framework — widgets/render/events), `casement` (winit fork), and `agent` (`agent-rs` — cross-product Rust agent runtime, shared by OP + Zode). `vendor/anthropic-agent-sdk` is tracked in-tree, not a submodule.
+Three submodules live under `vendor/`, all public and fetched over HTTPS (no SSH key needed): `jian` (wgpu UI framework — widgets/render/events), `casement` (winit fork), and `agent` (`agent-rs` — cross-product Rust agent runtime, shared by OP + Zode). `vendor/anthropic-agent-sdk` is tracked in-tree, not a submodule.
 
 ## Quick Start (Development)
 
@@ -358,19 +368,19 @@ brew install zseven-w/openpencil/op
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -436,7 +446,7 @@ Supports three input methods: inline string, `@filepath` (read from file), or `-
 - Scene template center — a browsable catalogue of 58 templates across six scenes, opened from File ▸ New from template
 - Prompt center with web, dashboard, component, and modify entries and visual prompt previews
 - Asset center — a full-window responsive gallery with dual-action templates and DESIGN.md style import
-- [Chrome web-capture extension](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — snapshot any webpage into OpenPencil with faithful HTML / layout capture; snapshots are delivered to your account's inbox on the hub, or downloaded as a ready-to-open `.op` file offline
+- [Chrome web-capture extension](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — snapshot any webpage into OP Studio with faithful HTML / layout capture; snapshots are delivered to your account's inbox on the hub, or downloaded as a ready-to-open `.op` file offline
 
 **Git Integration**
 
@@ -459,7 +469,7 @@ Supports three input methods: inline string, `@filepath` (read from file), or `-
 
 **Desktop App**
 
-- Native macOS, Windows, and Linux — a single self-contained binary (winit + GPU Skia, no Electron)
+- Native macOS, Windows, and Linux — a single self-contained binary (winit + wgpu, no Electron)
 - `.op` file association — double-click to open, single-instance lock
 - Background update check against GitHub Releases
 - Native application menu with Save As, Open Recent, and an unsaved-changes dialog on close
@@ -470,8 +480,8 @@ Supports three input methods: inline string, `@filepath` (read from file), or `-
 |                 |                                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------ |
 | **Core**        | Rust workspace (`crates/`) — editor state, widgets, hosts, MCP, AI, codegen                 |
-| **Rendering**   | GPU Skia everywhere — `skia-safe` (GL) on native, CanvasKit (WASM/WebGL2) in the browser    |
-| **UI framework** | jian — vendored pure-Rust GPU-Skia UI framework: widgets, layout, events, hot reload (`vendor/jian`) |
+| **Rendering**   | wgpu everywhere — `skia-safe` (GL) on native, CanvasKit (WASM/WebGL2) in the browser    |
+| **UI framework** | jian — vendored pure-Rust wgpu UI framework: widgets, layout, events, hot reload (`vendor/jian`) |
 | **Windowing**   | winit (vendored `casement` fork)                                                            |
 | **Desktop**     | Native binary `openpencil-desktop` — no browser engine                                      |
 | **Web SDK**     | `op-web-sdk` + React 19 / Vue 3 adapters — read-only `.op` viewer (TypeScript)              |
@@ -482,24 +492,24 @@ Supports three input methods: inline string, `@filepath` (read from file), or `-
 
 ## Ecosystem
 
-OpenPencil is part of a family of pure-Rust, AI-native tools from **[ZSeven-W](https://github.com/ZSeven-W)**. They compose: `jian` renders OpenPencil, `agent-rs` runs its agents, `noema` remembers, and `zode` designs from the terminal.
+OP Studio is part of a family of pure-Rust, AI-native tools from **[ZSeven-W](https://github.com/ZSeven-W)**. They compose: `jian` renders OP Studio, `agent-rs` runs its agents, `noema` remembers, and `zode` designs from the terminal.
 
 | Project | What it is |
 | ------- | ---------- |
-| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OpenPencil" width="40" /> **[DSH OpenPencil](./packages/op-dsh)** | DeepSeek Harness plugin for OpenPencil — exact multi-frame `.op` previews, an interactive canvas, and a managed editor with agent-native design tools, right inside a conversation. |
-| **[Codex OpenPencil](./packages/op-codex)** | Codex plugin for OpenPencil — an interactive Rust/WASM canvas for AI-assisted UI design with one-prompt setup, selection refinement, and `.op` round-trip saves. |
-| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | Open-source, AI-native coding assistant for your terminal — a fast Rust TUI (`ratatui`) that reads your code, runs commands, searches files, and manages git. Drives OpenPencil over MCP. |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | A pure-Rust async runtime for shipping LLM agents — multi-provider, tool-capable end-to-end, structured permissions, real MCP, zero `unsafe`. Powers OpenPencil's built-in agent runtime (`vendor/agent`) and Zode. |
-| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | Pure-Rust, GPU-Skia UI framework — widgets, layout, events, and hot reload in one stack. Turns a declarative `.op` document into a native, AI-controllable app with no JS runtime, no DOM, no Electron. OpenPencil's UI framework (`vendor/jian`). |
+| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OP Studio" width="40" /> **[DSH OP Studio](./packages/op-dsh)** | DeepSeek Harness plugin for OP Studio — exact multi-frame `.op` previews, an interactive canvas, and a managed editor with agent-native design tools, right inside a conversation. |
+| **[Codex OP Studio](./packages/op-codex)** | Codex plugin for OP Studio — an interactive Rust/WASM canvas for AI-assisted UI design with one-prompt setup, selection refinement, and `.op` round-trip saves. |
+| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | Open-source, AI-native coding assistant for your terminal — a fast Rust TUI (`ratatui`) that reads your code, runs commands, searches files, and manages git. Drives OP Studio over MCP. |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | A pure-Rust async runtime for shipping LLM agents — multi-provider, tool-capable end-to-end, structured permissions, real MCP, zero `unsafe`. Powers OP Studio's built-in agent runtime (`vendor/agent`) and Zode. |
+| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | Pure-Rust, wgpu UI framework — widgets, layout, events, and hot reload in one stack. Turns a declarative `.op` document into a native, AI-controllable app with no JS runtime, no DOM, no Electron. OP Studio's UI framework (`vendor/jian`). |
 | <img src="./screenshot/logo-noema-rounded.png" alt="noema logo" width="84" /> **[noema](https://github.com/ZSeven-W/noema)** | Local-first, non-vector memory system for coding agents. Durable memory as inspectable files, a review queue for new entries, and lexical (embedding-free) recall — works across Zode, Codex, Claude Code, and MCP runtimes. |
 
 ## Why Rust
 
-OpenPencil was rewritten from the ground up in **Rust** ([#129](https://github.com/ZSeven-W/openpencil/issues/129)). The rewrite is complete — the TypeScript + Electron editor was retired at `v0.7.5`, and the Rust workspace in this repo is the product: one native core that is dramatically smaller and faster, and runs on more platforms from a single codebase.
+OP Studio was rewritten from the ground up in **Rust** ([#129](https://github.com/ZSeven-W/op-studio/issues/129)). The rewrite is complete — the TypeScript + Electron editor was retired at `v0.7.5`, and the Rust workspace in this repo is the product: one native core that is dramatically smaller and faster, and runs on more platforms from a single codebase.
 
 |                       | TypeScript + Electron (retired, `v0.7.5`)      | Rust (today)                                                        |
 | --------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
-| **Desktop runtime**   | Electron — bundles Chromium + Node.js          | Native window (`winit` + GPU Skia), no browser engine               |
+| **Desktop runtime**   | Electron — bundles Chromium + Node.js          | Native window (`winit` + wgpu), no browser engine               |
 | **Desktop footprint** | Full Chromium runtime per install              | Single self-contained binary — **55.5 MB**                          |
 | **Web payload**       | JS + WASM bundle                               | **8.2 MB** wasm / **2.18 MB** gzip over the wire                    |
 | **Rendering**         | CanvasKit/Skia on web                          | One GPU-accelerated Skia backend on **every** target                |
@@ -513,7 +523,7 @@ OpenPencil was rewritten from the ground up in **Rust** ([#129](https://github.c
 - **Scales to large documents** — a **10,000-node** live canvas (nested auto-layout, four levels deep) writes, reads, and snapshots layout with **no panics and ~0% idle CPU**; a full layout snapshot of all 10k nodes returns in **~0.68 s**.
 - **Fast interaction** — pan/zoom no longer re-serializes the document every frame (a single hot-path fix cut wheel-zoom CPU from **~69% to ~0%**); drags patch the scene incrementally, text measurement is cached, and repaints coalesce to one per frame.
 - **One core, every screen** — the same editor state and the same render backend compile to native desktop, mobile, and the browser via WASM — no parallel reimplementations to keep in sync.
-- **GPU Skia everywhere** — native renders through `skia-safe` on a GL context; the browser renders through CanvasKit on WebGL2 — the same drawing code, the same output.
+- **wgpu everywhere** — native renders through `skia-safe` on a GL context; the browser renders through CanvasKit on WebGL2 — the same drawing code, the same output.
 - **Native accessibility** — AccessKit on macOS, Windows, and Linux, plus a DOM mirror on web, instead of leaning on a browser's a11y tree.
 - **One type-checked workspace** — the MCP host, CLI, AI providers, code generation, Figma import, and Git integration all live in a single Rust workspace, with `cargo-deny` supply-chain gating in CI.
 
@@ -522,7 +532,7 @@ OpenPencil was rewritten from the ground up in **Rust** ([#129](https://github.c
 ## Project Structure
 
 ```text
-openpencil/
+op-studio/
 ├── crates/                   Rust workspace — the product
 │   ├── op-editor-core/       Canonical `.op` (PenDocument) editor state + EditorCommand + design variables
 │   ├── op-editor-ui/         Platform-free widgets + RenderBackend facade (wasm32-clean)
@@ -556,7 +566,7 @@ openpencil/
 │   ├── op-dsh/               DeepSeek Harness plugin (`@zseven-w/dsh-openpencil`)
 │   └── op-codex/             Codex plugin (`@zseven-w/codex-openpencil`)
 ├── vendor/                   Vendored subsystems (git submodules)
-│   ├── jian/                 GPU-Skia UI framework — widgets/render/events
+│   ├── jian/                 wgpu UI framework — widgets/render/events
 │   ├── casement/             winit fork
 │   └── agent/                Cross-product Rust agent runtime (agent-rs)
 └── .githooks/                Pre-commit version drift check
@@ -674,13 +684,13 @@ Contributions are welcome! See [CLAUDE.md](./CLAUDE.md) for architecture details
 
 ## Contributors
 
-<a href="https://github.com/ZSeven-W/openpencil/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ZSeven-W/openpencil" alt="Contributors" />
+<a href="https://github.com/ZSeven-W/op-studio/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ZSeven-W/op-studio" alt="Contributors" />
 </a>
 
 ## Sponsors
 
-OpenPencil is free and open-source. Development is funded by people who find it useful — thank you for keeping the canvas open.
+OP Studio is free and open-source. Development is funded by people who find it useful — thank you for keeping the canvas open.
 
 <a href="https://github.com/mrqyun" title="MrQyun">
   <img src="https://wsrv.nl/?url=github.com/mrqyun.png&w=128&h=128&mask=circle&maxage=7d" width="64" height="64" alt="MrQyun" />
@@ -700,7 +710,7 @@ Thanks to **[MrQyun](https://github.com/mrqyun)** — want your name here too? *
 
 ## Forked Third-Party Libraries
 
-We are grateful to the upstream maintainers whose work OpenPencil builds on. These copies are maintained only for OpenPencil-specific integration needs:
+We are grateful to the upstream maintainers whose work OP Studio builds on. These copies are maintained only for OpenPencil-specific integration needs:
 
 - **[casement](https://github.com/ZSeven-W/casement)** — forked from **[winit](https://github.com/rust-windowing/winit)**.
 - **[anthropic-agent-sdk](./vendor/anthropic-agent-sdk)** — vendored from **[bartolli/anthropic-agent-sdk](https://github.com/bartolli/anthropic-agent-sdk)** and maintained as a local fork.

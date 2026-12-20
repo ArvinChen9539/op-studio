@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="./crates/op-host-desktop/assets/icon.png" alt="OpenPencil" width="120" />
+  <img src="./crates/op-host-desktop/assets/icon.png" alt="OP Studio" width="120" />
 </p>
 
-<h1 align="center">OpenPencil</h1>
+<h1 align="center">OP Studio</h1>
+
+<p align="center"><a href="https://github.com/ZSeven-W/op-studio/releases/latest">Cloudspire · 云阙</a> &nbsp;·&nbsp; 3D &nbsp;·&nbsp; GLB</p>
 
 <p align="center">
-  <strong>全球首个 AI 原生开源矢量设计工具。</strong><br />
+  <strong>用 AI 设计矢量图、交互原型和可编辑的 3D 场景。</strong><br />
   <sub>并发 Agent 团队 &bull; 设计即代码 &bull; 内置 MCP 服务器 &bull; 多模型智能</sub>
 </p>
 
@@ -14,26 +16,34 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/rust-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/rust-check.yml?label=CI" alt="CI" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fopenpencil | Trendshift" width="250" height="55" /></a>
+  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fop-studio | Trendshift" width="250" height="55" /></a>
 </p>
 
 <br />
 
 <p align="center">
   <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OpenPencil — 点击观看演示视频" width="100%" />
+    <img src="./screenshot/op-cover.png" alt="OP Studio — 点击观看演示视频" width="100%" />
   </a>
 </p>
 <p align="center"><sub>点击图片观看演示视频</sub></p>
 
-## 为什么选择 OpenPencil
+## 在 OP Studio 里建模
+
+OpenPencil 现已更名为 OP Studio，已有的 `.op` 文件可以继续打开。
+
+点击工具栏里的立方体，进入 **3D 舞台**。添加基础形体，在图层里选中部件，拖动轴柄移动、旋转或缩放。拖动舞台空白处可环绕查看。用 `.op` 保留可编辑的场景，选择 **导出 GLB** 把模型用于游戏或其他 3D 工具。
+
+舞台由我们自研的 [Jian](https://github.com/ZSeven-W/jian) 框架渲染。[建模指南](./docs/3d-stage.md) 包含 AI 提示词、编辑流程和导出说明。
+
+## 为什么选择 OP Studio
 
 <table>
 <tr>
@@ -143,7 +153,7 @@ Web 应用 + macOS、Windows 和 Linux 原生桌面端 — 单一 Rust 核心，
 ```bash
 brew tap zseven-w/openpencil
 brew trust --tap zseven-w/openpencil
-brew install --cask openpencil
+brew install --cask zseven-w/openpencil/openpencil
 ```
 
 **Windows（Scoop）：**
@@ -153,7 +163,7 @@ scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
 scoop install openpencil
 ```
 
-**Linux / Windows 直接下载：** [GitHub Releases](https://github.com/ZSeven-W/openpencil/releases) — `.exe`（Windows）、`.AppImage` / `.deb`（Linux）
+**Linux / Windows 直接下载：** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe`（Windows）、`.AppImage` / `.deb`（Linux）
 
 Windows `.exe` 安装程序、两个 Scoop 包以及 `install-op.ps1` CLI 安装脚本，会在每次安装或升级时检查固定版本、由 Microsoft 签名的 Visual C++ v14 运行库，并在需要时修复。Windows 便携 `.zip` 归档和 Windows VSIX 包不会运行需要提权的系统安装程序；直接使用这些产物前，请先安装 Microsoft 的[最新受支持 Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170)。
 
@@ -193,36 +203,36 @@ brew install zseven-w/openpencil/op
 或使用安装脚本（macOS / Linux）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 如需允许最新预发布版本：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 Windows PowerShell：
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 如需允许最新预发布版本：
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## 克隆（包含子模块）
 
 ```bash
-git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
 # 如果已经克隆，请先同步，让旧的子模块 URL 获取 .gitmodules 中的更改：
 git submodule sync --recursive && git submodule update --init --recursive
 ```
 
-`vendor/` 下有三个子模块，均为公开仓库并通过 HTTPS 获取（无需 SSH 密钥）：`jian`（GPU-Skia UI framework — widget/render/event）、`casement`（winit fork）和 `agent`（`agent-rs` — OP 与 Zode 共用的跨产品 Rust agent runtime）。`vendor/anthropic-agent-sdk` 直接纳入版本控制，并非子模块。
+`vendor/` 下有三个子模块，均为公开仓库并通过 HTTPS 获取（无需 SSH 密钥）：`jian`（wgpu UI framework — widget/render/event）、`casement`（winit fork）和 `agent`（`agent-rs` — OP 与 Zode 共用的跨产品 Rust agent runtime）。`vendor/anthropic-agent-sdk` 直接纳入版本控制，并非子模块。
 
 ## 快速开始
 
@@ -325,19 +335,19 @@ brew install zseven-w/openpencil/op
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -403,7 +413,7 @@ cat design.dsl | op design - # 从 stdin 管道输入
 - 场景模板中心 — 一个可浏览的目录，涵盖六大场景下的 58 个模板，从「文件 ▸ 从模板新建」打开
 - 提示词中心，包含 web、仪表盘、组件与修改条目及可视化提示词预览
 - 素材中心 — 全窗口响应式画廊，配有双动作模板与 DESIGN.md 风格导入
-- [Chrome 网页捕获扩展](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — 将任意网页快照到 OpenPencil，支持高保真的 HTML / 布局捕获；快照会送达你账户在 hub 上的收件箱，或在离线时下载为一个可直接打开的 `.op` 文件
+- [Chrome 网页捕获扩展](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — 将任意网页快照到 OP Studio，支持高保真的 HTML / 布局捕获；快照会送达你账户在 hub 上的收件箱，或在离线时下载为一个可直接打开的 `.op` 文件
 
 **Git 集成**
 
@@ -426,7 +436,7 @@ cat design.dsl | op design - # 从 stdin 管道输入
 
 **桌面应用**
 
-- 原生支持 macOS、Windows 和 Linux — 单一自包含二进制文件（winit + GPU Skia，无需 Electron）
+- 原生支持 macOS、Windows 和 Linux — 单一自包含二进制文件（winit + wgpu，无需 Electron）
 - `.op` 文件关联 — 双击即可打开，单实例锁定
 - 后台检查 GitHub Releases 更新
 - 原生应用菜单，支持另存为、打开最近使用，以及关闭时的未保存更改对话框
@@ -437,8 +447,8 @@ cat design.dsl | op design - # 从 stdin 管道输入
 |              |                                                                                  |
 | ------------ | -------------------------------------------------------------------------------- |
 | **核心**     | Rust workspace（`crates/`）— 编辑器状态、组件、宿主、MCP、AI、代码生成           |
-| **渲染**     | 全平台统一使用 GPU Skia — 原生端 `skia-safe`（GL），浏览器端 CanvasKit（WASM/WebGL2） |
-| **UI 框架** | jian — 内置的纯 Rust GPU-Skia UI 框架：组件、布局、事件、热重载（`vendor/jian`） |
+| **渲染**     | 全平台统一使用 wgpu — 原生端 `skia-safe`（GL），浏览器端 CanvasKit（WASM/WebGL2） |
+| **UI 框架** | jian — 内置的纯 Rust wgpu UI 框架：组件、布局、事件、热重载（`vendor/jian`） |
 | **窗口管理** | winit（内置 `casement` fork）                                                    |
 | **桌面端**   | 原生二进制文件 `openpencil-desktop` — 无浏览器引擎                              |
 | **Web SDK**  | `op-web-sdk` + React 19 / Vue 3 适配器 — 只读 `.op` 查看器（TypeScript）         |
@@ -449,24 +459,24 @@ cat design.dsl | op design - # 从 stdin 管道输入
 
 ## 生态
 
-OpenPencil 是 **[ZSeven-W](https://github.com/ZSeven-W)** 出品的一系列纯 Rust、AI 原生工具家族中的一员。它们彼此协作：`jian` 渲染 OpenPencil，`agent-rs` 运行它的智能体，`noema` 负责记忆，`zode` 则从终端进行设计。
+OP Studio 是 **[ZSeven-W](https://github.com/ZSeven-W)** 出品的一系列纯 Rust、AI 原生工具家族中的一员。它们彼此协作：`jian` 渲染 OP Studio，`agent-rs` 运行它的智能体，`noema` 负责记忆，`zode` 则从终端进行设计。
 
 | 项目 | 简介 |
 | ---- | ---- |
-| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OpenPencil" width="40" /> **[DSH OpenPencil](./packages/op-dsh)** | OpenPencil 的 DeepSeek Harness 插件 — 在对话中提供精确的多画板 `.op` 预览、可交互画布，以及带智能体原生设计工具的托管编辑器。 |
-| **[Codex OpenPencil](./packages/op-codex)** | OpenPencil 的 Codex 插件 — 提供可交互的 Rust/WASM 画布，支持一句话安装、选中元素精修与可靠的 `.op` 保存回读。 |
-| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | 面向终端的开源、AI 原生编程助手 — 一个快速的 Rust TUI（`ratatui`），可读取你的代码、运行命令、搜索文件并管理 git。通过 MCP 驱动 OpenPencil。 |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | 用于交付 LLM 智能体的纯 Rust 异步运行时 — 多提供商、端到端工具能力、结构化权限、真正的 MCP、零 `unsafe`。为 OpenPencil 内置的智能体运行时（`vendor/agent`）和 Zode 提供动力。 |
-| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | 纯 Rust、GPU-Skia UI 框架 — 组件、布局、事件和热重载集于一栈。将声明式的 `.op` 文档变为原生、AI 可控的应用，无需 JS 运行时、无 DOM、无 Electron。OpenPencil 的 UI 框架（`vendor/jian`）。 |
+| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OP Studio" width="40" /> **[DSH OP Studio](./packages/op-dsh)** | OP Studio 的 DeepSeek Harness 插件 — 在对话中提供精确的多画板 `.op` 预览、可交互画布，以及带智能体原生设计工具的托管编辑器。 |
+| **[Codex OP Studio](./packages/op-codex)** | OP Studio 的 Codex 插件 — 提供可交互的 Rust/WASM 画布，支持一句话安装、选中元素精修与可靠的 `.op` 保存回读。 |
+| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | 面向终端的开源、AI 原生编程助手 — 一个快速的 Rust TUI（`ratatui`），可读取你的代码、运行命令、搜索文件并管理 git。通过 MCP 驱动 OP Studio。 |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | 用于交付 LLM 智能体的纯 Rust 异步运行时 — 多提供商、端到端工具能力、结构化权限、真正的 MCP、零 `unsafe`。为 OP Studio 内置的智能体运行时（`vendor/agent`）和 Zode 提供动力。 |
+| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | 纯 Rust、wgpu UI 框架 — 组件、布局、事件和热重载集于一栈。将声明式的 `.op` 文档变为原生、AI 可控的应用，无需 JS 运行时、无 DOM、无 Electron。OP Studio 的 UI 框架（`vendor/jian`）。 |
 | <img src="./screenshot/logo-noema-rounded.png" alt="noema logo" width="84" /> **[noema](https://github.com/ZSeven-W/noema)** | 面向编程智能体的本地优先、非向量记忆系统。以可检视的文件形式提供持久记忆、为新条目提供审阅队列，以及词法式（无需嵌入）召回 — 适用于 Zode、Codex、Claude Code 和 MCP 运行时。 |
 
 ## 为什么选择 Rust
 
-OpenPencil 已从头用 **Rust** 完成重写（[#129](https://github.com/ZSeven-W/openpencil/issues/129)）。重写已经完成 — TypeScript + Electron 版编辑器已在 `v0.7.5` 退役，本仓库中的 Rust workspace 就是当前产品本身：一个体积更小、速度更快的原生核心，从单一代码库支持更多平台。
+OP Studio 已从头用 **Rust** 完成重写（[#129](https://github.com/ZSeven-W/op-studio/issues/129)）。重写已经完成 — TypeScript + Electron 版编辑器已在 `v0.7.5` 退役，本仓库中的 Rust workspace 就是当前产品本身：一个体积更小、速度更快的原生核心，从单一代码库支持更多平台。
 
 |                   | TypeScript + Electron（已退役，`v0.7.5`）  | Rust（当前）                                                             |
 | ----------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
-| **桌面运行时**    | Electron — 内置 Chromium + Node.js         | 原生窗口（`winit` + GPU Skia），无浏览器引擎                             |
+| **桌面运行时**    | Electron — 内置 Chromium + Node.js         | 原生窗口（`winit` + wgpu），无浏览器引擎                             |
 | **桌面体积**      | 每次安装均含完整 Chromium 运行时           | 单一自包含二进制文件 — **55.5 MB**                                       |
 | **Web 包体积**    | JS + WASM 包                               | **8.2 MB** wasm / 传输 **2.18 MB** gzip                                 |
 | **渲染**          | Web 端 CanvasKit/Skia                      | **所有**目标平台统一使用 GPU 加速 Skia 后端                              |
@@ -480,7 +490,7 @@ OpenPencil 已从头用 **Rust** 完成重写（[#129](https://github.com/ZSeven
 - **大文档扩展性** — **10,000-node** 实时画布（嵌套四层自动布局）在写入、读取和快照布局时**不崩溃、空闲 CPU 约为 ~0%**；对全部 10k 节点执行完整布局快照仅需 **~0.68 s**。
 - **流畅交互** — 平移/缩放不再在每一帧都重新序列化文档（单个热路径修复将滚轮缩放 CPU 占用从 **~69% 降至 ~0%**）；拖拽增量更新场景图，文本测量结果已缓存，重绘合并为每帧一次。
 - **一套核心，全端覆盖** — 相同的编辑器状态和渲染后端，可编译为原生桌面、移动端，以及通过 WASM 运行的浏览器端 — 无需维护多套并行实现。
-- **GPU Skia 全覆盖** — 原生端通过 `skia-safe` 在 GL 上下文上渲染；浏览器端通过 CanvasKit 在 WebGL2 上渲染 — 同一套绘图代码，同一套输出结果。
+- **wgpu 全覆盖** — 原生端通过 `skia-safe` 在 GL 上下文上渲染；浏览器端通过 CanvasKit 在 WebGL2 上渲染 — 同一套绘图代码，同一套输出结果。
 - **原生无障碍** — macOS、Windows 和 Linux 上通过 AccessKit 实现，Web 端通过 DOM 镜像实现，而非依赖浏览器自身的无障碍树。
 - **单一类型检查工作区** — MCP 宿主、CLI、AI 提供商、代码生成、Figma 导入和 Git 集成全部位于同一个 Rust workspace，并在 CI 中通过 `cargo-deny` 进行供应链管控。
 
@@ -489,7 +499,7 @@ OpenPencil 已从头用 **Rust** 完成重写（[#129](https://github.com/ZSeven
 ## 项目结构
 
 ```text
-openpencil/
+op-studio/
 ├── crates/                   Rust workspace — 产品本体
 │   ├── op-editor-core/       规范的 `.op`（PenDocument）编辑器状态 + EditorCommand + 设计变量
 │   ├── op-editor-ui/         平台无关组件 + RenderBackend 门面（wasm32 兼容）
@@ -523,7 +533,7 @@ openpencil/
 │   ├── op-dsh/               DeepSeek Harness 插件 (`@zseven-w/dsh-openpencil`)
 │   └── op-codex/             Codex 插件 (`@zseven-w/codex-openpencil`)
 ├── vendor/                   内置子系统（git 子模块）
-│   ├── jian/                 GPU-Skia UI 框架 — 组件/渲染/事件
+│   ├── jian/                 wgpu UI 框架 — 组件/渲染/事件
 │   ├── casement/             winit fork
 │   └── agent/                跨产品 Rust Agent 运行时（agent-rs）
 └── .githooks/                预提交版本漂移检查
@@ -641,13 +651,13 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 ## 贡献者
 
-<a href="https://github.com/ZSeven-W/openpencil/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ZSeven-W/openpencil" alt="Contributors" />
+<a href="https://github.com/ZSeven-W/op-studio/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ZSeven-W/op-studio" alt="Contributors" />
 </a>
 
 ## 赞助者
 
-OpenPencil 免费开源,开发完全由觉得它好用的人们资助 —— 感谢你让这块画布一直保持开放。
+OP Studio 免费开源,开发完全由觉得它好用的人们资助 —— 感谢你让这块画布一直保持开放。
 
 <a href="https://github.com/mrqyun" title="MrQyun">
   <img src="https://wsrv.nl/?url=github.com/mrqyun.png&w=128&h=128&mask=circle&maxage=7d" width="64" height="64" alt="MrQyun" />
@@ -671,7 +681,7 @@ OpenPencil 免费开源,开发完全由觉得它好用的人们资助 —— 感
 
 ## 第三方 Fork 与致谢
 
-感谢上游维护者的工作，OpenPencil 得以在此基础上构建。以下副本仅为满足 OpenPencil 特定的集成需求而维护：
+感谢上游维护者的工作，OP Studio 得以在此基础上构建。以下副本仅为满足 OP Studio 特定的集成需求而维护：
 
 - **[casement](https://github.com/ZSeven-W/casement)** — fork 自 **[winit](https://github.com/rust-windowing/winit)**。
 - **[anthropic-agent-sdk](./vendor/anthropic-agent-sdk)** — 从 **[bartolli/anthropic-agent-sdk](https://github.com/bartolli/anthropic-agent-sdk)** 引入仓库，并作为本地 fork 维护。

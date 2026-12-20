@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="./crates/op-host-desktop/assets/icon.png" alt="OpenPencil" width="120" />
+  <img src="./crates/op-host-desktop/assets/icon.png" alt="OP Studio" width="120" />
 </p>
 
-<h1 align="center">OpenPencil</h1>
+<h1 align="center">OP Studio</h1>
+
+<p align="center"><a href="https://github.com/ZSeven-W/op-studio/releases/latest">Cloudspire · 云阙</a> &nbsp;·&nbsp; 3D &nbsp;·&nbsp; GLB</p>
 
 <p align="center">
-  <strong>दुनिया का पहला ओपन-सोर्स AI-नेटिव वेक्टर डिज़ाइन टूल।</strong><br />
+  <strong>AI से वेक्टर ग्राफ़िक्स, प्रोटोटाइप और संपादन योग्य 3D दृश्य बनाएं।</strong><br />
   <sub>समवर्ती एजेंट टीमें &bull; डिज़ाइन-एज़-कोड &bull; बिल्ट-इन MCP सर्वर &bull; मल्टी-मॉडल इंटेलिजेंस</sub>
 </p>
 
@@ -14,26 +16,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/rust-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/rust-check.yml?label=CI" alt="CI" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fopenpencil | Trendshift" width="250" height="55" /></a>
+  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fop-studio | Trendshift" width="250" height="55" /></a>
 </p>
 
 <br />
 
 <p align="center">
   <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OpenPencil — डेमो देखने के लिए क्लिक करें" width="100%" />
+    <img src="./screenshot/op-cover.png" alt="OP Studio — डेमो देखने के लिए क्लिक करें" width="100%" />
   </a>
 </p>
 <p align="center"><sub>डेमो वीडियो देखने के लिए छवि पर क्लिक करें</sub></p>
 
-## OpenPencil क्यों
+## OP Studio क्यों
 
 <table>
 <tr>
@@ -143,7 +145,7 @@ Claude Code, Codex, OpenCode, Kiro, या Copilot CLIs में वन-क्�
 ```bash
 brew tap zseven-w/openpencil
 brew trust --tap zseven-w/openpencil
-brew install --cask openpencil
+brew install --cask zseven-w/openpencil/openpencil
 ```
 
 **Windows (Scoop):**
@@ -153,7 +155,7 @@ scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
 scoop install openpencil
 ```
 
-**Linux / Windows सीधे डाउनलोड करें:** [GitHub Releases](https://github.com/ZSeven-W/openpencil/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
+**Linux / Windows सीधे डाउनलोड करें:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
 
 Windows `.exe` इंस्टॉलर, दोनों Scoop पैकेज और `install-op.ps1` CLI इंस्टॉलर हर इंस्टॉल या अपग्रेड के दौरान पिन किए गए, Microsoft-हस्ताक्षरित Visual C++ v14 रनटाइम की जाँच करते हैं और ज़रूरत होने पर उसे ठीक करते हैं। पोर्टेबल Windows `.zip` आर्काइव और Windows VSIX पैकेज कोई एलिवेटेड सिस्टम इंस्टॉलर नहीं चलाते; इन आर्टिफ़ैक्ट्स को सीधे उपयोग करने से पहले Microsoft का [नवीनतम समर्थित Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) इंस्टॉल करें।
 
@@ -195,36 +197,36 @@ brew install zseven-w/openpencil/op
 या install script का उपयोग करें (macOS / Linux):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 नवीनतम pre-release की अनुमति देने के लिए:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 नवीनतम pre-release की अनुमति देने के लिए:
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Clone करें (submodules सहित)
 
 ```bash
-git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
 # पहले से clone किया है? पुराने submodule URL में .gitmodules के बदलाव लागू करने के लिए पहले sync करें:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
 
-`vendor/` के अंतर्गत तीन submodules हैं; सभी public हैं और HTTPS से प्राप्त होते हैं (SSH key की आवश्यकता नहीं): `jian` (GPU-Skia UI framework — widget/render/event), `casement` (winit fork), और `agent` (`agent-rs` — OP और Zode द्वारा साझा किया गया cross-product Rust agent runtime)। `vendor/anthropic-agent-sdk` repository में सीधे track होता है और submodule नहीं है।
+`vendor/` के अंतर्गत तीन submodules हैं; सभी public हैं और HTTPS से प्राप्त होते हैं (SSH key की आवश्यकता नहीं): `jian` (wgpu UI framework — widget/render/event), `casement` (winit fork), और `agent` (`agent-rs` — OP और Zode द्वारा साझा किया गया cross-product Rust agent runtime)। `vendor/anthropic-agent-sdk` repository में सीधे track होता है और submodule नहीं है।
 
 ## त्वरित शुरुआत
 
@@ -327,19 +329,19 @@ brew install zseven-w/openpencil/op
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -405,7 +407,7 @@ cat design.dsl | op design - # stdin से पाइप करें
 - सीन टेम्पलेट सेंटर — छह सीन में 58 टेम्पलेट का ब्राउज़ करने योग्य कैटलॉग, File ▸ New from template से खोला जाता है
 - web, dashboard, component और modify प्रविष्टियों तथा विज़ुअल प्रॉम्प्ट प्रीव्यू वाला प्रॉम्प्ट सेंटर
 - एसेट सेंटर — डुअल-एक्शन टेम्पलेट और DESIGN.md स्टाइल इम्पोर्ट वाली पूर्ण-विंडो रेस्पॉन्सिव गैलरी
-- [Chrome वेब-कैप्चर एक्सटेंशन](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — किसी भी वेबपेज को विश्वसनीय HTML / लेआउट कैप्चर के साथ OpenPencil में स्नैपशॉट करें; स्नैपशॉट हब पर आपके अकाउंट के इनबॉक्स में पहुँचाए जाते हैं, या ऑफ़लाइन एक खोलने-के-लिए-तैयार `.op` फ़ाइल के रूप में डाउनलोड किए जाते हैं
+- [Chrome वेब-कैप्चर एक्सटेंशन](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — किसी भी वेबपेज को विश्वसनीय HTML / लेआउट कैप्चर के साथ OP Studio में स्नैपशॉट करें; स्नैपशॉट हब पर आपके अकाउंट के इनबॉक्स में पहुँचाए जाते हैं, या ऑफ़लाइन एक खोलने-के-लिए-तैयार `.op` फ़ाइल के रूप में डाउनलोड किए जाते हैं
 
 **Git इंटीग्रेशन**
 
@@ -428,7 +430,7 @@ cat design.dsl | op design - # stdin से पाइप करें
 
 **डेस्कटॉप ऐप**
 
-- नेटिव macOS, Windows और Linux सपोर्ट — एक एकल स्व-निहित बाइनरी (winit + GPU Skia, कोई Electron नहीं)
+- नेटिव macOS, Windows और Linux सपोर्ट — एक एकल स्व-निहित बाइनरी (winit + wgpu, कोई Electron नहीं)
 - `.op` फ़ाइल एसोसिएशन — डबल-क्लिक से खोलें, सिंगल-इंस्टेंस लॉक
 - GitHub Releases के विरुद्ध बैकग्राउंड में अपडेट जांच
 - इस रूप में सहेजें, हाल के खोलें और बंद करते समय असहेजे परिवर्तनों के डायलॉग वाला नेटिव एप्लिकेशन मेनू
@@ -439,8 +441,8 @@ cat design.dsl | op design - # stdin से पाइप करें
 |                    |                                                                                  |
 | ------------------ | -------------------------------------------------------------------------------- |
 | **कोर**            | Rust वर्कस्पेस (`crates/`) — एडिटर स्टेट, विजेट्स, होस्ट्स, MCP, AI, codegen     |
-| **रेंडरिंग**       | हर जगह GPU Skia — नेटिव पर `skia-safe` (GL), ब्राउज़र में CanvasKit (WASM/WebGL2) |
-| **UI फ़्रेमवर्क**  | jian — वेंडर्ड शुद्ध-Rust GPU-Skia UI फ़्रेमवर्क: विजेट्स, लेआउट, इवेंट, हॉट रीलोड (`vendor/jian`) |
+| **रेंडरिंग**       | हर जगह wgpu — नेटिव पर `skia-safe` (GL), ब्राउज़र में CanvasKit (WASM/WebGL2) |
+| **UI फ़्रेमवर्क**  | jian — वेंडर्ड शुद्ध-Rust wgpu UI फ़्रेमवर्क: विजेट्स, लेआउट, इवेंट, हॉट रीलोड (`vendor/jian`) |
 | **विंडोइंग**       | winit (वेंडर्ड `casement` फ़ोर्क)                                                |
 | **डेस्कटॉप**       | नेटिव बाइनरी `openpencil-desktop` — कोई ब्राउज़र इंजन नहीं                       |
 | **वेब SDK**        | `op-web-sdk` + React 19 / Vue 3 एडाप्टर — रीड-ओनली `.op` व्यूअर (TypeScript)     |
@@ -451,24 +453,24 @@ cat design.dsl | op design - # stdin से पाइप करें
 
 ## पारिस्थितिकी तंत्र
 
-OpenPencil, **[ZSeven-W](https://github.com/ZSeven-W)** के शुद्ध-Rust, AI-नेटिव टूल्स के परिवार का हिस्सा है। ये आपस में जुड़ते हैं: `jian` OpenPencil को रेंडर करता है, `agent-rs` इसके एजेंट चलाता है, `noema` याद रखता है, और `zode` टर्मिनल से डिज़ाइन करता है।
+OP Studio, **[ZSeven-W](https://github.com/ZSeven-W)** के शुद्ध-Rust, AI-नेटिव टूल्स के परिवार का हिस्सा है। ये आपस में जुड़ते हैं: `jian` OP Studio को रेंडर करता है, `agent-rs` इसके एजेंट चलाता है, `noema` याद रखता है, और `zode` टर्मिनल से डिज़ाइन करता है।
 
 | प्रोजेक्ट | यह क्या है |
 | --------- | ---------- |
-| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OpenPencil" width="40" /> **[DSH OpenPencil](./packages/op-dsh)** | OpenPencil के लिए DeepSeek Harness प्लगइन — बातचीत के भीतर ही सटीक मल्टी-फ़्रेम `.op` प्रीव्यू, एक इंटरैक्टिव कैनवास और एजेंट-नेटिव डिज़ाइन टूल के साथ प्रबंधित एडिटर। |
-| **[Codex OpenPencil](./packages/op-codex)** | OpenPencil के लिए Codex प्लगइन — वन-प्रॉम्प्ट सेटअप, चयन परिष्करण और विश्वसनीय `.op` सेव के साथ AI-सहायता प्राप्त UI डिज़ाइन के लिए एक इंटरैक्टिव Rust/WASM कैनवास। |
-| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | आपके टर्मिनल के लिए ओपन-सोर्स, AI-नेटिव कोडिंग असिस्टेंट — एक तेज़ Rust TUI (`ratatui`) जो आपका कोड पढ़ता है, कमांड चलाता है, फ़ाइलें खोजता है और git प्रबंधित करता है। MCP के ज़रिए OpenPencil को चलाता है। |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM एजेंट शिप करने के लिए एक शुद्ध-Rust async रनटाइम — मल्टी-प्रोवाइडर, एंड-टू-एंड टूल-सक्षम, संरचित अनुमतियाँ, वास्तविक MCP, शून्य `unsafe`। OpenPencil के बिल्ट-इन एजेंट रनटाइम (`vendor/agent`) और Zode को शक्ति देता है। |
-| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | शुद्ध-Rust, GPU-Skia UI फ़्रेमवर्क — एक ही स्टैक में विजेट्स, लेआउट, इवेंट और हॉट रीलोड। एक घोषणात्मक `.op` दस्तावेज़ को बिना JS रनटाइम, बिना DOM, बिना Electron के एक नेटिव, AI-नियंत्रणीय ऐप में बदल देता है। OpenPencil का UI फ़्रेमवर्क (`vendor/jian`)। |
+| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OP Studio" width="40" /> **[DSH OP Studio](./packages/op-dsh)** | OP Studio के लिए DeepSeek Harness प्लगइन — बातचीत के भीतर ही सटीक मल्टी-फ़्रेम `.op` प्रीव्यू, एक इंटरैक्टिव कैनवास और एजेंट-नेटिव डिज़ाइन टूल के साथ प्रबंधित एडिटर। |
+| **[Codex OP Studio](./packages/op-codex)** | OP Studio के लिए Codex प्लगइन — वन-प्रॉम्प्ट सेटअप, चयन परिष्करण और विश्वसनीय `.op` सेव के साथ AI-सहायता प्राप्त UI डिज़ाइन के लिए एक इंटरैक्टिव Rust/WASM कैनवास। |
+| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | आपके टर्मिनल के लिए ओपन-सोर्स, AI-नेटिव कोडिंग असिस्टेंट — एक तेज़ Rust TUI (`ratatui`) जो आपका कोड पढ़ता है, कमांड चलाता है, फ़ाइलें खोजता है और git प्रबंधित करता है। MCP के ज़रिए OP Studio को चलाता है। |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM एजेंट शिप करने के लिए एक शुद्ध-Rust async रनटाइम — मल्टी-प्रोवाइडर, एंड-टू-एंड टूल-सक्षम, संरचित अनुमतियाँ, वास्तविक MCP, शून्य `unsafe`। OP Studio के बिल्ट-इन एजेंट रनटाइम (`vendor/agent`) और Zode को शक्ति देता है। |
+| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | शुद्ध-Rust, wgpu UI फ़्रेमवर्क — एक ही स्टैक में विजेट्स, लेआउट, इवेंट और हॉट रीलोड। एक घोषणात्मक `.op` दस्तावेज़ को बिना JS रनटाइम, बिना DOM, बिना Electron के एक नेटिव, AI-नियंत्रणीय ऐप में बदल देता है। OP Studio का UI फ़्रेमवर्क (`vendor/jian`)। |
 | <img src="./screenshot/logo-noema-rounded.png" alt="noema logo" width="84" /> **[noema](https://github.com/ZSeven-W/noema)** | कोडिंग एजेंट्स के लिए लोकल-फ़र्स्ट, नॉन-वेक्टर मेमोरी सिस्टम। निरीक्षण-योग्य फ़ाइलों के रूप में टिकाऊ मेमोरी, नई प्रविष्टियों के लिए एक समीक्षा कतार, और लेक्सिकल (एम्बेडिंग-मुक्त) रिकॉल — Zode, Codex, Claude Code और MCP रनटाइम में काम करता है। |
 
 ## Rust क्यों
 
-OpenPencil को पूरी तरह **Rust** में नए सिरे से लिखा गया है ([#129](https://github.com/ZSeven-W/openpencil/issues/129))। रीराइट पूरा हो चुका है — TypeScript + Electron एडिटर को `v0.7.5` पर रिटायर कर दिया गया, और इस रिपॉज़िटरी का Rust वर्कस्पेस अब स्वयं प्रोडक्ट है: एक नेटिव कोर जो काफ़ी छोटा और तेज़ है, और एक ही कोडबेस से अधिक प्लेटफ़ॉर्म पर चलता है।
+OP Studio को पूरी तरह **Rust** में नए सिरे से लिखा गया है ([#129](https://github.com/ZSeven-W/op-studio/issues/129))। रीराइट पूरा हो चुका है — TypeScript + Electron एडिटर को `v0.7.5` पर रिटायर कर दिया गया, और इस रिपॉज़िटरी का Rust वर्कस्पेस अब स्वयं प्रोडक्ट है: एक नेटिव कोर जो काफ़ी छोटा और तेज़ है, और एक ही कोडबेस से अधिक प्लेटफ़ॉर्म पर चलता है।
 
 |                         | TypeScript + Electron (रिटायर, `v0.7.5`)         | Rust (आज)                                                             |
 | ----------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
-| **डेस्कटॉप रनटाइम**    | Electron — Chromium + Node.js बंडल करता है      | नेटिव विंडो (`winit` + GPU Skia), कोई ब्राउज़र इंजन नहीं            |
+| **डेस्कटॉप रनटाइम**    | Electron — Chromium + Node.js बंडल करता है      | नेटिव विंडो (`winit` + wgpu), कोई ब्राउज़र इंजन नहीं            |
 | **डेस्कटॉप फ़ुटप्रिंट** | प्रति इंस्टॉल पूरा Chromium रनटाइम              | एकल स्व-निहित बाइनरी — **55.5 MB**                                  |
 | **वेब पेलोड**           | JS + WASM बंडल                                  | **8.2 MB** wasm / **2.18 MB** gzip वायर पर                          |
 | **रेंडरिंग**            | CanvasKit/Skia वेब पर                           | **हर** टार्गेट पर एक GPU-एक्सेलेरेटेड Skia बैकएंड                   |
@@ -482,7 +484,7 @@ OpenPencil को पूरी तरह **Rust** में नए सिरे 
 - **बड़े दस्तावेज़ों में स्केल** — **10,000-node** लाइव कैनवास (नेस्टेड ऑटो-लेआउट, चार स्तर गहरा) बिना किसी पैनिक और **~0% आइडल CPU** के लिखता, पढ़ता और लेआउट स्नैपशॉट करता है; सभी 10k नोड्स का पूर्ण लेआउट स्नैपशॉट **~0.68 s** में वापस आता है।
 - **तेज़ इंटरैक्शन** — pan/zoom अब हर फ़्रेम में दस्तावेज़ को री-सीरियलाइज़ नहीं करता (एकल हॉट-पाथ फ़िक्स ने व्हील-ज़ूम CPU को **~69% से ~0%** तक घटा दिया); ड्रैग दृश्य को इन्क्रीमेंटली पैच करते हैं, टेक्स्ट मेज़रमेंट कैश्ड है, और रिपेंट प्रति फ़्रेम एक में संयोजित होते हैं।
 - **एक कोर, हर स्क्रीन** — वही एडिटर स्टेट और वही रेंडर बैकएंड नेटिव डेस्कटॉप, मोबाइल और WASM के ज़रिए ब्राउज़र में कंपाइल होते हैं — सिंक में रखने के लिए कोई समानांतर पुनर्कार्यान्वयन नहीं।
-- **हर जगह GPU Skia** — नेटिव GL कॉन्टेक्स्ट पर `skia-safe` के ज़रिए रेंडर करता है; ब्राउज़र WebGL2 पर CanvasKit के ज़रिए रेंडर करता है — वही ड्रॉइंग कोड, वही आउटपुट।
+- **हर जगह wgpu** — नेटिव GL कॉन्टेक्स्ट पर `skia-safe` के ज़रिए रेंडर करता है; ब्राउज़र WebGL2 पर CanvasKit के ज़रिए रेंडर करता है — वही ड्रॉइंग कोड, वही आउटपुट।
 - **नेटिव एक्सेसिबिलिटी** — macOS, Windows और Linux पर AccessKit, साथ ही वेब पर DOM मिरर — ब्राउज़र के a11y ट्री पर निर्भर रहने के बजाय।
 - **एक टाइप-चेक्ड वर्कस्पेस** — MCP होस्ट, CLI, AI प्रदाता, कोड जनरेशन, Figma इम्पोर्ट और Git इंटीग्रेशन सभी एक ही Rust वर्कस्पेस में रहते हैं, CI में `cargo-deny` सप्लाई-चेन गेटिंग के साथ।
 
@@ -491,7 +493,7 @@ OpenPencil को पूरी तरह **Rust** में नए सिरे 
 ## प्रोजेक्ट संरचना
 
 ```text
-openpencil/
+op-studio/
 ├── crates/                   Rust वर्कस्पेस — प्रोडक्ट
 │   ├── op-editor-core/       कैननिकल `.op` (PenDocument) एडिटर स्टेट + EditorCommand + डिज़ाइन वेरिएबल
 │   ├── op-editor-ui/         प्लेटफ़ॉर्म-मुक्त विजेट्स + RenderBackend फ़साड (wasm32-clean)
@@ -525,7 +527,7 @@ openpencil/
 │   ├── op-dsh/               DeepSeek Harness प्लगइन (`@zseven-w/dsh-openpencil`)
 │   └── op-codex/             Codex प्लगइन (`@zseven-w/codex-openpencil`)
 ├── vendor/                   वेंडर्ड सबसिस्टम (git सबमॉड्यूल)
-│   ├── jian/                 GPU-Skia UI फ़्रेमवर्क — विजेट/रेंडर/इवेंट
+│   ├── jian/                 wgpu UI फ़्रेमवर्क — विजेट/रेंडर/इवेंट
 │   ├── casement/             winit फ़ोर्क
 │   └── agent/                क्रॉस-प्रोडक्ट Rust एजेंट रनटाइम (agent-rs)
 └── .githooks/                प्री-कमिट वर्शन ड्रिफ्ट जाँच
@@ -643,13 +645,13 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 ## योगदानकर्ता
 
-<a href="https://github.com/ZSeven-W/openpencil/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ZSeven-W/openpencil" alt="Contributors" />
+<a href="https://github.com/ZSeven-W/op-studio/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ZSeven-W/op-studio" alt="Contributors" />
 </a>
 
 ## प्रायोजक
 
-OpenPencil मुफ़्त और ओपन-सोर्स है। इसका विकास उन लोगों के सहयोग से चलता है जिन्हें यह उपयोगी लगता है — कैनवस को खुला रखने के लिए धन्यवाद।
+OP Studio मुफ़्त और ओपन-सोर्स है। इसका विकास उन लोगों के सहयोग से चलता है जिन्हें यह उपयोगी लगता है — कैनवस को खुला रखने के लिए धन्यवाद।
 
 <a href="https://github.com/mrqyun" title="MrQyun">
   <img src="https://wsrv.nl/?url=github.com/mrqyun.png&w=128&h=128&mask=circle&maxage=7d" width="64" height="64" alt="MrQyun" />
@@ -669,7 +671,7 @@ OpenPencil मुफ़्त और ओपन-सोर्स है। इस�
 
 ## फ़ोर्क की गई तृतीय-पक्ष लाइब्रेरी
 
-जिन अपस्ट्रीम मेंटेनरों के काम पर OpenPencil आधारित है, हम उनके आभारी हैं। ये प्रतियाँ केवल OpenPencil की विशिष्ट इंटीग्रेशन आवश्यकताओं के लिए मेंटेन की जाती हैं:
+जिन अपस्ट्रीम मेंटेनरों के काम पर OP Studio आधारित है, हम उनके आभारी हैं। ये प्रतियाँ केवल OP Studio की विशिष्ट इंटीग्रेशन आवश्यकताओं के लिए मेंटेन की जाती हैं:
 
 - **[casement](https://github.com/ZSeven-W/casement)** — **[winit](https://github.com/rust-windowing/winit)** से फ़ोर्क।
 - **[anthropic-agent-sdk](./vendor/anthropic-agent-sdk)** — **[bartolli/anthropic-agent-sdk](https://github.com/bartolli/anthropic-agent-sdk)** से वेंडर की गई और लोकल फ़ोर्क के रूप में मेंटेन की गई।

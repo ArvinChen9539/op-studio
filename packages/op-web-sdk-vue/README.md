@@ -1,8 +1,8 @@
 # @zseven-w/op-web-sdk-vue
 
-Vue 3 adapter for the OpenPencil read-only web viewer SDK. Embed a live OpenPencil design canvas in any Vue 3 application.
+Vue 3 adapter for the OP Studio read-only web viewer SDK. Embed a live OP Studio design canvas in any Vue 3 application.
 
-> **Read-only boundary:** This package provides a viewer only — no editing. For the full editor experience, use the OpenPencil desktop or web app directly.
+> **Read-only boundary:** This package provides a viewer only — no editing. For the full editor experience, use the OP Studio desktop or web app directly.
 
 ## Install
 
@@ -53,7 +53,7 @@ function onLoad(viewer: OpViewer) {
 ```
 
 **Props:**
-- `doc?: string | Uint8Array` — serialized OpenPencil document (JSON string or binary bytes). Omit to start with an empty document.
+- `doc?: string | Uint8Array` — serialized OP Studio document (JSON string or binary bytes). Omit to start with an empty document.
 - `wasmUrl?: string` — URL to the core WASM binary. Required unless your bundler resolves the virtual `virtual:op_web_sdk_wasm` module.
 
 **Events:**

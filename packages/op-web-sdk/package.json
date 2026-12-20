@@ -1,7 +1,7 @@
 {
   "name": "@zseven-w/op-web-sdk",
   "version": "0.9.4",
-  "description": "Read-only OpenPencil .op viewer SDK for the web (wasm-backed)",
+  "description": "Read-only OP Studio .op viewer SDK for the web (wasm-backed)",
   "license": "MIT",
   "type": "module",
   "files": [

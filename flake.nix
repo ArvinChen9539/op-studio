@@ -1,5 +1,5 @@
 {
-  description = "OpenPencil native editor, web host, and web SDK flake";
+  description = "OP Studio native editor, web host, and web SDK flake";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -169,7 +169,7 @@
               install -Dm644 crates/op-host-desktop/assets/icon.png $out/share/icons/hicolor/1024x1024/apps/openpencil.png
               install -Dm644 ${pkgs.writeText "openpencil.desktop" ''
                 [Desktop Entry]
-                Name=OpenPencil
+                Name=OP Studio
                 Comment=Open-source AI-native vector design tool
                 Exec=openpencil-desktop %U
                 Terminal=false
@@ -182,7 +182,7 @@
                 <?xml version="1.0" encoding="UTF-8"?>
                 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
                   <mime-type type="application/x-openpencil">
-                    <comment>OpenPencil Document</comment>
+                    <comment>OP Studio Document</comment>
                     <glob pattern="*.op"/>
                     <glob pattern="*.pen"/>
                   </mime-type>
@@ -215,7 +215,7 @@
           pname = "openpencil-prebuilt";
           version = releaseVersion;
           src = pkgs.fetchurl {
-            url = "https://github.com/ZSeven-W/openpencil/releases/download/v${releaseVersion}/openpencil-desktop-linux-x86_64.tar.gz";
+            url = "https://github.com/ZSeven-W/op-studio/releases/download/v${releaseVersion}/openpencil-desktop-linux-x86_64.tar.gz";
             hash = releaseManifest.desktopHash;
           };
           dontUnpack = true;
@@ -229,7 +229,7 @@
               $out/share/icons/hicolor/1024x1024/apps/openpencil.png
             install -Dm644 ${pkgs.writeText "openpencil-prebuilt.desktop" ''
               [Desktop Entry]
-              Name=OpenPencil
+              Name=OP Studio
               Comment=Open-source AI-native vector design tool
               Exec=openpencil-desktop %U
               Terminal=false
@@ -249,7 +249,7 @@
           pname = "openpencil-cli-prebuilt";
           version = releaseVersion;
           src = pkgs.fetchurl {
-            url = "https://github.com/ZSeven-W/openpencil/releases/download/v${releaseVersion}/op-cli-linux-x86_64.tar.gz";
+            url = "https://github.com/ZSeven-W/op-studio/releases/download/v${releaseVersion}/op-cli-linux-x86_64.tar.gz";
             hash = releaseManifest.cliHash;
           };
           dontUnpack = true;
@@ -342,7 +342,7 @@
         defaultDocument = pkgs.writeText "openpencil-default-${version}.op" ''
           {
             "version": "${version}",
-            "name": "OpenPencil Nix Session",
+            "name": "OP Studio Nix Session",
             "children": []
           }
         '';

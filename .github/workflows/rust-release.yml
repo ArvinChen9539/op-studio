@@ -2,7 +2,7 @@ name: Rust release artifacts
 # Triggered on tag push (v*) — builds release binaries across desktop targets,
 # packages real installers per platform, builds the web Docker image and SDK
 # tarballs, publishes the web SDK packages to npm, publishes a GitHub
-# prerelease, then updates the Homebrew tap and Scoop bucket.
+# release, then updates the Homebrew tap and Scoop bucket.
 # Desktop installers, Android APK/AAB, web/SDK/VSIX assets, and package-manager
 # updates are attached to the GitHub release. The protected iOS job uploads to
 # App Store Connect / TestFlight and intentionally produces no GitHub asset.
@@ -371,7 +371,7 @@ jobs:
           fi
           bash scripts/bundle-macos.sh
           bash tools/check-macos-bundle-plist.sh \
-            "target/${{ matrix.target }}/release/bundle/osx/OpenPencil.app/Contents/Info.plist"
+            "target/${{ matrix.target }}/release/bundle/osx/OP Studio.app/Contents/Info.plist"
       - name: Notarize macOS app
         if: runner.os == 'macOS' && env.HAS_APPLE_CERTIFICATE == 'true'
         shell: bash
@@ -381,7 +381,7 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
         run: |
           set -euo pipefail
-          APP="target/${{ matrix.target }}/release/bundle/osx/OpenPencil.app"
+          APP="target/${{ matrix.target }}/release/bundle/osx/OP Studio.app"
           APP_ZIP="OpenPencil-$OP_VERSION-${{ matrix.arch }}-mac-app.zip"
           ditto -c -k --keepParent "$APP" "$APP_ZIP"
           notary_log="$(mktemp)"
@@ -411,18 +411,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APP="target/${{ matrix.target }}/release/bundle/osx/OpenPencil.app"
+          APP="target/${{ matrix.target }}/release/bundle/osx/OP Studio.app"
           DMG="OpenPencil-$OP_VERSION-${{ matrix.arch }}-mac.dmg"
           STAGE="$(mktemp -d)"
-          ditto "$APP" "$STAGE/OpenPencil.app"
+          ditto "$APP" "$STAGE/OP Studio.app"
           if [ "$HAS_APPLE_CERTIFICATE" = "true" ]; then
-            xcrun stapler validate "$STAGE/OpenPencil.app"
+            xcrun stapler validate "$STAGE/OP Studio.app"
           fi
           ln -s /Applications "$STAGE/Applications"
           # HFS+ instead of the APFS default: mountable on every macOS the
           # binary itself supports.
           hdiutil create \
-            -volname "OpenPencil $OP_VERSION" \
+            -volname "OP Studio $OP_VERSION" \
             -srcfolder "$STAGE" \
             -fs HFS+ -format UDZO -ov \
             "$DMG"
@@ -910,7 +910,7 @@ jobs:
           exit "$failed"
 
   release-draft:
-    name: Create / update GitHub prerelease
+    name: Create / update GitHub release
     needs: [version, android-release, build, web-docker, sdk-packages, vsix]
     environment: release-production
     runs-on: ubuntu-latest
@@ -1047,12 +1047,12 @@ jobs:
             printf '```bash\ngh attestation verify <downloaded-file> --repo %s\n```\n\n' '${{ github.repository }}'
             printf 'Some antivirus engines heuristically flag low-prevalence installers — see [docs/security/antivirus-false-positives.md](https://github.com/%s/blob/main/docs/security/antivirus-false-positives.md).\n' '${{ github.repository }}'
           } >> release-body.md
-      - name: Create / update GitHub prerelease
+      - name: Create / update GitHub release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           draft: false
-          prerelease: true
-          make_latest: false
+          prerelease: ${{ contains(needs.version.outputs.version, '-') }}
+          make_latest: ${{ !contains(needs.version.outputs.version, '-') }}
           name: ${{ steps.body.outputs.title }}
           body_path: release-body.md
           files: release-files/*
@@ -1177,18 +1177,18 @@ jobs:
 
             on_arm do
               sha256 "${MAC_ARM_DMG_SHA}"
-              url "https://github.com/zseven-w/openpencil/releases/download/v#{version}/OpenPencil-#{version}-arm64-mac.dmg"
+              url "https://github.com/zseven-w/op-studio/releases/download/v#{version}/OpenPencil-#{version}-arm64-mac.dmg"
             end
             on_intel do
               sha256 "${MAC_X64_DMG_SHA}"
-              url "https://github.com/zseven-w/openpencil/releases/download/v#{version}/OpenPencil-#{version}-x64-mac.dmg"
+              url "https://github.com/zseven-w/op-studio/releases/download/v#{version}/OpenPencil-#{version}-x64-mac.dmg"
             end
 
-            name "OpenPencil"
+            name "OP Studio"
             desc "Open-source AI-native vector design tool"
-            homepage "https://github.com/zseven-w/openpencil"
+            homepage "https://github.com/zseven-w/op-studio"
 
-            app "OpenPencil.app"
+            app "OP Studio.app"
 
             zap trash: [
               "~/Library/Application Support/OpenPencil",
@@ -1202,27 +1202,27 @@ jobs:
 
           cat > homebrew-tap/Formula/op.rb <<EOF
           class Op < Formula
-            desc "OpenPencil command-line tool"
-            homepage "https://github.com/zseven-w/openpencil"
+            desc "OP Studio command-line tool"
+            homepage "https://github.com/zseven-w/op-studio"
             version "${OP_VERSION}"
             license "MIT"
 
             on_macos do
               if Hardware::CPU.arm?
-                url "https://github.com/zseven-w/openpencil/releases/download/v#{version}/op-cli-macos-aarch64.tar.gz"
+                url "https://github.com/zseven-w/op-studio/releases/download/v#{version}/op-cli-macos-aarch64.tar.gz"
                 sha256 "${CLI_MAC_ARM_SHA}"
               else
-                url "https://github.com/zseven-w/openpencil/releases/download/v#{version}/op-cli-macos-x86_64.tar.gz"
+                url "https://github.com/zseven-w/op-studio/releases/download/v#{version}/op-cli-macos-x86_64.tar.gz"
                 sha256 "${CLI_MAC_X64_SHA}"
               end
             end
 
             on_linux do
               if Hardware::CPU.arm?
-                url "https://github.com/zseven-w/openpencil/releases/download/v#{version}/op-cli-linux-aarch64.tar.gz"
+                url "https://github.com/zseven-w/op-studio/releases/download/v#{version}/op-cli-linux-aarch64.tar.gz"
                 sha256 "${CLI_LINUX_ARM_SHA}"
               else
-                url "https://github.com/zseven-w/openpencil/releases/download/v#{version}/op-cli-linux-x86_64.tar.gz"
+                url "https://github.com/zseven-w/op-studio/releases/download/v#{version}/op-cli-linux-x86_64.tar.gz"
                 sha256 "${CLI_LINUX_X64_SHA}"
               end
             end
@@ -1251,7 +1251,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "::notice::Homebrew tap already matches v${OP_VERSION}"
           else
-            git commit -m "Update OpenPencil to v${OP_VERSION}"
+            git commit -m "Update OP Studio to v${OP_VERSION}"
             git push
           fi
 
@@ -1319,7 +1319,7 @@ jobs:
               "  if ($process.ExitCode -notin @(0, 1638, 3010)) { throw \"Microsoft Visual C++ Redistributable exited with code $($process.ExitCode). See $log.\" }",
               "  $installedVersion = Get-InstalledVcRuntimeVersion",
               "  if ($null -eq $installedVersion -or $installedVersion -lt $requiredVersion) { throw \"Microsoft Visual C++ Redistributable $requiredVersion or newer is required.\" }",
-              "  if ($process.ExitCode -eq 3010) { Write-Warning 'Restart Windows before running OpenPencil.' }",
+              "  if ($process.ExitCode -eq 3010) { Write-Warning 'Restart Windows before running OP Studio.' }",
               "}",
               "Remove-Item -LiteralPath (Join-Path $dir 'VC_redist.x64.exe') -Force -ErrorAction SilentlyContinue"
             ]
@@ -1347,7 +1347,7 @@ jobs:
           {
             version: $version,
             description: $description,
-            homepage: "https://github.com/zseven-w/openpencil",
+            homepage: "https://github.com/zseven-w/op-studio",
             license: "MIT",
             architecture: {
               "64bit": {
@@ -1362,7 +1362,7 @@ jobs:
             bin: $executable,
             installer: $installer,
             checkver: {
-              github: "https://github.com/zseven-w/openpencil"
+              github: "https://github.com/zseven-w/op-studio"
             },
             autoupdate: {
               architecture: {
@@ -1378,24 +1378,24 @@ jobs:
             scoop-bucket/bucket/openpencil.json \
             'Open-source AI-native vector design tool' \
             openpencil-desktop.exe \
-            "https://github.com/zseven-w/openpencil/releases/download/v${OP_VERSION}/openpencil-desktop-windows-x86_64.zip" \
+            "https://github.com/zseven-w/op-studio/releases/download/v${OP_VERSION}/openpencil-desktop-windows-x86_64.zip" \
             "$DESKTOP_WIN_X64_SHA" \
-            "https://github.com/zseven-w/openpencil/releases/download/v${OP_VERSION}/openpencil-desktop-windows-aarch64.zip" \
+            "https://github.com/zseven-w/op-studio/releases/download/v${OP_VERSION}/openpencil-desktop-windows-aarch64.zip" \
             "$DESKTOP_WIN_ARM_SHA" \
-            'https://github.com/zseven-w/openpencil/releases/download/v$version/openpencil-desktop-windows-x86_64.zip' \
-            'https://github.com/zseven-w/openpencil/releases/download/v$version/openpencil-desktop-windows-aarch64.zip' \
-            '[["openpencil-desktop.exe", "OpenPencil"]]'
+            'https://github.com/zseven-w/op-studio/releases/download/v$version/openpencil-desktop-windows-x86_64.zip' \
+            'https://github.com/zseven-w/op-studio/releases/download/v$version/openpencil-desktop-windows-aarch64.zip' \
+            '[["openpencil-desktop.exe", "OP Studio"]]'
 
           write_scoop_manifest \
             scoop-bucket/bucket/op.json \
-            'OpenPencil command-line tool' \
+            'OP Studio command-line tool' \
             op.exe \
-            "https://github.com/zseven-w/openpencil/releases/download/v${OP_VERSION}/op-cli-windows-x86_64.zip" \
+            "https://github.com/zseven-w/op-studio/releases/download/v${OP_VERSION}/op-cli-windows-x86_64.zip" \
             "$CLI_WIN_X64_SHA" \
-            "https://github.com/zseven-w/openpencil/releases/download/v${OP_VERSION}/op-cli-windows-aarch64.zip" \
+            "https://github.com/zseven-w/op-studio/releases/download/v${OP_VERSION}/op-cli-windows-aarch64.zip" \
             "$CLI_WIN_ARM_SHA" \
-            'https://github.com/zseven-w/openpencil/releases/download/v$version/op-cli-windows-x86_64.zip' \
-            'https://github.com/zseven-w/openpencil/releases/download/v$version/op-cli-windows-aarch64.zip' \
+            'https://github.com/zseven-w/op-studio/releases/download/v$version/op-cli-windows-x86_64.zip' \
+            'https://github.com/zseven-w/op-studio/releases/download/v$version/op-cli-windows-aarch64.zip' \
             null
 
           jq empty scoop-bucket/bucket/openpencil.json scoop-bucket/bucket/op.json
@@ -1411,6 +1411,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "::notice::Scoop bucket already matches v${OP_VERSION}"
           else
-            git commit -m "Update OpenPencil to v${OP_VERSION}"
+            git commit -m "Update OP Studio to v${OP_VERSION}"
             git push
           fi

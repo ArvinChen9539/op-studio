@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="./crates/op-host-desktop/assets/icon.png" alt="OpenPencil" width="120" />
+  <img src="./crates/op-host-desktop/assets/icon.png" alt="OP Studio" width="120" />
 </p>
 
-<h1 align="center">OpenPencil</h1>
+<h1 align="center">OP Studio</h1>
+
+<p align="center"><a href="https://github.com/ZSeven-W/op-studio/releases/latest">Cloudspire · 云阙</a> &nbsp;·&nbsp; 3D &nbsp;·&nbsp; GLB</p>
 
 <p align="center">
-  <strong>世界初のオープンソース AI ネイティブベクターデザインツール。</strong><br />
+  <strong>AI でベクターグラフィックス、プロトタイプ、編集可能な 3D シーンを作成。</strong><br />
   <sub>並行エージェントチーム &bull; Design-as-Code &bull; 内蔵 MCP サーバー &bull; マルチモデルインテリジェンス</sub>
 </p>
 
@@ -14,26 +16,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZSeven-W/openpencil/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/openpencil?style=flat&color=cfb537" alt="Stars" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/openpencil?color=64748b" alt="License" /></a>
-  <a href="https://github.com/ZSeven-W/openpencil/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/openpencil/rust-check.yml?label=CI" alt="CI" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/stargazers"><img src="https://img.shields.io/github/stars/ZSeven-W/op-studio?style=flat&color=cfb537" alt="Stars" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZSeven-W/op-studio?color=64748b" alt="License" /></a>
+  <a href="https://github.com/ZSeven-W/op-studio/actions/workflows/rust-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZSeven-W/op-studio/rust-check.yml?label=CI" alt="CI" /></a>
   <a href="https://discord.gg/h9Fmyy6pVh"><img src="https://img.shields.io/badge/Discord-Join%20chat-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fopenpencil | Trendshift" width="250" height="55" /></a>
+  <a href="https://trendshift.io/repositories/24088?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24088" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24088" alt="ZSeven-W%2Fop-studio | Trendshift" width="250" height="55" /></a>
 </p>
 
 <br />
 
 <p align="center">
   <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OpenPencil — click to watch demo" width="100%" />
+    <img src="./screenshot/op-cover.png" alt="OP Studio — click to watch demo" width="100%" />
   </a>
 </p>
 <p align="center"><sub>画像をクリックしてデモ動画を視聴</sub></p>
 
-## Why OpenPencil
+## Why OP Studio
 
 <table>
 <tr>
@@ -143,7 +145,7 @@ Web アプリ + macOS・Windows・Linux ネイティブデスクトップ — �
 ```bash
 brew tap zseven-w/openpencil
 brew trust --tap zseven-w/openpencil
-brew install --cask openpencil
+brew install --cask zseven-w/openpencil/openpencil
 ```
 
 **Windows（Scoop）：**
@@ -153,7 +155,7 @@ scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
 scoop install openpencil
 ```
 
-**Linux / Windows 直接ダウンロード：** [GitHub Releases](https://github.com/ZSeven-W/openpencil/releases) — `.exe`（Windows）、`.AppImage` / `.deb`（Linux）
+**Linux / Windows 直接ダウンロード：** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe`（Windows）、`.AppImage` / `.deb`（Linux）
 
 Windows の `.exe` インストーラー、2 つの Scoop パッケージ、`install-op.ps1` CLI インストーラーは、インストールやアップグレードのたびに、固定バージョンで Microsoft 署名済みの Visual C++ v14 ランタイムを確認し、必要に応じて修復します。Windows のポータブル `.zip` アーカイブと Windows VSIX パッケージは、管理者権限のシステムインストーラーを実行しません。これらを直接使う前に、Microsoft の[最新のサポートされている Visual C++ 再頒布可能パッケージ](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170)をインストールしてください。
 
@@ -195,36 +197,36 @@ brew install zseven-w/openpencil/op
 またはインストールスクリプトを使用します（macOS / Linux）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 最新のプレリリースを許可する場合：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 Windows PowerShell：
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 最新のプレリリースを許可する場合：
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## クローン（サブモジュールを含む）
 
 ```bash
-git clone --recurse-submodules https://github.com/ZSeven-W/openpencil.git
+git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
 # クローン済みの場合、古いサブモジュール URL に .gitmodules の変更を反映するため、先に同期します：
 git submodule sync --recursive && git submodule update --init --recursive
 ```
 
-`vendor/` 配下には 3 つのサブモジュールがあります。すべて公開され、HTTPS で取得されるため SSH キーは不要です：`jian`（GPU-Skia UI フレームワーク — widget/render/event）、`casement`（winit fork）、`agent`（`agent-rs` — OP と Zode で共有する製品横断 Rust agent runtime）。`vendor/anthropic-agent-sdk` はリポジトリ内で直接管理されており、サブモジュールではありません。
+`vendor/` 配下には 3 つのサブモジュールがあります。すべて公開され、HTTPS で取得されるため SSH キーは不要です：`jian`（wgpu UI フレームワーク — widget/render/event）、`casement`（winit fork）、`agent`（`agent-rs` — OP と Zode で共有する製品横断 Rust agent runtime）。`vendor/anthropic-agent-sdk` はリポジトリ内で直接管理されており、サブモジュールではありません。
 
 ## クイックスタート
 
@@ -327,19 +329,19 @@ brew install zseven-w/openpencil/op
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
+curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/openpencil/main/scripts/install-op.ps1 | iex
+$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -405,7 +407,7 @@ cat design.dsl | op design - # stdin からパイプ入力
 - シーンテンプレートセンター — 6 シーンにわたる 58 テンプレートを閲覧できるカタログ、ファイル ▸ テンプレートから新規作成 で開く
 - Web、ダッシュボード、コンポーネント、修正のエントリとビジュアルプロンプトプレビューを備えたプロンプトセンター
 - アセットセンター — デュアルアクションテンプレートと DESIGN.md スタイルインポートを備えた全画面レスポンシブギャラリー
-- [Chrome Web キャプチャ拡張機能](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — 任意の Web ページを忠実な HTML / レイアウトキャプチャで OpenPencil にスナップショット；スナップショットはハブ上のアカウントの受信トレイに配信されるか、オフラインではすぐに開ける `.op` ファイルとしてダウンロード
+- [Chrome Web キャプチャ拡張機能](https://chromewebstore.google.com/detail/openpencil/ahfofgelkdaobcmglejmjbpnajhpgcij) — 任意の Web ページを忠実な HTML / レイアウトキャプチャで OP Studio にスナップショット；スナップショットはハブ上のアカウントの受信トレイに配信されるか、オフラインではすぐに開ける `.op` ファイルとしてダウンロード
 
 **Git 統合**
 
@@ -428,7 +430,7 @@ cat design.dsl | op design - # stdin からパイプ入力
 
 **デスクトップアプリ**
 
-- macOS・Windows・Linux ネイティブ対応 — 単一の自己完結型バイナリ（winit + GPU Skia、Electron 不要）
+- macOS・Windows・Linux ネイティブ対応 — 単一の自己完結型バイナリ（winit + wgpu、Electron 不要）
 - `.op` ファイル関連付け — ダブルクリックで開く、シングルインスタンスロック
 - GitHub Releases に対するバックグラウンド更新チェック
 - 名前を付けて保存、最近使った項目を開く、および終了時の未保存変更ダイアログを備えたネイティブアプリケーションメニュー
@@ -439,8 +441,8 @@ cat design.dsl | op design - # stdin からパイプ入力
 |                    |                                                                                  |
 | ------------------ | -------------------------------------------------------------------------------- |
 | **コア**           | Rust ワークスペース（`crates/`） — エディター状態、ウィジェット、ホスト、MCP、AI、codegen |
-| **レンダリング**   | あらゆる場所で GPU Skia — ネイティブは `skia-safe`（GL）、ブラウザは CanvasKit（WASM/WebGL2） |
-| **UI フレームワーク** | jian — ベンダー化された純 Rust の GPU-Skia UI フレームワーク：ウィジェット、レイアウト、イベント、ホットリロード（`vendor/jian`） |
+| **レンダリング**   | あらゆる場所で wgpu — ネイティブは `skia-safe`（GL）、ブラウザは CanvasKit（WASM/WebGL2） |
+| **UI フレームワーク** | jian — ベンダー化された純 Rust の wgpu UI フレームワーク：ウィジェット、レイアウト、イベント、ホットリロード（`vendor/jian`） |
 | **ウィンドウイング** | winit（ベンダー化された `casement` フォーク）                                   |
 | **デスクトップ**   | ネイティブバイナリ `openpencil-desktop` — ブラウザエンジン不要                   |
 | **Web SDK**        | `op-web-sdk` + React 19 / Vue 3 アダプター — 読み取り専用 `.op` ビューアー（TypeScript） |
@@ -451,24 +453,24 @@ cat design.dsl | op design - # stdin からパイプ入力
 
 ## エコシステム
 
-OpenPencil は **[ZSeven-W](https://github.com/ZSeven-W)** による純 Rust・AI ネイティブなツール群の一員です。これらは互いに組み合わさります：`jian` が OpenPencil をレンダリングし、`agent-rs` がそのエージェントを実行し、`noema` が記憶し、`zode` がターミナルからデザインします。
+OP Studio は **[ZSeven-W](https://github.com/ZSeven-W)** による純 Rust・AI ネイティブなツール群の一員です。これらは互いに組み合わさります：`jian` が OP Studio をレンダリングし、`agent-rs` がそのエージェントを実行し、`noema` が記憶し、`zode` がターミナルからデザインします。
 
 | プロジェクト | 内容 |
 | ------- | ---------- |
-| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OpenPencil" width="40" /> **[DSH OpenPencil](./packages/op-dsh)** | OpenPencil 向けの DeepSeek Harness プラグイン — 会話の中で、正確なマルチフレーム `.op` プレビュー、インタラクティブなキャンバス、エージェントネイティブな設計ツールを備えたマネージドエディタを提供します。 |
-| **[Codex OpenPencil](./packages/op-codex)** | OpenPencil 向け Codex プラグイン — ワンプロンプトでセットアップでき、選択範囲の指定修正や `.op` 保存に対応するインタラクティブな Rust/WASM キャンバスを提供します。 |
-| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | ターミナル向けのオープンソース AI ネイティブコーディングアシスタント — コードを読み、コマンドを実行し、ファイルを検索し、git を管理する高速な Rust TUI（`ratatui`）。MCP 経由で OpenPencil を駆動します。 |
-| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM エージェントを届けるための純 Rust 非同期ランタイム — マルチプロバイダー、エンドツーエンドでツール対応、構造化された権限、本物の MCP、`unsafe` ゼロ。OpenPencil のビルトインエージェントランタイム（`vendor/agent`）と Zode を支えます。 |
-| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | 純 Rust の GPU-Skia UI フレームワーク — ウィジェット、レイアウト、イベント、ホットリロードを一つのスタックに。宣言的な `.op` ドキュメントを、JS ランタイムも DOM も Electron もない、ネイティブで AI 制御可能なアプリへと変えます。OpenPencil の UI フレームワーク（`vendor/jian`）。 |
+| <img src="./screenshot/logo-dsh-openpencil.png" alt="DSH OP Studio" width="40" /> **[DSH OP Studio](./packages/op-dsh)** | OP Studio 向けの DeepSeek Harness プラグイン — 会話の中で、正確なマルチフレーム `.op` プレビュー、インタラクティブなキャンバス、エージェントネイティブな設計ツールを備えたマネージドエディタを提供します。 |
+| **[Codex OP Studio](./packages/op-codex)** | OP Studio 向け Codex プラグイン — ワンプロンプトでセットアップでき、選択範囲の指定修正や `.op` 保存に対応するインタラクティブな Rust/WASM キャンバスを提供します。 |
+| <img src="./screenshot/logo-zode.png" alt="Zode logo" width="40" /> **[Zode](https://github.com/ZSeven-W/zode)** | ターミナル向けのオープンソース AI ネイティブコーディングアシスタント — コードを読み、コマンドを実行し、ファイルを検索し、git を管理する高速な Rust TUI（`ratatui`）。MCP 経由で OP Studio を駆動します。 |
+| **[agent-rs](https://github.com/ZSeven-W/agent-rs)** | LLM エージェントを届けるための純 Rust 非同期ランタイム — マルチプロバイダー、エンドツーエンドでツール対応、構造化された権限、本物の MCP、`unsafe` ゼロ。OP Studio のビルトインエージェントランタイム（`vendor/agent`）と Zode を支えます。 |
+| <img src="./screenshot/logo-jian-rounded.png" alt="jian logo" width="40" /> **[jian](https://github.com/ZSeven-W/jian)** | 純 Rust の wgpu UI フレームワーク — ウィジェット、レイアウト、イベント、ホットリロードを一つのスタックに。宣言的な `.op` ドキュメントを、JS ランタイムも DOM も Electron もない、ネイティブで AI 制御可能なアプリへと変えます。OP Studio の UI フレームワーク（`vendor/jian`）。 |
 | <img src="./screenshot/logo-noema-rounded.png" alt="noema logo" width="84" /> **[noema](https://github.com/ZSeven-W/noema)** | コーディングエージェント向けのローカルファースト・非ベクター記憶システム。検査可能なファイルとしての永続的な記憶、新規エントリのレビューキュー、そして語彙的（埋め込み不要）な想起 — Zode、Codex、Claude Code、MCP ランタイム間で機能します。 |
 
 ## なぜ Rust か
 
-OpenPencil は **Rust** で一から書き直されました ([#129](https://github.com/ZSeven-W/openpencil/issues/129))。書き直しは完了しています — TypeScript + Electron エディターは `v0.7.5` で廃止され、このリポジトリの Rust ワークスペースが製品そのものです：ひとつのネイティブコアで劇的に軽量かつ高速になり、単一のコードベースからより多くのプラットフォームで動作します。
+OP Studio は **Rust** で一から書き直されました ([#129](https://github.com/ZSeven-W/op-studio/issues/129))。書き直しは完了しています — TypeScript + Electron エディターは `v0.7.5` で廃止され、このリポジトリの Rust ワークスペースが製品そのものです：ひとつのネイティブコアで劇的に軽量かつ高速になり、単一のコードベースからより多くのプラットフォームで動作します。
 
 |                       | TypeScript + Electron（廃止済み、`v0.7.5`）    | Rust（現在）                                                        |
 | --------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
-| **デスクトップランタイム** | Electron — Chromium + Node.js をバンドル       | ネイティブウィンドウ（`winit` + GPU Skia）、ブラウザエンジン不要     |
+| **デスクトップランタイム** | Electron — Chromium + Node.js をバンドル       | ネイティブウィンドウ（`winit` + wgpu）、ブラウザエンジン不要     |
 | **デスクトップフットプリント** | インストールごとに Chromium ランタイム全体     | 単一の自己完結型バイナリ — **55.5 MB**                              |
 | **Web ペイロード**    | JS + WASM バンドル                             | **8.2 MB** wasm / **2.18 MB** gzip（転送時）                        |
 | **レンダリング**      | Web 上の CanvasKit/Skia                        | **すべての**ターゲットで単一の GPU アクセラレーション Skia バックエンド |
@@ -482,7 +484,7 @@ OpenPencil は **Rust** で一から書き直されました ([#129](https://git
 - **大規模ドキュメントへのスケール** — **10,000-node** のライブキャンバス（ネスト 4 段のオートレイアウト）で、書き込み・読み込み・レイアウトスナップショットを**パニックなし、アイドル CPU ~0%** で実行。全 10k ノードのレイアウトスナップショットは **~0.68 s** で返却。
 - **高速インタラクション** — パン/ズームがフレームごとにドキュメントを再シリアライズしなくなった（ホットパスの修正 1 点でホイールズーム CPU を **~69% から ~0%** に削減）。ドラッグはシーンをインクリメンタルにパッチし、テキスト計測はキャッシュされ、再描画は 1 フレームあたり 1 回にまとめられる。
 - **単一コア、あらゆる画面** — 同じエディターステートと同じレンダリングバックエンドが、WASM 経由でネイティブデスクトップ、モバイル、ブラウザにコンパイル — 同期を保つための並列再実装は不要。
-- **GPU Skia everywhere** — ネイティブは GL コンテキスト上の `skia-safe` でレンダリング。ブラウザは WebGL2 上の CanvasKit でレンダリング — 同じ描画コード、同じ出力。
+- **wgpu everywhere** — ネイティブは GL コンテキスト上の `skia-safe` でレンダリング。ブラウザは WebGL2 上の CanvasKit でレンダリング — 同じ描画コード、同じ出力。
 - **ネイティブアクセシビリティ** — macOS・Windows・Linux では AccessKit を使用し、Web ではブラウザの a11y ツリーに依存する代わりに DOM ミラーを提供。
 - **型チェック済みの単一ワークスペース** — MCP ホスト、CLI、AI プロバイダー、コード生成、Figma インポート、Git 統合がすべて単一の Rust ワークスペースに収まり、CI では `cargo-deny` によるサプライチェーンのゲーティングを実施。
 
@@ -491,7 +493,7 @@ OpenPencil は **Rust** で一から書き直されました ([#129](https://git
 ## プロジェクト構成
 
 ```text
-openpencil/
+op-studio/
 ├── crates/                   Rust ワークスペース — 製品本体
 │   ├── op-editor-core/       正規の `.op`（PenDocument）エディター状態 + EditorCommand + デザイン変数
 │   ├── op-editor-ui/         プラットフォーム非依存ウィジェット + RenderBackend ファサード（wasm32 対応）
@@ -525,7 +527,7 @@ openpencil/
 │   ├── op-dsh/               DeepSeek Harness プラグイン (`@zseven-w/dsh-openpencil`)
 │   └── op-codex/             Codex プラグイン (`@zseven-w/codex-openpencil`)
 ├── vendor/                   ベンダー化されたサブシステム（git サブモジュール）
-│   ├── jian/                 GPU-Skia UI フレームワーク — ウィジェット/レンダー/イベント
+│   ├── jian/                 wgpu UI フレームワーク — ウィジェット/レンダー/イベント
 │   ├── casement/             winit フォーク
 │   └── agent/                製品横断 Rust エージェントランタイム（agent-rs）
 └── .githooks/                プレコミットのバージョンドリフト検査
@@ -643,13 +645,13 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 ## コントリビューター
 
-<a href="https://github.com/ZSeven-W/openpencil/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ZSeven-W/openpencil" alt="Contributors" />
+<a href="https://github.com/ZSeven-W/op-studio/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ZSeven-W/op-studio" alt="Contributors" />
 </a>
 
 ## スポンサー
 
-OpenPencil は無料でオープンソースです。開発は、これを便利だと感じてくださる皆さんの支援で成り立っています — キャンバスを開いたままにしてくれてありがとう。
+OP Studio は無料でオープンソースです。開発は、これを便利だと感じてくださる皆さんの支援で成り立っています — キャンバスを開いたままにしてくれてありがとう。
 
 <a href="https://github.com/mrqyun" title="MrQyun">
   <img src="https://wsrv.nl/?url=github.com/mrqyun.png&w=128&h=128&mask=circle&maxage=7d" width="64" height="64" alt="MrQyun" />
@@ -669,7 +671,7 @@ OpenPencil は無料でオープンソースです。開発は、これを便利
 
 ## フォークしているサードパーティライブラリ
 
-OpenPencil の基盤となる成果を提供してくださったアップストリームのメンテナーに感謝します。以下のコピーは、OpenPencil 固有の統合要件に対応するためだけに保守しています。
+OP Studio の基盤となる成果を提供してくださったアップストリームのメンテナーに感謝します。以下のコピーは、OP Studio 固有の統合要件に対応するためだけに保守しています。
 
 - **[casement](https://github.com/ZSeven-W/casement)** — **[winit](https://github.com/rust-windowing/winit)** からのフォーク。
 - **[anthropic-agent-sdk](./vendor/anthropic-agent-sdk)** — **[bartolli/anthropic-agent-sdk](https://github.com/bartolli/anthropic-agent-sdk)** をベンダリングし、ローカルフォークとして保守。

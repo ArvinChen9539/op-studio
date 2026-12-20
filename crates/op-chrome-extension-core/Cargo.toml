@@ -14,7 +14,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil Chrome extension logic core — endpoint rules, chunked-transfer integrity, ingress envelopes and reply classification (wasm)"
+description = "OP Studio Chrome extension logic core — endpoint rules, chunked-transfer integrity, ingress envelopes and reply classification (wasm)"
 
 [lib]
 name = "op_chrome_extension_core"

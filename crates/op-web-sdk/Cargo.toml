@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "OpenPencil read-only web embedding SDK — pure-Rust WebGPU/WebGL2 wasm Viewer (parse + render + navigate + export)"
+description = "OP Studio read-only web embedding SDK — pure-Rust WebGPU/WebGL2 wasm Viewer (parse + render + navigate + export)"
 
 [lib]
 name = "op_web_sdk"

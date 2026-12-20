@@ -259,7 +259,7 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
         }
     }
     Ok(bin.finish(
-        json!({"asset":{"version":"2.0","generator":"OpenPencil"},"scene":0,
+        json!({"asset":{"version":"2.0","generator":"OP Studio"},"scene":0,
       "scenes":[{"nodes":roots}],"nodes":nodes,"meshes":meshes,"materials":materials}),
     ))
 }
