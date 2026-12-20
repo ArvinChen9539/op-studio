@@ -29,11 +29,11 @@
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OP Studio — demo videosunu izlemek için tıklayın" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>Demo videosunu izlemek için görsele tıklayın</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
 ## Neden OP Studio
 
@@ -166,7 +166,7 @@ Windows `.exe` yükleyicisi, iki Scoop paketi ve `install-op.ps1` CLI yükleyici
 ```bash
 nix develop
 nix run .                         # masaüstü uygulamasını başlat
-nix build .#openpencil            # yerel web host + CanvasKit web paketi
+nix build .#openpencil            # yerel web host + wgpu web paketi
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # eşleşen upstream masaüstü arşivini kullan
 nix build .#prebuilt-cli          # eşleşen upstream CLI arşivini kullan
@@ -222,6 +222,7 @@ $env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-stud
 
 ```bash
 git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # Zaten klonladıysanız eski alt modül URL'lerinin .gitmodules değişikliklerini alması için önce eşitleyin:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
@@ -231,7 +232,7 @@ git submodule sync --recursive && git submodule update --init --recursive
 ## Hızlı Başlangıç
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -257,7 +258,7 @@ Etiketli Rust sürümleri tek bir web host görüntüsü yayımlar. AI CLI'ları
 
 | Görüntü | İçerik |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle ve CanvasKit varlıkları |
+| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle ve wgpu varlıkları |
 
 Web UI yalnızca yerleşik agent profillerini gösterir; Claude/Codex/OpenCode/Copilot CLI araçları Docker görüntülerine dahil değildir.
 
@@ -441,7 +442,7 @@ Satır içi metni, `@filepath` ve stdin'i (`-`) destekler. Masaüstü uygulama, 
 |                         |                                                                                  |
 | ----------------------- | -------------------------------------------------------------------------------- |
 | **Çekirdek**            | Rust çalışma alanı (`crates/`) — editör durumu, widget'lar, host'lar, MCP, AI, codegen |
-| **Görüntü İşleme**      | Her yerde wgpu — yerelde `skia-safe` (GL), tarayıcıda CanvasKit (WASM/WebGL2) |
+| **Görüntü İşleme**      | Jian · wgpu (Rust / WebAssembly) |
 | **UI çatısı**           | jian — vendored saf Rust wgpu UI çatısı: widget'lar, düzen, olaylar, hot reload (`vendor/jian`) |
 | **Pencere Yönetimi**    | winit (vendored `casement` çatalı)                                               |
 | **Masaüstü**            | Yerel ikili `openpencil-desktop` — tarayıcı motoru yok                           |
@@ -473,7 +474,7 @@ OP Studio, sıfırdan **Rust** ile yeniden yazıldı ([#129](https://github.com/
 | **Masaüstü çalışma ortamı** | Electron — Chromium + Node.js içerir           | Yerel pencere (`winit` + wgpu), tarayıcı motoru yok                  |
 | **Masaüstü boyutu**      | Kurulum başına tam Chromium çalışma ortamı        | Tek, bağımsız ikili — **55.5 MB**                                        |
 | **Web yükü**             | JS + WASM paketi                                  | **8.2 MB** wasm / **2.18 MB** gzip ile transfer                          |
-| **Görüntü işleme**       | Web'de CanvasKit/Skia                             | **Her** hedefte tek GPU hızlandırmalı Skia arka ucu                      |
+| **Görüntü işleme**       | Web'de CanvasKit/Skia                             | Jian · wgpu (Rust / WebAssembly) |
 | **Bellek**               | JavaScript GC duraklamaları                       | GC yok — Rust sahiplik modeli, öngörülebilir gecikme                     |
 | **Kod tabanı**           | Web yığını + Electron             | Tek Rust çalışma alanı: editör · CLI · MCP · AI · codegen · Figma · Git  |
 | **Hedefler**             | Web + masaüstü, iki ayrı yığın                   | Masaüstü (macOS/Win/Linux) · mobil (iOS/Android) · tarayıcı — tek çekirdek |
@@ -484,7 +485,6 @@ OP Studio, sıfırdan **Rust** ile yeniden yazıldı ([#129](https://github.com/
 - **Büyük belgelere ölçeklenir** — dört seviye derinliğinde iç içe otomatik düzen içeren **10,000 düğümlü** canlı bir kanvas; **panik olmadan ve ~0% boşta CPU** kullanımıyla yazar, okur ve düzeni anlık görüntüler; tüm 10k düğümün tam düzen anlık görüntüsü **~0.68 saniyede** döner.
 - **Hızlı etkileşim** — kaydırma/yakınlaştırma artık her karede belgeyi yeniden serileştirmiyor (tek bir sıcak yol düzeltmesiyle tekerlek yakınlaştırma CPU kullanımı **~69%'dan ~0%'a** düştü); sürükleme işlemleri sahneyi artımlı olarak günceller, metin ölçümü önbelleğe alınır ve yeniden boyamalar kare başına birleştirilir.
 - **Tek çekirdek, her ekran** — aynı editör durumu ve aynı görüntü işleme arka ucu; yerel masaüstüne, mobil cihazlara ve WASM aracılığıyla tarayıcıya derlenir — senkronda tutulacak paralel yeniden uygulama yoktur.
-- **Her yerde wgpu** — yerel, bir GL bağlamında `skia-safe` üzerinden; tarayıcı ise WebGL2 üzerinde CanvasKit aracılığıyla görüntü işler — aynı çizim kodu, aynı çıktı.
 - **Yerel erişilebilirlik** — tarayıcının a11y ağacına güvenmek yerine macOS, Windows ve Linux'ta AccessKit; web'de ise bir DOM aynası.
 - **Tek tip denetimli çalışma alanı** — MCP sunucusu, CLI, AI sağlayıcıları, kod üretimi, Figma içe aktarma ve Git entegrasyonu; CI'da `cargo-deny` tedarik zinciri denetimi ile tek bir Rust çalışma alanında bulunur.
 
@@ -501,10 +501,10 @@ op-studio/
 │   ├── op-collab/            Açık iş birliği wire türleri, kanonik özetler ve kesin belge uygulama
 │   ├── op-collab-transport/  Yerel Noise/TCP aktarımı, sınırlı kabul ve isteğe bağlı LAN keşfi
 │   ├── op-collab-smoke/      İki süreçli kimliği doğrulanmış iş birliği kurtarma matrisi
-│   ├── op-host-native/       Yerel host kütüphanesi — winit + skia-safe GL (masaüstü + mobil)
+│   ├── op-host-native/       Yerel host kütüphanesi — winit + wgpu (masaüstü + mobil)
 │   ├── op-engine-ffi/        Oynatıcı C ABI — tuvali iOS / Android kabuklarına gömer
 │   ├── op-engine-jni/        op-engine-ffi için Android JNI sıralama katmanı
-│   ├── op-host-web/          Tarayıcı paketi — wasm32 cdylib, CanvasKit işleyici
+│   ├── op-host-web/          Tarayıcı paketi — wasm32 cdylib, wgpu işleyici
 │   ├── op-host-desktop/      Masaüstü ikili dosyası `openpencil-desktop`; ayrıca `--serve-web` daemon'ı
 │   ├── op-host-services/     Headless serve-web / MCP daemon kütüphanesi
 │   ├── op-host-web-server/   GL içermeyen ince web sunucusu ikili dosyası
@@ -595,14 +595,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | Kategori | wasm32 |
 | --- | --- | --- |
-| op-host-web | Tarayıcı paketi girişi — wasm32 cdylib, CanvasKit ile oluşturur | ✅ |
-| op-host-native | Yerel ana bilgisayar kütüphanesi — WidgetHostNative + skia-safe GL arka ucu (masaüstü + mobil) | ❌ (yalnızca yerel) |
+| op-host-web | Tarayıcı paketi girişi — wasm32 cdylib, wgpu ile oluşturur | ✅ |
+| op-host-native | Yerel ana bilgisayar kütüphanesi — WidgetHostNative + wgpu arka ucu (masaüstü + mobil) | ❌ (yalnızca yerel) |
 | op-engine-ffi | Oynatıcı C ABI — tek motor, üç kabuk (iOS Metal / Android EGL / ana bilgisayar raster) | ❌ (yalnızca yerel) |
 | op-engine-jni | op-engine-ffi için Android JNI sıralama katmanı (motor iş parçacığı, kayıt, geri çağrılar) | ❌ (yalnızca yerel) |
-| op-host-desktop | Masaüstü ikilisi `openpencil-desktop` (winit + skia-safe GL) — web paketini sunan `--serve-web` arka plan hizmeti de odur | ❌ (yalnızca yerel) |
+| op-host-desktop | Masaüstü ikilisi `openpencil-desktop` (winit + wgpu) — web paketini sunan `--serve-web` arka plan hizmeti de odur | ❌ (yalnızca yerel) |
 | op-cli | `op` komut satırı aracı | ❌ (yalnızca yerel) |
 
-**Paylaşılan kütüphane crate'leri:** `op-editor-core` (kanonik `.op` durumu), `op-editor-ui` (platformdan bağımsız bileşenler + `RenderBackend`), `op-editor-host-core` (aktarımdan bağımsız ana bilgisayar durum makineleri), `op-collab` (açık, aktarımdan bağımsız iş birliği protokolü/özet/kesin uygulama), `op-collab-transport` (yerel Noise/TCP, sınırlı kabul ve isteğe bağlı LAN keşfi), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — ayrıca `op-collab-smoke` (kimliği doğrulanmış iki süreçli iş birliği/kurtarma matrisi) ve `op-smoke` (başsız tasarım turu test çalıştırıcısı). Mobil oynatıcılar `packaging/` altındadır (`op-engine-ffi` / `op-engine-jni` üzerindeki `ios` + `android` kabukları). Tarayıcı paketi resmi CanvasKit skia WASM (ayrıca yüklenir) ile oluşturulur; bu nedenle emekliye ayrılan `skia-safe-op` wasm çatalı ve `wasm-libc-shim` artık mevcut değildir.
+**Paylaşılan kütüphane crate'leri:** `op-editor-core` (kanonik `.op` durumu), `op-editor-ui` (platformdan bağımsız bileşenler + `RenderBackend`), `op-editor-host-core` (aktarımdan bağımsız ana bilgisayar durum makineleri), `op-collab` (açık, aktarımdan bağımsız iş birliği protokolü/özet/kesin uygulama), `op-collab-transport` (yerel Noise/TCP, sınırlı kabul ve isteğe bağlı LAN keşfi), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — ayrıca `op-collab-smoke` (kimliği doğrulanmış iki süreçli iş birliği/kurtarma matrisi) ve `op-smoke` (başsız tasarım turu test çalıştırıcısı). Mobil oynatıcılar `packaging/` altındadır (`op-engine-ffi` / `op-engine-jni` üzerindeki `ios` + `android` kabukları).
 
 **Alt modül:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (ürünler arası Rust ajan çalışma zamanı).
 

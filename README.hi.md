@@ -29,11 +29,11 @@
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OP Studio — डेमो देखने के लिए क्लिक करें" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>डेमो वीडियो देखने के लिए छवि पर क्लिक करें</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
 ## OP Studio क्यों
 
@@ -166,7 +166,7 @@ Windows `.exe` इंस्टॉलर, दोनों Scoop पैकेज �
 ```bash
 nix develop
 nix run .                         # desktop app शुरू करें
-nix build .#openpencil            # native web host + CanvasKit web bundle
+nix build .#openpencil            # native web host + wgpu web bundle
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # मेल खाने वाला upstream desktop archive उपयोग करें
 nix build .#prebuilt-cli          # मेल खाने वाला upstream CLI archive उपयोग करें
@@ -222,6 +222,7 @@ $env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-stud
 
 ```bash
 git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # पहले से clone किया है? पुराने submodule URL में .gitmodules के बदलाव लागू करने के लिए पहले sync करें:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
@@ -231,7 +232,7 @@ git submodule sync --recursive && git submodule update --init --recursive
 ## त्वरित शुरुआत
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -257,7 +258,7 @@ cargo run -p op-host-desktop
 
 | इमेज | शामिल |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle और CanvasKit assets |
+| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle और wgpu assets |
 
 Web UI केवल built-in agent profiles दिखाता है; Claude/Codex/OpenCode/Copilot CLI tools Docker images में शामिल नहीं हैं।
 
@@ -441,7 +442,7 @@ cat design.dsl | op design - # stdin से पाइप करें
 |                    |                                                                                  |
 | ------------------ | -------------------------------------------------------------------------------- |
 | **कोर**            | Rust वर्कस्पेस (`crates/`) — एडिटर स्टेट, विजेट्स, होस्ट्स, MCP, AI, codegen     |
-| **रेंडरिंग**       | हर जगह wgpu — नेटिव पर `skia-safe` (GL), ब्राउज़र में CanvasKit (WASM/WebGL2) |
+| **रेंडरिंग**       | Jian · wgpu (Rust / WebAssembly) |
 | **UI फ़्रेमवर्क**  | jian — वेंडर्ड शुद्ध-Rust wgpu UI फ़्रेमवर्क: विजेट्स, लेआउट, इवेंट, हॉट रीलोड (`vendor/jian`) |
 | **विंडोइंग**       | winit (वेंडर्ड `casement` फ़ोर्क)                                                |
 | **डेस्कटॉप**       | नेटिव बाइनरी `openpencil-desktop` — कोई ब्राउज़र इंजन नहीं                       |
@@ -473,7 +474,7 @@ OP Studio को पूरी तरह **Rust** में नए सिरे �
 | **डेस्कटॉप रनटाइम**    | Electron — Chromium + Node.js बंडल करता है      | नेटिव विंडो (`winit` + wgpu), कोई ब्राउज़र इंजन नहीं            |
 | **डेस्कटॉप फ़ुटप्रिंट** | प्रति इंस्टॉल पूरा Chromium रनटाइम              | एकल स्व-निहित बाइनरी — **55.5 MB**                                  |
 | **वेब पेलोड**           | JS + WASM बंडल                                  | **8.2 MB** wasm / **2.18 MB** gzip वायर पर                          |
-| **रेंडरिंग**            | CanvasKit/Skia वेब पर                           | **हर** टार्गेट पर एक GPU-एक्सेलेरेटेड Skia बैकएंड                   |
+| **रेंडरिंग**            | CanvasKit/Skia वेब पर                           | Jian · wgpu (Rust / WebAssembly) |
 | **मेमोरी**              | JavaScript GC पॉज़                              | कोई GC नहीं — Rust ओनरशिप, अनुमानित लेटेंसी                         |
 | **कोडबेस**              | वेब स्टैक + Electron           | एक Rust वर्कस्पेस: editor · CLI · MCP · AI · codegen · Figma · Git   |
 | **टार्गेट**             | Web + desktop, दो अलग स्टैक                     | Desktop (macOS/Win/Linux) · mobile (iOS/Android) · browser — एक कोर |
@@ -484,7 +485,6 @@ OP Studio को पूरी तरह **Rust** में नए सिरे �
 - **बड़े दस्तावेज़ों में स्केल** — **10,000-node** लाइव कैनवास (नेस्टेड ऑटो-लेआउट, चार स्तर गहरा) बिना किसी पैनिक और **~0% आइडल CPU** के लिखता, पढ़ता और लेआउट स्नैपशॉट करता है; सभी 10k नोड्स का पूर्ण लेआउट स्नैपशॉट **~0.68 s** में वापस आता है।
 - **तेज़ इंटरैक्शन** — pan/zoom अब हर फ़्रेम में दस्तावेज़ को री-सीरियलाइज़ नहीं करता (एकल हॉट-पाथ फ़िक्स ने व्हील-ज़ूम CPU को **~69% से ~0%** तक घटा दिया); ड्रैग दृश्य को इन्क्रीमेंटली पैच करते हैं, टेक्स्ट मेज़रमेंट कैश्ड है, और रिपेंट प्रति फ़्रेम एक में संयोजित होते हैं।
 - **एक कोर, हर स्क्रीन** — वही एडिटर स्टेट और वही रेंडर बैकएंड नेटिव डेस्कटॉप, मोबाइल और WASM के ज़रिए ब्राउज़र में कंपाइल होते हैं — सिंक में रखने के लिए कोई समानांतर पुनर्कार्यान्वयन नहीं।
-- **हर जगह wgpu** — नेटिव GL कॉन्टेक्स्ट पर `skia-safe` के ज़रिए रेंडर करता है; ब्राउज़र WebGL2 पर CanvasKit के ज़रिए रेंडर करता है — वही ड्रॉइंग कोड, वही आउटपुट।
 - **नेटिव एक्सेसिबिलिटी** — macOS, Windows और Linux पर AccessKit, साथ ही वेब पर DOM मिरर — ब्राउज़र के a11y ट्री पर निर्भर रहने के बजाय।
 - **एक टाइप-चेक्ड वर्कस्पेस** — MCP होस्ट, CLI, AI प्रदाता, कोड जनरेशन, Figma इम्पोर्ट और Git इंटीग्रेशन सभी एक ही Rust वर्कस्पेस में रहते हैं, CI में `cargo-deny` सप्लाई-चेन गेटिंग के साथ।
 
@@ -501,10 +501,10 @@ op-studio/
 │   ├── op-collab/            खुले सहयोग wire टाइप, कैनोनिकल हैश और सटीक डॉक्यूमेंट अप्लाई
 │   ├── op-collab-transport/  नेटिव Noise/TCP ट्रांसपोर्ट, सीमित प्रवेश और वैकल्पिक LAN खोज
 │   ├── op-collab-smoke/      दो-प्रोसेस प्रमाणित सहयोग रिकवरी मैट्रिक्स
-│   ├── op-host-native/       नेटिव होस्ट लाइब्रेरी — winit + skia-safe GL (डेस्कटॉप + मोबाइल)
+│   ├── op-host-native/       नेटिव होस्ट लाइब्रेरी — winit + wgpu (डेस्कटॉप + मोबाइल)
 │   ├── op-engine-ffi/        प्लेयर C ABI — iOS / Android शेल में कैनवास एम्बेड करें
 │   ├── op-engine-jni/        op-engine-ffi के लिए Android JNI मार्शलिंग लेयर
-│   ├── op-host-web/          ब्राउज़र बंडल — wasm32 cdylib, CanvasKit रेंडरर
+│   ├── op-host-web/          ब्राउज़र बंडल — wasm32 cdylib, wgpu रेंडरर
 │   ├── op-host-desktop/      डेस्कटॉप बाइनरी `openpencil-desktop`; `--serve-web` डेमॉन भी
 │   ├── op-host-services/     हेडलेस serve-web / MCP डेमॉन लाइब्रेरी
 │   ├── op-host-web-server/   पतली GL-मुक्त वेब-सर्वर बाइनरी
@@ -595,14 +595,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | श्रेणी | wasm32 |
 | --- | --- | --- |
-| op-host-web | ब्राउज़र बंडल एंट्री — wasm32 cdylib, CanvasKit से रेंडर करता है | ✅ |
-| op-host-native | नेटिव होस्ट लाइब्रेरी — WidgetHostNative + skia-safe GL बैकएंड (डेस्कटॉप + मोबाइल) | ❌ (केवल नेटिव) |
+| op-host-web | ब्राउज़र बंडल एंट्री — wasm32 cdylib, wgpu से रेंडर करता है | ✅ |
+| op-host-native | नेटिव होस्ट लाइब्रेरी — WidgetHostNative + wgpu बैकएंड (डेस्कटॉप + मोबाइल) | ❌ (केवल नेटिव) |
 | op-engine-ffi | प्लेयर C ABI — एक इंजन, तीन शेल (iOS Metal / Android EGL / होस्ट रास्टर) | ❌ (केवल नेटिव) |
 | op-engine-jni | op-engine-ffi के लिए Android JNI मार्शलिंग लेयर (इंजन थ्रेड, रजिस्ट्री, कॉलबैक) | ❌ (केवल नेटिव) |
-| op-host-desktop | डेस्कटॉप बाइनरी `openpencil-desktop` (winit + skia-safe GL) — वेब बंडल होस्ट करने वाला `--serve-web` डेमन भी | ❌ (केवल नेटिव) |
+| op-host-desktop | डेस्कटॉप बाइनरी `openpencil-desktop` (winit + wgpu) — वेब बंडल होस्ट करने वाला `--serve-web` डेमन भी | ❌ (केवल नेटिव) |
 | op-cli | `op` कमांड-लाइन टूल | ❌ (केवल नेटिव) |
 
-**साझा लाइब्रेरी crate:** `op-editor-core` (कैनोनिकल `.op` स्टेट), `op-editor-ui` (प्लेटफ़ॉर्म-मुक्त विजेट + `RenderBackend`), `op-editor-host-core` (ट्रांसपोर्ट-मुक्त होस्ट स्टेट मशीनें), `op-collab` (खुला, ट्रांसपोर्ट-मुक्त सहयोग प्रोटोकॉल/हैश/सटीक अप्लाई), `op-collab-transport` (नेटिव Noise/TCP, सीमित प्रवेश और वैकल्पिक LAN खोज), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — साथ ही `op-collab-smoke` (प्रमाणित दो-प्रोसेस सहयोग/रिकवरी मैट्रिक्स) और `op-smoke` (हेडलेस डिज़ाइन-टर्न टेस्ट रनर)। मोबाइल प्लेयर `packaging/` में हैं (`op-engine-ffi` / `op-engine-jni` पर आधारित `ios` + `android` शेल)। ब्राउज़र बंडल आधिकारिक CanvasKit skia WASM (अलग से लोड) से रेंडर होता है, इसलिए सेवानिवृत्त `skia-safe-op` wasm फ़ोर्क और `wasm-libc-shim` अब मौजूद नहीं हैं।
+**साझा लाइब्रेरी crate:** `op-editor-core` (कैनोनिकल `.op` स्टेट), `op-editor-ui` (प्लेटफ़ॉर्म-मुक्त विजेट + `RenderBackend`), `op-editor-host-core` (ट्रांसपोर्ट-मुक्त होस्ट स्टेट मशीनें), `op-collab` (खुला, ट्रांसपोर्ट-मुक्त सहयोग प्रोटोकॉल/हैश/सटीक अप्लाई), `op-collab-transport` (नेटिव Noise/TCP, सीमित प्रवेश और वैकल्पिक LAN खोज), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — साथ ही `op-collab-smoke` (प्रमाणित दो-प्रोसेस सहयोग/रिकवरी मैट्रिक्स) और `op-smoke` (हेडलेस डिज़ाइन-टर्न टेस्ट रनर)। मोबाइल प्लेयर `packaging/` में हैं (`op-engine-ffi` / `op-engine-jni` पर आधारित `ios` + `android` शेल)।
 
 **सबमॉड्यूल:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (उत्पादों में साझा Rust एजेंट रनटाइम)।
 

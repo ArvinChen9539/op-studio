@@ -29,11 +29,11 @@
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OP Studio — 点击观看演示视频" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage-zh.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>点击图片观看演示视频</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
 ## 在 OP Studio 里建模
 
@@ -174,7 +174,7 @@ Windows `.exe` 安装程序、两个 Scoop 包以及 `install-op.ps1` CLI 安装
 ```bash
 nix develop
 nix run .                         # 启动桌面应用
-nix build .#openpencil            # 原生 Web host + CanvasKit Web bundle
+nix build .#openpencil            # 原生 Web host + wgpu Web bundle
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # 使用匹配的 upstream 桌面归档
 nix build .#prebuilt-cli          # 使用匹配的 upstream CLI 归档
@@ -228,6 +228,7 @@ $env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-stud
 
 ```bash
 git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # 如果已经克隆，请先同步，让旧的子模块 URL 获取 .gitmodules 中的更改：
 git submodule sync --recursive && git submodule update --init --recursive
 ```
@@ -237,7 +238,7 @@ git submodule sync --recursive && git submodule update --init --recursive
 ## 快速开始
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -263,7 +264,7 @@ cargo run -p op-host-desktop
 
 | 镜像 | 包含 |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host、wasm bundle 和 CanvasKit 资源 |
+| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host、wasm bundle 和 wgpu 资源 |
 
 Web UI 只暴露内置 agent profiles；Docker 镜像不再内置 Claude/Codex/OpenCode/Copilot CLI 工具。
 
@@ -447,7 +448,7 @@ cat design.dsl | op design - # 从 stdin 管道输入
 |              |                                                                                  |
 | ------------ | -------------------------------------------------------------------------------- |
 | **核心**     | Rust workspace（`crates/`）— 编辑器状态、组件、宿主、MCP、AI、代码生成           |
-| **渲染**     | 全平台统一使用 wgpu — 原生端 `skia-safe`（GL），浏览器端 CanvasKit（WASM/WebGL2） |
+| **渲染**     | Jian · wgpu (Rust / WebAssembly) |
 | **UI 框架** | jian — 内置的纯 Rust wgpu UI 框架：组件、布局、事件、热重载（`vendor/jian`） |
 | **窗口管理** | winit（内置 `casement` fork）                                                    |
 | **桌面端**   | 原生二进制文件 `openpencil-desktop` — 无浏览器引擎                              |
@@ -479,7 +480,7 @@ OP Studio 已从头用 **Rust** 完成重写（[#129](https://github.com/ZSeven-
 | **桌面运行时**    | Electron — 内置 Chromium + Node.js         | 原生窗口（`winit` + wgpu），无浏览器引擎                             |
 | **桌面体积**      | 每次安装均含完整 Chromium 运行时           | 单一自包含二进制文件 — **55.5 MB**                                       |
 | **Web 包体积**    | JS + WASM 包                               | **8.2 MB** wasm / 传输 **2.18 MB** gzip                                 |
-| **渲染**          | Web 端 CanvasKit/Skia                      | **所有**目标平台统一使用 GPU 加速 Skia 后端                              |
+| **渲染**          | Web 端 CanvasKit/Skia                      | Jian · wgpu (Rust / WebAssembly) |
 | **内存**          | JavaScript GC 暂停                         | 无 GC — Rust 所有权，延迟可预期                                          |
 | **代码库**        | Web 技术栈 + Electron     | 单一 Rust workspace：editor · CLI · MCP · AI · codegen · Figma · Git    |
 | **目标平台**      | Web + 桌面，两套独立技术栈                 | 桌面（macOS/Win/Linux）· 移动端（iOS/Android）· 浏览器 — 共用同一核心   |
@@ -490,7 +491,7 @@ OP Studio 已从头用 **Rust** 完成重写（[#129](https://github.com/ZSeven-
 - **大文档扩展性** — **10,000-node** 实时画布（嵌套四层自动布局）在写入、读取和快照布局时**不崩溃、空闲 CPU 约为 ~0%**；对全部 10k 节点执行完整布局快照仅需 **~0.68 s**。
 - **流畅交互** — 平移/缩放不再在每一帧都重新序列化文档（单个热路径修复将滚轮缩放 CPU 占用从 **~69% 降至 ~0%**）；拖拽增量更新场景图，文本测量结果已缓存，重绘合并为每帧一次。
 - **一套核心，全端覆盖** — 相同的编辑器状态和渲染后端，可编译为原生桌面、移动端，以及通过 WASM 运行的浏览器端 — 无需维护多套并行实现。
-- **wgpu 全覆盖** — 原生端通过 `skia-safe` 在 GL 上下文上渲染；浏览器端通过 CanvasKit 在 WebGL2 上渲染 — 同一套绘图代码，同一套输出结果。
+- **跨平台渲染** — 桌面端、移动端和浏览器共用自研 Jian 框架的 wgpu 渲染管线。
 - **原生无障碍** — macOS、Windows 和 Linux 上通过 AccessKit 实现，Web 端通过 DOM 镜像实现，而非依赖浏览器自身的无障碍树。
 - **单一类型检查工作区** — MCP 宿主、CLI、AI 提供商、代码生成、Figma 导入和 Git 集成全部位于同一个 Rust workspace，并在 CI 中通过 `cargo-deny` 进行供应链管控。
 
@@ -507,10 +508,10 @@ op-studio/
 │   ├── op-collab/            开放的协同 wire 类型、规范哈希与精确文档应用
 │   ├── op-collab-transport/  原生 Noise/TCP 传输、有界准入与可选的局域网发现
 │   ├── op-collab-smoke/      双进程认证协同恢复矩阵
-│   ├── op-host-native/       原生宿主库 — winit + skia-safe GL（桌面端 + 移动端）
+│   ├── op-host-native/       原生宿主库 — winit + wgpu（桌面端 + 移动端）
 │   ├── op-engine-ffi/        Player C ABI — 将画布嵌入 iOS / Android 外壳
 │   ├── op-engine-jni/        op-engine-ffi 的 Android JNI 封送层
-│   ├── op-host-web/          浏览器构建产物 — wasm32 cdylib，CanvasKit 渲染器
+│   ├── op-host-web/          浏览器构建产物 — wasm32 cdylib，wgpu 渲染器
 │   ├── op-host-desktop/      桌面应用二进制 `openpencil-desktop`；同时也是 `--serve-web` 守护进程
 │   ├── op-host-services/     无头 serve-web / MCP 守护进程库
 │   ├── op-host-web-server/   无 GL 依赖的轻量级 Web 服务器二进制
@@ -601,14 +602,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | 类别 | wasm32 |
 | --- | --- | --- |
-| op-host-web | 浏览器构建入口 — wasm32 cdylib，通过 CanvasKit 渲染 | ✅ |
-| op-host-native | 原生宿主库 — WidgetHostNative + skia-safe GL 后端（桌面端 + 移动端） | ❌（仅原生） |
+| op-host-web | 浏览器构建入口 — wasm32 cdylib，通过 wgpu 渲染 | ✅ |
+| op-host-native | 原生宿主库 — WidgetHostNative + wgpu 后端（桌面端 + 移动端） | ❌（仅原生） |
 | op-engine-ffi | Player C ABI — 一个引擎，三种外壳（iOS Metal / Android EGL / 宿主光栅） | ❌（仅原生） |
 | op-engine-jni | op-engine-ffi 的 Android JNI 封送层（引擎线程、注册表、回调） | ❌（仅原生） |
-| op-host-desktop | 桌面应用二进制 `openpencil-desktop`（winit + skia-safe GL）— 同时也是托管 Web 构建产物的 `--serve-web` 守护进程 | ❌（仅原生） |
+| op-host-desktop | 桌面应用二进制 `openpencil-desktop`（winit + wgpu）— 同时也是托管 Web 构建产物的 `--serve-web` 守护进程 | ❌（仅原生） |
 | op-cli | `op` 命令行工具 | ❌（仅原生） |
 
-**共享库 crate：** `op-editor-core`（规范的 `.op` 状态）、`op-editor-ui`（平台无关组件 + `RenderBackend`）、`op-editor-host-core`（与传输层无关的宿主状态机）、`op-collab`（开放、与传输层无关的协同协议/哈希/精确应用）、`op-collab-transport`（原生 Noise/TCP、有界准入与可选的局域网发现）、`op-mcp`、`op-ai`、`op-ai-skills`、`op-codegen`、`op-orchestrator`、`op-figma`、`op-git`、`op-opmerge`、`op-pen-loader`、`op-design-lint`、`op-config-store`、`op-process-io`、`op-acp`、`op-i18n`、`op-rpc-transport` — 另有 `op-collab-smoke`（经过认证的双进程协同/恢复矩阵）和 `op-smoke`（无头设计轮次测试运行器）。移动端播放器位于 `packaging/`（基于 `op-engine-ffi` / `op-engine-jni` 的 `ios` + `android` 外壳）。浏览器构建产物通过官方 CanvasKit skia WASM（单独加载）渲染，因此已退役的 `skia-safe-op` wasm fork 与 `wasm-libc-shim` 已不复存在。
+**共享库 crate：** `op-editor-core`（规范的 `.op` 状态）、`op-editor-ui`（平台无关组件 + `RenderBackend`）、`op-editor-host-core`（与传输层无关的宿主状态机）、`op-collab`（开放、与传输层无关的协同协议/哈希/精确应用）、`op-collab-transport`（原生 Noise/TCP、有界准入与可选的局域网发现）、`op-mcp`、`op-ai`、`op-ai-skills`、`op-codegen`、`op-orchestrator`、`op-figma`、`op-git`、`op-opmerge`、`op-pen-loader`、`op-design-lint`、`op-config-store`、`op-process-io`、`op-acp`、`op-i18n`、`op-rpc-transport` — 另有 `op-collab-smoke`（经过认证的双进程协同/恢复矩阵）和 `op-smoke`（无头设计轮次测试运行器）。移动端播放器位于 `packaging/`（基于 `op-engine-ffi` / `op-engine-jni` 的 `ios` + `android` 外壳）。
 
 **子模块：** `vendor/agent` → `github.com/ZSeven-W/agent-rs`（跨产品 Rust 智能体运行时）。
 

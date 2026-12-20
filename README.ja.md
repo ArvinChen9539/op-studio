@@ -29,11 +29,11 @@
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OP Studio — click to watch demo" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>画像をクリックしてデモ動画を視聴</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
 ## Why OP Studio
 
@@ -166,7 +166,7 @@ Windows の `.exe` インストーラー、2 つの Scoop パッケージ、`ins
 ```bash
 nix develop
 nix run .                         # デスクトップアプリを起動
-nix build .#openpencil            # ネイティブ Web ホスト + CanvasKit Web バンドル
+nix build .#openpencil            # ネイティブ Web ホスト + wgpu Web バンドル
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # 対応する upstream デスクトップアーカイブを使用
 nix build .#prebuilt-cli          # 対応する upstream CLI アーカイブを使用
@@ -222,6 +222,7 @@ $env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-stud
 
 ```bash
 git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # クローン済みの場合、古いサブモジュール URL に .gitmodules の変更を反映するため、先に同期します：
 git submodule sync --recursive && git submodule update --init --recursive
 ```
@@ -231,7 +232,7 @@ git submodule sync --recursive && git submodule update --init --recursive
 ## クイックスタート
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -257,7 +258,7 @@ cargo run -p op-host-desktop
 
 | イメージ | 含まれるもの |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host、wasm bundle、CanvasKit assets |
+| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host、wasm bundle、wgpu assets |
 
 Web UI は built-in agent profiles のみを公開します。Claude/Codex/OpenCode/Copilot CLI ツールは Docker イメージに同梱されません。
 
@@ -441,7 +442,7 @@ cat design.dsl | op design - # stdin からパイプ入力
 |                    |                                                                                  |
 | ------------------ | -------------------------------------------------------------------------------- |
 | **コア**           | Rust ワークスペース（`crates/`） — エディター状態、ウィジェット、ホスト、MCP、AI、codegen |
-| **レンダリング**   | あらゆる場所で wgpu — ネイティブは `skia-safe`（GL）、ブラウザは CanvasKit（WASM/WebGL2） |
+| **レンダリング**   | Jian · wgpu (Rust / WebAssembly) |
 | **UI フレームワーク** | jian — ベンダー化された純 Rust の wgpu UI フレームワーク：ウィジェット、レイアウト、イベント、ホットリロード（`vendor/jian`） |
 | **ウィンドウイング** | winit（ベンダー化された `casement` フォーク）                                   |
 | **デスクトップ**   | ネイティブバイナリ `openpencil-desktop` — ブラウザエンジン不要                   |
@@ -473,7 +474,7 @@ OP Studio は **Rust** で一から書き直されました ([#129](https://gith
 | **デスクトップランタイム** | Electron — Chromium + Node.js をバンドル       | ネイティブウィンドウ（`winit` + wgpu）、ブラウザエンジン不要     |
 | **デスクトップフットプリント** | インストールごとに Chromium ランタイム全体     | 単一の自己完結型バイナリ — **55.5 MB**                              |
 | **Web ペイロード**    | JS + WASM バンドル                             | **8.2 MB** wasm / **2.18 MB** gzip（転送時）                        |
-| **レンダリング**      | Web 上の CanvasKit/Skia                        | **すべての**ターゲットで単一の GPU アクセラレーション Skia バックエンド |
+| **レンダリング**      | Web 上の CanvasKit/Skia                        | Jian · wgpu (Rust / WebAssembly) |
 | **メモリ**            | JavaScript GC によるポーズ                     | GC なし — Rust 所有権モデル、予測可能なレイテンシ                   |
 | **コードベース**      | Web スタック + Electron | 単一 Rust ワークスペース：エディター・CLI・MCP・AI・codegen・Figma・Git |
 | **ターゲット**        | Web + デスクトップ、別々のスタック             | デスクトップ（macOS/Win/Linux）・モバイル（iOS/Android）・ブラウザ — 単一コア |
@@ -484,7 +485,6 @@ OP Studio は **Rust** で一から書き直されました ([#129](https://gith
 - **大規模ドキュメントへのスケール** — **10,000-node** のライブキャンバス（ネスト 4 段のオートレイアウト）で、書き込み・読み込み・レイアウトスナップショットを**パニックなし、アイドル CPU ~0%** で実行。全 10k ノードのレイアウトスナップショットは **~0.68 s** で返却。
 - **高速インタラクション** — パン/ズームがフレームごとにドキュメントを再シリアライズしなくなった（ホットパスの修正 1 点でホイールズーム CPU を **~69% から ~0%** に削減）。ドラッグはシーンをインクリメンタルにパッチし、テキスト計測はキャッシュされ、再描画は 1 フレームあたり 1 回にまとめられる。
 - **単一コア、あらゆる画面** — 同じエディターステートと同じレンダリングバックエンドが、WASM 経由でネイティブデスクトップ、モバイル、ブラウザにコンパイル — 同期を保つための並列再実装は不要。
-- **wgpu everywhere** — ネイティブは GL コンテキスト上の `skia-safe` でレンダリング。ブラウザは WebGL2 上の CanvasKit でレンダリング — 同じ描画コード、同じ出力。
 - **ネイティブアクセシビリティ** — macOS・Windows・Linux では AccessKit を使用し、Web ではブラウザの a11y ツリーに依存する代わりに DOM ミラーを提供。
 - **型チェック済みの単一ワークスペース** — MCP ホスト、CLI、AI プロバイダー、コード生成、Figma インポート、Git 統合がすべて単一の Rust ワークスペースに収まり、CI では `cargo-deny` によるサプライチェーンのゲーティングを実施。
 
@@ -501,10 +501,10 @@ op-studio/
 │   ├── op-collab/            オープンなコラボレーション wire 型、正規ハッシュ、厳密なドキュメント適用
 │   ├── op-collab-transport/  ネイティブ Noise/TCP トランスポート、上限付きアドミッション、オプションの LAN 探索
 │   ├── op-collab-smoke/      2 プロセス認証済みコラボレーション復旧マトリクス
-│   ├── op-host-native/       ネイティブホストライブラリ — winit + skia-safe GL（デスクトップ + モバイル）
+│   ├── op-host-native/       ネイティブホストライブラリ — winit + wgpu（デスクトップ + モバイル）
 │   ├── op-engine-ffi/        Player C ABI — iOS / Android シェルにキャンバスを埋め込む
 │   ├── op-engine-jni/        op-engine-ffi 用の Android JNI マーシャリング層
-│   ├── op-host-web/          ブラウザバンドル — wasm32 cdylib、CanvasKit レンダラー
+│   ├── op-host-web/          ブラウザバンドル — wasm32 cdylib、wgpu レンダラー
 │   ├── op-host-desktop/      デスクトップバイナリ `openpencil-desktop`；`--serve-web` デーモンも兼ねる
 │   ├── op-host-services/     ヘッドレス serve-web / MCP デーモンライブラリ
 │   ├── op-host-web-server/   軽量な GL 非依存 Web サーバーバイナリ
@@ -595,14 +595,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | カテゴリ | wasm32 |
 | --- | --- | --- |
-| op-host-web | ブラウザーバンドルのエントリー — wasm32 cdylib、CanvasKit でレンダリング | ✅ |
-| op-host-native | ネイティブホストライブラリ — WidgetHostNative + skia-safe GL バックエンド（デスクトップ + モバイル） | ❌（ネイティブのみ） |
+| op-host-web | ブラウザーバンドルのエントリー — wasm32 cdylib、wgpu でレンダリング | ✅ |
+| op-host-native | ネイティブホストライブラリ — WidgetHostNative + wgpu バックエンド（デスクトップ + モバイル） | ❌（ネイティブのみ） |
 | op-engine-ffi | Player C ABI — 1 つのエンジン、3 つのシェル（iOS Metal / Android EGL / ホストラスター） | ❌（ネイティブのみ） |
 | op-engine-jni | op-engine-ffi 用の Android JNI マーシャリング層（エンジンスレッド、レジストリ、コールバック） | ❌（ネイティブのみ） |
-| op-host-desktop | デスクトップバイナリ `openpencil-desktop`（winit + skia-safe GL）— Web バンドルをホストする `--serve-web` デーモンも兼ねる | ❌（ネイティブのみ） |
+| op-host-desktop | デスクトップバイナリ `openpencil-desktop`（winit + wgpu）— Web バンドルをホストする `--serve-web` デーモンも兼ねる | ❌（ネイティブのみ） |
 | op-cli | `op` コマンドラインツール | ❌（ネイティブのみ） |
 
-**共有ライブラリ crate：** `op-editor-core`（正規の `.op` 状態）、`op-editor-ui`（プラットフォーム非依存のウィジェット + `RenderBackend`）、`op-editor-host-core`（トランスポート非依存のホスト状態機械）、`op-collab`（オープンでトランスポート非依存のコラボレーションプロトコル/ハッシュ/厳密適用）、`op-collab-transport`（ネイティブ Noise/TCP、上限付きアドミッション、オプションの LAN 探索）、`op-mcp`、`op-ai`、`op-ai-skills`、`op-codegen`、`op-orchestrator`、`op-figma`、`op-git`、`op-opmerge`、`op-pen-loader`、`op-design-lint`、`op-config-store`、`op-process-io`、`op-acp`、`op-i18n`、`op-rpc-transport` — さらに `op-collab-smoke`（認証済み 2 プロセスのコラボレーション/復旧マトリクス）と `op-smoke`（ヘッドレスのデザインターンテストランナー）。モバイルプレイヤーは `packaging/`（`op-engine-ffi` / `op-engine-jni` 上の `ios` + `android` シェル）にあります。ブラウザーバンドルは公式の CanvasKit skia WASM（別途ロード）でレンダリングするため、廃止された `skia-safe-op` wasm フォークと `wasm-libc-shim` はもう存在しません。
+**共有ライブラリ crate：** `op-editor-core`（正規の `.op` 状態）、`op-editor-ui`（プラットフォーム非依存のウィジェット + `RenderBackend`）、`op-editor-host-core`（トランスポート非依存のホスト状態機械）、`op-collab`（オープンでトランスポート非依存のコラボレーションプロトコル/ハッシュ/厳密適用）、`op-collab-transport`（ネイティブ Noise/TCP、上限付きアドミッション、オプションの LAN 探索）、`op-mcp`、`op-ai`、`op-ai-skills`、`op-codegen`、`op-orchestrator`、`op-figma`、`op-git`、`op-opmerge`、`op-pen-loader`、`op-design-lint`、`op-config-store`、`op-process-io`、`op-acp`、`op-i18n`、`op-rpc-transport` — さらに `op-collab-smoke`（認証済み 2 プロセスのコラボレーション/復旧マトリクス）と `op-smoke`（ヘッドレスのデザインターンテストランナー）。モバイルプレイヤーは `packaging/`（`op-engine-ffi` / `op-engine-jni` 上の `ios` + `android` シェル）にあります。
 
 **サブモジュール：** `vendor/agent` → `github.com/ZSeven-W/agent-rs`（プロダクト横断の Rust エージェントランタイム）。
 

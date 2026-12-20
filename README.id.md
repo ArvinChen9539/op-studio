@@ -29,11 +29,11 @@
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OP Studio — klik untuk menonton demo" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>Klik gambar untuk menonton video demo</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
 ## Mengapa OP Studio
 
@@ -166,7 +166,7 @@ Installer `.exe` Windows, kedua paket Scoop, dan installer CLI `install-op.ps1` 
 ```bash
 nix develop
 nix run .                         # jalankan aplikasi desktop
-nix build .#openpencil            # web host native + bundle web CanvasKit
+nix build .#openpencil            # web host native + bundle web wgpu
 nix build .#op-cli                # CLI `op`
 nix build .#prebuilt              # gunakan arsip desktop upstream yang sesuai
 nix build .#prebuilt-cli          # gunakan arsip CLI upstream yang sesuai
@@ -222,6 +222,7 @@ $env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-stud
 
 ```bash
 git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # Sudah di-clone? Sinkronkan dahulu agar URL submodule lama mengikuti perubahan .gitmodules:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
@@ -231,7 +232,7 @@ Tiga submodule berada di bawah `vendor/`; semuanya publik dan diambil melalui HT
 ## Mulai Cepat
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -257,7 +258,7 @@ Rilis Rust bertag menerbitkan satu image web host. Image TypeScript lama yang me
 
 | Image | Termasuk |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle, dan aset CanvasKit |
+| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle, dan aset wgpu |
 
 Web UI hanya menampilkan built-in agent profiles; alat Claude/Codex/OpenCode/Copilot CLI tidak dibundel ke dalam image Docker.
 
@@ -441,7 +442,7 @@ Mendukung string inline, `@filepath`, dan stdin (`-`). Bekerja dengan aplikasi d
 |                 |                                                                                  |
 | --------------- | -------------------------------------------------------------------------------- |
 | **Inti**        | Workspace Rust (`crates/`) — state editor, widget, host, MCP, AI, codegen        |
-| **Rendering**   | wgpu di mana saja — `skia-safe` (GL) pada native, CanvasKit (WASM/WebGL2) di browser |
+| **Rendering**   | Jian · wgpu (Rust / WebAssembly) |
 | **Framework UI** | jian — framework UI wgpu murni-Rust yang di-vendor: widget, layout, event, hot reload (`vendor/jian`) |
 | **Windowing**   | winit (fork `casement` yang di-vendor)                                          |
 | **Desktop**     | Binary native `openpencil-desktop` — tanpa engine browser                        |
@@ -473,7 +474,7 @@ OP Studio telah ditulis ulang dari awal dalam **Rust** ([#129](https://github.co
 | **Runtime desktop**       | Electron — menyertakan Chromium + Node.js          | Jendela native (`winit` + wgpu), tanpa engine browser                     |
 | **Jejak desktop**         | Runtime Chromium penuh per instalasi               | Satu binary mandiri — **55.5 MB**                                             |
 | **Payload web**           | Bundle JS + WASM                                   | **8.2 MB** wasm / **2.18 MB** gzip melalui jaringan                          |
-| **Rendering**             | CanvasKit/Skia di web                              | Satu backend Skia berakselerasi GPU di **setiap** target                      |
+| **Rendering**             | CanvasKit/Skia di web                              | Jian · wgpu (Rust / WebAssembly) |
 | **Memori**                | Jeda JavaScript GC                                 | Tanpa GC — kepemilikan Rust, latensi yang dapat diprediksi                   |
 | **Basis kode**            | Web stack + Electron              | Satu workspace Rust: editor · CLI · MCP · AI · codegen · Figma · Git          |
 | **Target**                | Web + desktop, dua stack terpisah                  | Desktop (macOS/Win/Linux) · mobile (iOS/Android) · browser — satu inti        |
@@ -484,7 +485,6 @@ OP Studio telah ditulis ulang dari awal dalam **Rust** ([#129](https://github.co
 - **Skalabel untuk dokumen besar** — kanvas live dengan **10,000 node** (auto-layout bertingkat, empat level dalam) menulis, membaca, dan mengambil snapshot layout **tanpa panik dan ~0% CPU idle**; snapshot layout penuh dari semua 10k node dikembalikan dalam **~0.68 dtk**.
 - **Interaksi cepat** — pan/zoom tidak lagi menyerial ulang dokumen setiap frame (satu perbaikan hot-path memotong CPU wheel-zoom dari **~69% menjadi ~0%**); seret menambal scene secara inkremental, pengukuran teks di-cache, dan repaint digabungkan menjadi satu per frame.
 - **Satu inti, setiap layar** — state editor yang sama dan backend render yang sama dikompilasi ke desktop native, mobile, dan browser melalui WASM — tanpa reimplementasi paralel yang perlu disinkronkan.
-- **wgpu di mana saja** — native merender melalui `skia-safe` pada konteks GL; browser merender melalui CanvasKit pada WebGL2 — kode gambar yang sama, keluaran yang sama.
 - **Aksesibilitas native** — AccessKit di macOS, Windows, dan Linux, ditambah mirror DOM di web, alih-alih mengandalkan pohon a11y browser.
 - **Satu workspace bertipe** — host MCP, CLI, penyedia AI, pembuatan kode, impor Figma, dan integrasi Git semuanya berada dalam satu workspace Rust, dengan penjagaan rantai pasokan `cargo-deny` di CI.
 
@@ -501,10 +501,10 @@ op-studio/
 │   ├── op-collab/            Tipe wire kolaborasi terbuka, hash kanonis, dan penerapan dokumen yang persis
 │   ├── op-collab-transport/  Transport Noise/TCP native, penerimaan terbatas, dan penemuan LAN opsional
 │   ├── op-collab-smoke/      Matriks pemulihan kolaborasi terautentikasi dua proses
-│   ├── op-host-native/       Lib host native — winit + skia-safe GL (desktop + mobile)
+│   ├── op-host-native/       Lib host native — winit + wgpu (desktop + mobile)
 │   ├── op-engine-ffi/        C ABI pemutar — sematkan kanvas di shell iOS / Android
 │   ├── op-engine-jni/        Lapisan marshalling Android JNI untuk op-engine-ffi
-│   ├── op-host-web/          Bundle browser — wasm32 cdylib, renderer CanvasKit
+│   ├── op-host-web/          Bundle browser — wasm32 cdylib, renderer wgpu
 │   ├── op-host-desktop/      Binary desktop `openpencil-desktop`; juga daemon `--serve-web`
 │   ├── op-host-services/     Lib daemon serve-web / MCP headless
 │   ├── op-host-web-server/   Binary web-server ringan tanpa GL
@@ -595,14 +595,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | Kategori | wasm32 |
 | --- | --- | --- |
-| op-host-web | Entri bundle browser — wasm32 cdylib, merender melalui CanvasKit | ✅ |
-| op-host-native | Pustaka host native — WidgetHostNative + backend skia-safe GL (desktop + seluler) | ❌ (hanya native) |
+| op-host-web | Entri bundle browser — wasm32 cdylib, merender melalui wgpu | ✅ |
+| op-host-native | Pustaka host native — WidgetHostNative + backend wgpu (desktop + seluler) | ❌ (hanya native) |
 | op-engine-ffi | C ABI pemutar — satu engine, tiga shell (iOS Metal / Android EGL / raster host) | ❌ (hanya native) |
 | op-engine-jni | Lapisan marshalling Android JNI untuk op-engine-ffi (thread engine, registri, callback) | ❌ (hanya native) |
-| op-host-desktop | Biner desktop `openpencil-desktop` (winit + skia-safe GL) — juga daemon `--serve-web` yang menyajikan bundle web | ❌ (hanya native) |
+| op-host-desktop | Biner desktop `openpencil-desktop` (winit + wgpu) — juga daemon `--serve-web` yang menyajikan bundle web | ❌ (hanya native) |
 | op-cli | Alat baris perintah `op` | ❌ (hanya native) |
 
-**Crate pustaka bersama:** `op-editor-core` (status `.op` kanonis), `op-editor-ui` (widget bebas platform + `RenderBackend`), `op-editor-host-core` (state machine host bebas transport), `op-collab` (protokol/hash/penerapan persis kolaborasi yang terbuka dan bebas transport), `op-collab-transport` (Noise/TCP native, penerimaan terbatas, dan penemuan LAN opsional), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — ditambah `op-collab-smoke` (matriks kolaborasi/pemulihan dua proses terautentikasi) dan `op-smoke` (runner uji giliran desain headless). Pemutar seluler berada di `packaging/` (shell `ios` + `android` di atas `op-engine-ffi` / `op-engine-jni`). Bundle browser merender melalui CanvasKit skia WASM resmi (dimuat terpisah), sehingga fork wasm `skia-safe-op` dan `wasm-libc-shim` yang sudah dipensiunkan tidak ada lagi.
+**Crate pustaka bersama:** `op-editor-core` (status `.op` kanonis), `op-editor-ui` (widget bebas platform + `RenderBackend`), `op-editor-host-core` (state machine host bebas transport), `op-collab` (protokol/hash/penerapan persis kolaborasi yang terbuka dan bebas transport), `op-collab-transport` (Noise/TCP native, penerimaan terbatas, dan penemuan LAN opsional), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — ditambah `op-collab-smoke` (matriks kolaborasi/pemulihan dua proses terautentikasi) dan `op-smoke` (runner uji giliran desain headless). Pemutar seluler berada di `packaging/` (shell `ios` + `android` di atas `op-engine-ffi` / `op-engine-jni`).
 
 **Submodul:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (runtime agen Rust lintas produk).
 

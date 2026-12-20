@@ -29,11 +29,11 @@
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OP Studio — click to watch demo" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>Нажмите на изображение, чтобы посмотреть демо-видео</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
 ## Почему OP Studio
 
@@ -166,7 +166,7 @@ scoop install openpencil
 ```bash
 nix develop
 nix run .                         # запустить десктопное приложение
-nix build .#openpencil            # нативный web host + CanvasKit web bundle
+nix build .#openpencil            # нативный web host + wgpu web bundle
 nix build .#op-cli                # CLI `op`
 nix build .#prebuilt              # использовать соответствующий upstream-архив десктопа
 nix build .#prebuilt-cli          # использовать соответствующий upstream-архив CLI
@@ -221,6 +221,7 @@ $env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-stud
 
 ```bash
 git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # Уже клонировали? Сначала синхронизируйте, чтобы старые URL подмодулей получили изменения .gitmodules:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
@@ -230,7 +231,7 @@ git submodule sync --recursive && git submodule update --init --recursive
 ## Быстрый старт
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -256,7 +257,7 @@ cargo run -p op-host-desktop
 
 | Образ | Содержит |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle и ресурсы CanvasKit |
+| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle и ресурсы wgpu |
 
 Веб-интерфейс показывает только встроенные профили агентов; инструменты Claude/Codex/OpenCode/Copilot CLI не входят в Docker-образы.
 
@@ -440,7 +441,7 @@ cat design.dsl | op design - # Передача через stdin
 |                      |                                                                                  |
 | -------------------- | -------------------------------------------------------------------------------- |
 | **Ядро**              | Rust-пространство (`crates/`) — состояние редактора, виджеты, хосты, MCP, AI, кодген |
-| **Рендеринг**         | wgpu везде — `skia-safe` (GL) на нативных платформах, CanvasKit (WASM/WebGL2) в браузере |
+| **Рендеринг**         | Jian · wgpu (Rust / WebAssembly) |
 | **UI-фреймворк**      | jian — вендоренный чистый Rust wgpu UI-фреймворк: виджеты, раскладка, события, горячая перезагрузка (`vendor/jian`) |
 | **Оконная система**   | winit (вендоренный форк `casement`)                                             |
 | **Десктоп**           | Нативный бинарный файл `openpencil-desktop` — без браузерного движка            |
@@ -472,7 +473,7 @@ OP Studio переписан с нуля на **Rust** ([#129](https://github.co
 | **Рантайм на десктопе**  | Electron — включает Chromium + Node.js         | Нативное окно (`winit` + wgpu), без браузерного движка                    |
 | **Размер на десктопе**   | Полный рантайм Chromium при каждой установке   | Один самодостаточный бинарный файл — **55.5 MB**                              |
 | **Объём для веба**       | JS + WASM бандл                                | **8.2 MB** wasm / **2.18 MB** gzip по сети                                   |
-| **Рендеринг**            | CanvasKit/Skia на вебе                         | Единый GPU-ускоренный Skia бэкенд на **каждой** платформе                     |
+| **Рендеринг**            | CanvasKit/Skia на вебе                         | Jian · wgpu (Rust / WebAssembly) |
 | **Память**               | Паузы JavaScript GC                            | Без GC — владение Rust, предсказуемая задержка                                |
 | **Кодовая база**         | Веб-стек + Electron           | Одно Rust-пространство: редактор · CLI · MCP · AI · кодген · Figma · Git     |
 | **Платформы**            | Веб + десктоп, два раздельных стека            | Десктоп (macOS/Win/Linux) · мобильные (iOS/Android) · браузер — одно ядро    |
@@ -483,7 +484,6 @@ OP Studio переписан с нуля на **Rust** ([#129](https://github.co
 - **Масштабируется на больших документах** — холст с **10,000 узлами** в реальном времени (вложенный авто-layout, четыре уровня глубины) записывает, читает и делает снимок раскладки **без паник и при ~0% CPU в режиме ожидания**; полный снимок раскладки всех 10k узлов возвращается за **~0.68 с**.
 - **Быстрое взаимодействие** — панорамирование/зум больше не сериализует документ заново на каждом кадре (одно исправление горячего пути снизило CPU при зуме колесом с **~69% до ~0%**); перетаскивание обновляет сцену инкрементально, измерение текста кэшируется, а перерисовки объединяются в одну на кадр.
 - **Одно ядро, каждый экран** — одно и то же состояние редактора и один и тот же рендер-бэкенд компилируются в нативный десктоп, мобильные устройства и браузер через WASM — без параллельных реализаций, которые нужно синхронизировать.
-- **wgpu везде** — нативный рендеринг через `skia-safe` на GL-контексте; браузер рендерит через CanvasKit на WebGL2 — один и тот же код рисования, один и тот же вывод.
 - **Нативная доступность** — AccessKit на macOS, Windows и Linux, плюс DOM-зеркало на вебе, вместо опоры на дерево доступности браузера.
 - **Одно типизированное пространство** — хост MCP, CLI, AI-провайдеры, генерация кода, импорт Figma и интеграция с Git — всё в одном Rust-пространстве с контролем цепочки поставок через `cargo-deny` в CI.
 
@@ -500,10 +500,10 @@ op-studio/
 │   ├── op-collab/            Открытые wire-типы совместной работы, канонические хеши и точное применение
 │   ├── op-collab-transport/  Нативный транспорт Noise/TCP, ограниченный допуск и опциональное LAN-обнаружение
 │   ├── op-collab-smoke/      Двухпроцессная матрица восстановления аутентифицированной совместной работы
-│   ├── op-host-native/       Библиотека нативного хоста — winit + skia-safe GL (десктоп + мобильные)
+│   ├── op-host-native/       Библиотека нативного хоста — winit + wgpu (десктоп + мобильные)
 │   ├── op-engine-ffi/        C ABI плеера — встраивание холста в оболочки iOS / Android
 │   ├── op-engine-jni/        Слой маршалинга Android JNI для op-engine-ffi
-│   ├── op-host-web/          Браузерный бандл — wasm32 cdylib, рендерер CanvasKit
+│   ├── op-host-web/          Браузерный бандл — wasm32 cdylib, рендерер wgpu
 │   ├── op-host-desktop/      Десктопный бинарный файл `openpencil-desktop`; также демон `--serve-web`
 │   ├── op-host-services/     Библиотека headless-демона serve-web / MCP
 │   ├── op-host-web-server/   Тонкий веб-серверный бинарный файл без GL
@@ -594,14 +594,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | Категория | wasm32 |
 | --- | --- | --- |
-| op-host-web | Точка входа браузерного бандла — wasm32 cdylib, отрисовка через CanvasKit | ✅ |
-| op-host-native | Библиотека нативного хоста — WidgetHostNative + бэкенд skia-safe GL (десктоп + мобильные) | ❌ (только нативно) |
+| op-host-web | Точка входа браузерного бандла — wasm32 cdylib, отрисовка через wgpu | ✅ |
+| op-host-native | Библиотека нативного хоста — WidgetHostNative + бэкенд wgpu (десктоп + мобильные) | ❌ (только нативно) |
 | op-engine-ffi | C ABI плеера — один движок, три оболочки (iOS Metal / Android EGL / растр хоста) | ❌ (только нативно) |
 | op-engine-jni | Слой маршалинга Android JNI для op-engine-ffi (поток движка, реестр, колбэки) | ❌ (только нативно) |
-| op-host-desktop | Десктопный бинарник `openpencil-desktop` (winit + skia-safe GL) — он же демон `--serve-web`, раздающий веб-бандл | ❌ (только нативно) |
+| op-host-desktop | Десктопный бинарник `openpencil-desktop` (winit + wgpu) — он же демон `--serve-web`, раздающий веб-бандл | ❌ (только нативно) |
 | op-cli | Утилита командной строки `op` | ❌ (только нативно) |
 
-**Общие библиотечные crate:** `op-editor-core` (каноническое состояние `.op`), `op-editor-ui` (платформонезависимые виджеты + `RenderBackend`), `op-editor-host-core` (не зависящие от транспорта конечные автоматы хоста), `op-collab` (открытый, не зависящий от транспорта протокол/хеш/точное применение совместной работы), `op-collab-transport` (нативный Noise/TCP, ограниченный допуск и опциональное LAN-обнаружение), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — а также `op-collab-smoke` (аутентифицированная двухпроцессная матрица совместной работы/восстановления) и `op-smoke` (headless-раннер тестов дизайн-ходов). Мобильные плееры находятся в `packaging/` (оболочки `ios` + `android` поверх `op-engine-ffi` / `op-engine-jni`). Браузерный бандл отрисовывается через официальный CanvasKit skia WASM (загружается отдельно), поэтому выведенные из употребления wasm-форк `skia-safe-op` и `wasm-libc-shim` больше не существуют.
+**Общие библиотечные crate:** `op-editor-core` (каноническое состояние `.op`), `op-editor-ui` (платформонезависимые виджеты + `RenderBackend`), `op-editor-host-core` (не зависящие от транспорта конечные автоматы хоста), `op-collab` (открытый, не зависящий от транспорта протокол/хеш/точное применение совместной работы), `op-collab-transport` (нативный Noise/TCP, ограниченный допуск и опциональное LAN-обнаружение), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — а также `op-collab-smoke` (аутентифицированная двухпроцессная матрица совместной работы/восстановления) и `op-smoke` (headless-раннер тестов дизайн-ходов). Мобильные плееры находятся в `packaging/` (оболочки `ios` + `android` поверх `op-engine-ffi` / `op-engine-jni`).
 
 **Подмодуль:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (общая для продуктов среда выполнения агентов на Rust).
 

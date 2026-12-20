@@ -29,11 +29,11 @@
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OP Studio — nhấp để xem demo" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>Nhấp vào hình ảnh để xem video demo</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
 ## Tại sao chọn OP Studio
 
@@ -166,7 +166,7 @@ Trình cài đặt `.exe` cho Windows, cả hai gói Scoop và trình cài đặ
 ```bash
 nix develop
 nix run .                         # khởi chạy ứng dụng desktop
-nix build .#openpencil            # web host native + web bundle CanvasKit
+nix build .#openpencil            # web host native + web bundle wgpu
 nix build .#op-cli                # CLI `op`
 nix build .#prebuilt              # dùng archive desktop upstream tương ứng
 nix build .#prebuilt-cli          # dùng archive CLI upstream tương ứng
@@ -221,6 +221,7 @@ $env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-stud
 
 ```bash
 git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # Nếu đã clone, hãy đồng bộ trước để URL submodule cũ nhận thay đổi từ .gitmodules:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
@@ -230,7 +231,7 @@ Ba submodule nằm trong `vendor/`; tất cả đều công khai và được t�
 ## Bắt đầu nhanh
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -256,7 +257,7 @@ Các bản phát hành Rust có tag chỉ phát hành một image web host. Các
 
 | Image | Bao gồm |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle và tài nguyên CanvasKit |
+| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle và tài nguyên wgpu |
 
 Web UI chỉ hiển thị các built-in agent profiles; công cụ Claude/Codex/OpenCode/Copilot CLI không được đóng gói trong Docker images.
 
@@ -440,7 +441,7 @@ Hỗ trợ chuỗi inline, `@filepath` và stdin (`-`). Hoạt động với ứ
 |                    |                                                                                             |
 | ------------------ | ------------------------------------------------------------------------------------------- |
 | **Lõi**            | Rust workspace (`crates/`) — trạng thái editor, widget, host, MCP, AI, codegen              |
-| **Dựng hình**      | wgpu ở khắp nơi — `skia-safe` (GL) trên nền tảng gốc, CanvasKit (WASM/WebGL2) trên trình duyệt |
+| **Dựng hình**      | Jian · wgpu (Rust / WebAssembly) |
 | **Framework UI**   | jian — framework UI wgpu thuần Rust được vendor hóa: widget, layout, sự kiện, hot reload (`vendor/jian`) |
 | **Cửa sổ**         | winit (bản fork `casement` được vendor hóa)                                                 |
 | **Desktop**        | Tệp nhị phân gốc `openpencil-desktop` — không có browser engine                             |
@@ -472,7 +473,7 @@ OP Studio đã được viết lại từ đầu bằng **Rust** ([#129](https:/
 | **Runtime desktop**          | Electron — đi kèm Chromium + Node.js           | Cửa sổ gốc (`winit` + wgpu), không có browser engine             |
 | **Dung lượng desktop**       | Toàn bộ runtime Chromium mỗi lần cài đặt       | Tệp nhị phân độc lập duy nhất — **55.5 MB**                          |
 | **Tải trọng web**            | Bundle JS + WASM                               | **8.2 MB** wasm / **2.18 MB** gzip qua mạng                         |
-| **Dựng hình**                | CanvasKit/Skia trên web                        | Một backend Skia tăng tốc GPU trên **mọi** nền tảng                  |
+| **Dựng hình**                | CanvasKit/Skia trên web                        | Jian · wgpu (Rust / WebAssembly) |
 | **Bộ nhớ**                   | Dừng do JavaScript GC                         | Không có GC — sở hữu Rust, độ trễ có thể dự đoán                    |
 | **Codebase**                 | Web stack + Electron          | Một Rust workspace: editor · CLI · MCP · AI · codegen · Figma · Git  |
 | **Nền tảng**                 | Web + desktop, hai stack riêng biệt            | Desktop (macOS/Win/Linux) · mobile (iOS/Android) · browser — một nhân |
@@ -483,7 +484,6 @@ OP Studio đã được viết lại từ đầu bằng **Rust** ([#129](https:/
 - **Mở rộng tốt với tài liệu lớn** — canvas trực tiếp với **10,000 node** (auto-layout lồng nhau, bốn cấp độ) ghi, đọc và snapshot layout **không có panic và ~0% CPU khi rỗi**; snapshot layout đầy đủ của toàn bộ 10k node trả về trong **~0.68 s**.
 - **Tương tác nhanh** — pan/zoom không còn tuần tự hóa lại tài liệu mỗi frame (một bản sửa hot-path duy nhất giảm CPU zoom bằng bánh xe từ **~69% xuống ~0%**); kéo cập nhật cảnh gia tăng, đo lường văn bản được cache, và các lần vẽ lại gộp thành một lần mỗi frame.
 - **Một nhân, mọi màn hình** — cùng trạng thái editor và cùng render backend biên dịch sang desktop gốc, mobile và browser qua WASM — không có các cài đặt lại song song cần đồng bộ.
-- **wgpu ở khắp nơi** — gốc dựng hình qua `skia-safe` trên GL context; browser dựng hình qua CanvasKit trên WebGL2 — cùng mã vẽ, cùng đầu ra.
 - **Trợ năng gốc** — AccessKit trên macOS, Windows và Linux, cộng với DOM mirror trên web, thay vì dựa vào cây a11y của browser.
 - **Một workspace có kiểm tra kiểu** — MCP host, CLI, nhà cung cấp AI, tạo mã, nhập Figma và tích hợp Git đều nằm trong một Rust workspace duy nhất, với `cargo-deny` kiểm soát chuỗi cung ứng trong CI.
 
@@ -500,10 +500,10 @@ op-studio/
 │   ├── op-collab/            Kiểu wire cộng tác mở, hash chuẩn và áp dụng tài liệu chính xác
 │   ├── op-collab-transport/  Transport Noise/TCP native, tiếp nhận có giới hạn và khám phá LAN tùy chọn
 │   ├── op-collab-smoke/      Ma trận khôi phục cộng tác đã xác thực với hai tiến trình
-│   ├── op-host-native/       Thư viện host gốc — winit + skia-safe GL (desktop + mobile)
+│   ├── op-host-native/       Thư viện host gốc — winit + wgpu (desktop + mobile)
 │   ├── op-engine-ffi/        C ABI của player — nhúng canvas vào shell iOS / Android
 │   ├── op-engine-jni/        Lớp marshalling Android JNI cho op-engine-ffi
-│   ├── op-host-web/          Bundle trình duyệt — wasm32 cdylib, renderer CanvasKit
+│   ├── op-host-web/          Bundle trình duyệt — wasm32 cdylib, renderer wgpu
 │   ├── op-host-desktop/      Binary desktop `openpencil-desktop`; đồng thời là daemon `--serve-web`
 │   ├── op-host-services/     Thư viện daemon serve-web / MCP headless
 │   ├── op-host-web-server/   Binary web-server không cần GL
@@ -594,14 +594,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | Loại | wasm32 |
 | --- | --- | --- |
-| op-host-web | Điểm vào bundle trình duyệt — wasm32 cdylib, kết xuất qua CanvasKit | ✅ |
-| op-host-native | Thư viện host native — WidgetHostNative + backend skia-safe GL (desktop + di động) | ❌ (chỉ native) |
+| op-host-web | Điểm vào bundle trình duyệt — wasm32 cdylib, kết xuất qua wgpu | ✅ |
+| op-host-native | Thư viện host native — WidgetHostNative + backend wgpu (desktop + di động) | ❌ (chỉ native) |
 | op-engine-ffi | C ABI của player — một engine, ba shell (iOS Metal / Android EGL / raster của host) | ❌ (chỉ native) |
 | op-engine-jni | Lớp marshalling Android JNI cho op-engine-ffi (luồng engine, registry, callback) | ❌ (chỉ native) |
-| op-host-desktop | Binary desktop `openpencil-desktop` (winit + skia-safe GL) — đồng thời là daemon `--serve-web` phục vụ bundle web | ❌ (chỉ native) |
+| op-host-desktop | Binary desktop `openpencil-desktop` (winit + wgpu) — đồng thời là daemon `--serve-web` phục vụ bundle web | ❌ (chỉ native) |
 | op-cli | Công cụ dòng lệnh `op` | ❌ (chỉ native) |
 
-**Crate thư viện dùng chung:** `op-editor-core` (trạng thái `.op` chuẩn), `op-editor-ui` (widget độc lập nền tảng + `RenderBackend`), `op-editor-host-core` (máy trạng thái host độc lập transport), `op-collab` (giao thức/hash/áp dụng chính xác cho cộng tác, mở và độc lập transport), `op-collab-transport` (Noise/TCP native, tiếp nhận có giới hạn và khám phá LAN tùy chọn), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — cùng với `op-collab-smoke` (ma trận cộng tác/khôi phục hai tiến trình đã xác thực) và `op-smoke` (trình chạy kiểm thử lượt thiết kế headless). Các player di động nằm trong `packaging/` (shell `ios` + `android` trên `op-engine-ffi` / `op-engine-jni`). Bundle trình duyệt kết xuất qua CanvasKit skia WASM chính thức (tải riêng), nên fork wasm `skia-safe-op` và `wasm-libc-shim` đã ngừng dùng không còn tồn tại.
+**Crate thư viện dùng chung:** `op-editor-core` (trạng thái `.op` chuẩn), `op-editor-ui` (widget độc lập nền tảng + `RenderBackend`), `op-editor-host-core` (máy trạng thái host độc lập transport), `op-collab` (giao thức/hash/áp dụng chính xác cho cộng tác, mở và độc lập transport), `op-collab-transport` (Noise/TCP native, tiếp nhận có giới hạn và khám phá LAN tùy chọn), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — cùng với `op-collab-smoke` (ma trận cộng tác/khôi phục hai tiến trình đã xác thực) và `op-smoke` (trình chạy kiểm thử lượt thiết kế headless). Các player di động nằm trong `packaging/` (shell `ios` + `android` trên `op-engine-ffi` / `op-engine-jni`).
 
 **Submodule:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (runtime agent Rust dùng chung giữa các sản phẩm).
 

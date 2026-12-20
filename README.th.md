@@ -29,11 +29,11 @@
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OP Studio — คลิกเพื่อดูวิดีโอสาธิต" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>คลิกที่รูปภาพเพื่อดูวิดีโอสาธิต</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
 ## ทำไมต้อง OP Studio
 
@@ -166,7 +166,7 @@ scoop install openpencil
 ```bash
 nix develop
 nix run .                         # เปิดแอป desktop
-nix build .#openpencil            # native web host + CanvasKit web bundle
+nix build .#openpencil            # native web host + wgpu web bundle
 nix build .#op-cli                # `op` CLI
 nix build .#prebuilt              # ใช้ upstream desktop archive ที่ตรงกัน
 nix build .#prebuilt-cli          # ใช้ upstream CLI archive ที่ตรงกัน
@@ -221,6 +221,7 @@ $env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-stud
 
 ```bash
 git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # หาก clone แล้ว ให้ sync ก่อนเพื่อให้ URL submodule เดิมรับการเปลี่ยนแปลงจาก .gitmodules:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
@@ -230,7 +231,7 @@ git submodule sync --recursive && git submodule update --init --recursive
 ## เริ่มต้นอย่างรวดเร็ว
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -256,7 +257,7 @@ Rust release ที่มี tag จะเผยแพร่ image แบบ web
 
 | Image | รวม |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle และ CanvasKit assets |
+| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle และ wgpu assets |
 
 Web UI แสดงเฉพาะ built-in agent profiles เท่านั้น เครื่องมือ Claude/Codex/OpenCode/Copilot CLI จะไม่ถูกบันเดิลใน Docker images
 
@@ -440,7 +441,7 @@ cat design.dsl | op design - # Pipe จาก stdin
 |                |                                                                                          |
 | -------------- | ---------------------------------------------------------------------------------------- |
 | **Core**       | Rust workspace (`crates/`) — editor state, widgets, hosts, MCP, AI, codegen              |
-| **Rendering**  | wgpu ทุกที่ — `skia-safe` (GL) บน native, CanvasKit (WASM/WebGL2) บนเบราว์เซอร์      |
+| **Rendering**  | Jian · wgpu (Rust / WebAssembly) |
 | **เฟรมเวิร์ก UI** | jian — เฟรมเวิร์ก UI แบบ wgpu ที่เป็น pure-Rust และ vendored: widgets, layout, events, hot reload (`vendor/jian`) |
 | **Windowing**  | winit (vendored `casement` fork)                                                         |
 | **Desktop**    | Native binary `openpencil-desktop` — ไม่มี browser engine                                |
@@ -472,7 +473,7 @@ OP Studio ถูกเขียนใหม่ตั้งแต่ต้นด�
 | **Desktop runtime**    | Electron — รวม Chromium + Node.js             | หน้าต่างแบบ native (`winit` + wgpu) ไม่มี browser engine         |
 | **ขนาดบน Desktop**     | Chromium runtime เต็มรูปแบบต่อการติดตั้ง     | ไฟล์ binary เดียวที่พร้อมใช้งาน — **55.5 MB**                        |
 | **ขนาด payload บนเว็บ** | JS + WASM bundle                              | **8.2 MB** wasm / **2.18 MB** gzip บนเครือข่าย                       |
-| **การ Render**          | CanvasKit/Skia บนเว็บ                         | Skia backend เดียวที่เร่งด้วย GPU บน **ทุก** เป้าหมาย               |
+| **การ Render**          | CanvasKit/Skia บนเว็บ                         | Jian · wgpu (Rust / WebAssembly) |
 | **หน่วยความจำ**         | JavaScript GC หยุดชั่วคราว                   | ไม่มี GC — Rust ownership latency คาดเดาได้                          |
 | **Codebase**            | Web stack + Electron         | Rust workspace เดียว: editor · CLI · MCP · AI · codegen · Figma · Git |
 | **เป้าหมาย**           | Web + desktop สอง stack แยกกัน               | Desktop (macOS/Win/Linux) · mobile (iOS/Android) · browser — one core |
@@ -483,7 +484,6 @@ OP Studio ถูกเขียนใหม่ตั้งแต่ต้นด�
 - **รองรับเอกสารขนาดใหญ่** — canvas ที่มี **10,000-node** (nested auto-layout สี่ระดับ) เขียน อ่าน และ snapshot layout **โดยไม่มี panic และ ~0% idle CPU**; การ snapshot layout ทั้งหมด 10k node คืนค่าใน **~0.68 s**
 - **การโต้ตอบที่รวดเร็ว** — pan/zoom ไม่ต้อง re-serialize เอกสารทุก frame อีกต่อไป (การแก้ไข hot-path เพียงครั้งเดียวลด CPU ของ wheel-zoom จาก **~69% เหลือ ~0%**); การลากแก้ไข scene แบบ incremental การวัดตัวอักษรถูก cache และการวาดซ้ำรวมเป็นหนึ่งต่อ frame
 - **Core เดียว ทุกหน้าจอ** — editor state และ render backend เดียวกันคอมไพล์ไปยัง native desktop, mobile และ browser ผ่าน WASM — ไม่ต้องคงการ implement แบบคู่ขนานให้ตรงกัน
-- **wgpu ทุกที่** — native render ผ่าน `skia-safe` บน GL context; browser render ผ่าน CanvasKit บน WebGL2 — โค้ดการวาดเดียวกัน ผลลัพธ์เดียวกัน
 - **Accessibility แบบ native** — AccessKit บน macOS, Windows และ Linux พร้อม DOM mirror บนเว็บ แทนที่จะพึ่งพา a11y tree ของ browser
 - **Workspace ที่ตรวจสอบ type เดียว** — MCP host, CLI, AI providers, code generation, Figma import และ Git integration ทั้งหมดอยู่ใน Rust workspace เดียว พร้อม `cargo-deny` ตรวจสอบ supply-chain ใน CI
 
@@ -500,10 +500,10 @@ op-studio/
 │   ├── op-collab/            ชนิด wire สำหรับการทำงานร่วมกันแบบเปิด แฮชมาตรฐาน และการ apply เอกสารแบบแม่นยำ
 │   ├── op-collab-transport/  ทรานสปอร์ต Noise/TCP แบบเนทีฟ การรับเข้าแบบจำกัด และการค้นหาใน LAN (ไม่บังคับ)
 │   ├── op-collab-smoke/      เมทริกซ์การกู้คืนการทำงานร่วมกันที่ยืนยันตัวตนแบบสองโปรเซส
-│   ├── op-host-native/       Native host lib — winit + skia-safe GL (เดสก์ท็อป + มือถือ)
+│   ├── op-host-native/       Native host lib — winit + wgpu (เดสก์ท็อป + มือถือ)
 │   ├── op-engine-ffi/        Player C ABI — ฝังแคนวาสในเชลล์ iOS / Android
 │   ├── op-engine-jni/        เลเยอร์ marshalling ของ Android JNI สำหรับ op-engine-ffi
-│   ├── op-host-web/          Browser bundle — wasm32 cdylib, CanvasKit renderer
+│   ├── op-host-web/          Browser bundle — wasm32 cdylib, wgpu renderer
 │   ├── op-host-desktop/      Desktop binary `openpencil-desktop`; เป็น daemon `--serve-web` ด้วย
 │   ├── op-host-services/     Headless serve-web / MCP daemon lib
 │   ├── op-host-web-server/   Web-server binary แบบไม่มี GL
@@ -594,14 +594,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | หมวดหมู่ | wasm32 |
 | --- | --- | --- |
-| op-host-web | จุดเข้าของบันเดิลเบราว์เซอร์ — wasm32 cdylib เรนเดอร์ผ่าน CanvasKit | ✅ |
-| op-host-native | ไลบรารีโฮสต์เนทีฟ — WidgetHostNative + แบ็กเอนด์ skia-safe GL (เดสก์ท็อป + มือถือ) | ❌ (เนทีฟเท่านั้น) |
+| op-host-web | จุดเข้าของบันเดิลเบราว์เซอร์ — wasm32 cdylib เรนเดอร์ผ่าน wgpu | ✅ |
+| op-host-native | ไลบรารีโฮสต์เนทีฟ — WidgetHostNative + แบ็กเอนด์ wgpu (เดสก์ท็อป + มือถือ) | ❌ (เนทีฟเท่านั้น) |
 | op-engine-ffi | Player C ABI — หนึ่งเอนจิน สามเชลล์ (iOS Metal / Android EGL / host raster) | ❌ (เนทีฟเท่านั้น) |
 | op-engine-jni | เลเยอร์ marshalling ของ Android JNI สำหรับ op-engine-ffi (เธรดเอนจิน, รีจิสทรี, callback) | ❌ (เนทีฟเท่านั้น) |
-| op-host-desktop | ไบนารีเดสก์ท็อป `openpencil-desktop` (winit + skia-safe GL) — และยังเป็น daemon `--serve-web` ที่โฮสต์บันเดิลเว็บ | ❌ (เนทีฟเท่านั้น) |
+| op-host-desktop | ไบนารีเดสก์ท็อป `openpencil-desktop` (winit + wgpu) — และยังเป็น daemon `--serve-web` ที่โฮสต์บันเดิลเว็บ | ❌ (เนทีฟเท่านั้น) |
 | op-cli | เครื่องมือบรรทัดคำสั่ง `op` | ❌ (เนทีฟเท่านั้น) |
 
-**Crate ไลบรารีที่ใช้ร่วมกัน:** `op-editor-core` (สถานะ `.op` มาตรฐาน), `op-editor-ui` (วิดเจ็ตที่ไม่ผูกกับแพลตฟอร์ม + `RenderBackend`), `op-editor-host-core` (state machine ของโฮสต์ที่ไม่ผูกกับทรานสปอร์ต), `op-collab` (โปรโตคอล/แฮช/การ apply แบบแม่นยำสำหรับการทำงานร่วมกัน แบบเปิดและไม่ผูกกับทรานสปอร์ต), `op-collab-transport` (Noise/TCP แบบเนทีฟ การรับเข้าแบบจำกัด และการค้นหาใน LAN ที่เลือกใช้ได้), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — รวมถึง `op-collab-smoke` (เมทริกซ์การทำงานร่วมกัน/การกู้คืนแบบสองโปรเซสที่ยืนยันตัวตน) และ `op-smoke` (ตัวรันทดสอบรอบการออกแบบแบบ headless) ตัวเล่นบนมือถืออยู่ใน `packaging/` (เชลล์ `ios` + `android` บน `op-engine-ffi` / `op-engine-jni`) บันเดิลเบราว์เซอร์เรนเดอร์ผ่าน CanvasKit skia WASM อย่างเป็นทางการ (โหลดแยก) ดังนั้น wasm fork `skia-safe-op` และ `wasm-libc-shim` ที่เลิกใช้แล้วจึงไม่มีอยู่อีกต่อไป
+**Crate ไลบรารีที่ใช้ร่วมกัน:** `op-editor-core` (สถานะ `.op` มาตรฐาน), `op-editor-ui` (วิดเจ็ตที่ไม่ผูกกับแพลตฟอร์ม + `RenderBackend`), `op-editor-host-core` (state machine ของโฮสต์ที่ไม่ผูกกับทรานสปอร์ต), `op-collab` (โปรโตคอล/แฮช/การ apply แบบแม่นยำสำหรับการทำงานร่วมกัน แบบเปิดและไม่ผูกกับทรานสปอร์ต), `op-collab-transport` (Noise/TCP แบบเนทีฟ การรับเข้าแบบจำกัด และการค้นหาใน LAN ที่เลือกใช้ได้), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — รวมถึง `op-collab-smoke` (เมทริกซ์การทำงานร่วมกัน/การกู้คืนแบบสองโปรเซสที่ยืนยันตัวตน) และ `op-smoke` (ตัวรันทดสอบรอบการออกแบบแบบ headless) ตัวเล่นบนมือถืออยู่ใน `packaging/` (เชลล์ `ios` + `android` บน `op-engine-ffi` / `op-engine-jni`)
 
 **ซับโมดูล:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (รันไทม์เอเจนต์ Rust ที่ใช้ร่วมกันข้ามผลิตภัณฑ์)
 

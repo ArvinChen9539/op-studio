@@ -29,11 +29,11 @@
 <br />
 
 <p align="center">
-  <a href="https://oss.ioa.tech/zseven/openpencil/a46e24733239ce24de36702342201033.mp4">
-    <img src="./screenshot/op-cover.png" alt="OP Studio — haz clic para ver la demostración" width="100%" />
+  <a href="./docs/3d-stage.md">
+    <img src="./screenshot/stage.png" alt="OP Studio · 3D Stage" width="100%" />
   </a>
 </p>
-<p align="center"><sub>Haz clic en la imagen para ver el video de demostración</sub></p>
+<p align="center"><a href="./docs/3d-stage.md">3D Stage</a> · <a href="./docs/examples/native-3d.op">native-3d.op</a> · <a href="./docs/NATIVE_3D.md">MCP</a></p>
 
 ## Por Qué OP Studio
 
@@ -166,7 +166,7 @@ El instalador `.exe` de Windows, ambos paquetes de Scoop y el instalador CLI `in
 ```bash
 nix develop
 nix run .                         # iniciar la aplicación de escritorio
-nix build .#openpencil            # host web nativo + bundle web de CanvasKit
+nix build .#openpencil            # host web nativo + bundle web de wgpu
 nix build .#op-cli                # la CLI `op`
 nix build .#prebuilt              # usar el archivo de escritorio upstream correspondiente
 nix build .#prebuilt-cli          # usar el archivo CLI upstream correspondiente
@@ -222,6 +222,7 @@ $env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-stud
 
 ```bash
 git clone --recurse-submodules https://github.com/ZSeven-W/op-studio.git
+cd op-studio
 # Si ya lo clonaste, sincroniza primero para que las URL antiguas adopten los cambios de .gitmodules:
 git submodule sync --recursive && git submodule update --init --recursive
 ```
@@ -231,7 +232,7 @@ Hay tres submódulos en `vendor/`; todos son públicos y se descargan mediante H
 ## Inicio Rápido
 
 ```bash
-# Web dev server (builds the CanvasKit wasm bundle, then runs the headless web host)
+# Web dev server (builds the wgpu wasm bundle, then runs the headless web host)
 bash scripts/start-web-rust.sh
 ```
 
@@ -257,7 +258,7 @@ Las releases Rust etiquetadas publican una única imagen de web host. Las imáge
 
 | Imagen | Incluye |
 | --- | --- |
-| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle y recursos de CanvasKit |
+| `ghcr.io/zseven-w/openpencil-web:vX.Y.Z` | Rust web host, wasm bundle y recursos de wgpu |
 
 La UI web expone solo perfiles de agente integrados; las herramientas Claude/Codex/OpenCode/Copilot CLI no se incluyen en las imágenes Docker.
 
@@ -441,7 +442,7 @@ Admite cadenas inline, `@filepath` y stdin (`-`). Funciona con la app de escrito
 |                        |                                                                                                    |
 | ---------------------- | -------------------------------------------------------------------------------------------------- |
 | **Núcleo**             | Workspace Rust (`crates/`) — estado del editor, widgets, hosts, MCP, IA, codegen                   |
-| **Renderizado**        | wgpu en todas partes — `skia-safe` (GL) en nativo, CanvasKit (WASM/WebGL2) en el navegador     |
+| **Renderizado**        | Jian · wgpu (Rust / WebAssembly) |
 | **Framework de UI** | jian — framework de UI wgpu en Rust puro incluido como vendor: widgets, layout, eventos, recarga en caliente (`vendor/jian`) |
 | **Ventanas**           | winit (fork `casement` incluido como vendor)                                                       |
 | **Escritorio**         | Binario nativo `openpencil-desktop` — sin motor de navegador                                       |
@@ -473,7 +474,7 @@ OP Studio fue reescrito desde cero en **Rust** ([#129](https://github.com/ZSeven
 | **Entorno de escritorio** | Electron — incluye Chromium + Node.js              | Ventana nativa (`winit` + wgpu), sin motor de navegador                 |
 | **Tamaño en escritorio** | Runtime completo de Chromium por instalación        | Binario único autocontenido — **55.5 MB**                                   |
 | **Carga web**            | Bundle JS + WASM                                    | **8.2 MB** wasm / **2.18 MB** gzip sobre la red                             |
-| **Renderizado**          | CanvasKit/Skia en web                               | Un único backend Skia acelerado por GPU en **cada** plataforma              |
+| **Renderizado**          | CanvasKit/Skia en web                               | Jian · wgpu (Rust / WebAssembly) |
 | **Memoria**              | Pausas del JavaScript GC                            | Sin GC — ownership de Rust, latencia predecible                             |
 | **Base de código**       | Web stack + Electron               | Un workspace Rust: editor · CLI · MCP · AI · codegen · Figma · Git          |
 | **Plataformas**          | Web + escritorio, dos stacks separados              | Escritorio (macOS/Win/Linux) · móvil (iOS/Android) · navegador — un núcleo  |
@@ -484,7 +485,6 @@ OP Studio fue reescrito desde cero en **Rust** ([#129](https://github.com/ZSeven
 - **Escala con documentos grandes** — un lienzo en vivo con **10,000 nodos** (auto-layout anidado, cuatro niveles de profundidad) escribe, lee y captura el layout **sin panics y con ~0% de CPU en reposo**; una captura completa del layout de los 10k nodos se completa en **~0.68 s**.
 - **Interacción rápida** — el pan/zoom ya no re-serializa el documento en cada fotograma (una sola corrección en la ruta crítica redujo el CPU en wheel-zoom de **~69% a ~0%**); los arrastres actualizan la escena de forma incremental, la medición de texto se almacena en caché y los repintados se fusionan en uno por fotograma.
 - **Un núcleo, cada pantalla** — el mismo estado del editor y el mismo backend de renderizado compilan a escritorio nativo, móvil y navegador mediante WASM, sin reimplementaciones paralelas que mantener sincronizadas.
-- **wgpu en todas partes** — el renderizado nativo usa `skia-safe` sobre un contexto GL; el navegador renderiza mediante CanvasKit sobre WebGL2 — el mismo código de dibujo, la misma salida.
 - **Accesibilidad nativa** — AccessKit en macOS, Windows y Linux, más un espejo DOM en web, en lugar de depender del árbol de accesibilidad del navegador.
 - **Un workspace con tipado estricto** — el host MCP, CLI, proveedores de AI, generación de código, importación de Figma y la integración con Git conviven en un único workspace Rust, con `cargo-deny` vigilando la cadena de suministro en CI.
 
@@ -501,10 +501,10 @@ op-studio/
 │   ├── op-collab/            Tipos wire de colaboración abiertos, hashes canónicos y aplicación exacta
 │   ├── op-collab-transport/  Transporte nativo Noise/TCP, admisión acotada y descubrimiento LAN opcional
 │   ├── op-collab-smoke/      Matriz de recuperación de colaboración autenticada de dos procesos
-│   ├── op-host-native/       Lib de host nativo — winit + skia-safe GL (escritorio + móvil)
+│   ├── op-host-native/       Lib de host nativo — winit + wgpu (escritorio + móvil)
 │   ├── op-engine-ffi/        ABI C del reproductor — integra el lienzo en shells de iOS / Android
 │   ├── op-engine-jni/        Capa de marshalling JNI de Android para op-engine-ffi
-│   ├── op-host-web/          Bundle para navegador — cdylib wasm32, renderizador CanvasKit
+│   ├── op-host-web/          Bundle para navegador — cdylib wasm32, renderizador wgpu
 │   ├── op-host-desktop/      Binario de escritorio `openpencil-desktop`; también el daemon `--serve-web`
 │   ├── op-host-services/     Lib del daemon headless serve-web / MCP
 │   ├── op-host-web-server/   Binario ligero de servidor web sin GL
@@ -595,14 +595,14 @@ cargo deny check && cargo deny --target wasm32-unknown-unknown check bans       
 
 | Crate | Categoría | wasm32 |
 | --- | --- | --- |
-| op-host-web | Entrada del bundle de navegador — cdylib wasm32, renderiza con CanvasKit | ✅ |
-| op-host-native | Biblioteca de host nativo — WidgetHostNative + backend skia-safe GL (escritorio + móvil) | ❌ (solo nativo) |
+| op-host-web | Entrada del bundle de navegador — cdylib wasm32, renderiza con wgpu | ✅ |
+| op-host-native | Biblioteca de host nativo — WidgetHostNative + backend wgpu (escritorio + móvil) | ❌ (solo nativo) |
 | op-engine-ffi | ABI C del reproductor — un motor, tres shells (iOS Metal / Android EGL / ráster del host) | ❌ (solo nativo) |
 | op-engine-jni | Capa de marshalling JNI de Android para op-engine-ffi (hilo del motor, registro, callbacks) | ❌ (solo nativo) |
-| op-host-desktop | Binario de escritorio `openpencil-desktop` (winit + skia-safe GL) — también el daemon `--serve-web` que sirve el bundle web | ❌ (solo nativo) |
+| op-host-desktop | Binario de escritorio `openpencil-desktop` (winit + wgpu) — también el daemon `--serve-web` que sirve el bundle web | ❌ (solo nativo) |
 | op-cli | Herramienta de línea de comandos `op` | ❌ (solo nativo) |
 
-**Crates de biblioteca compartidas:** `op-editor-core` (estado `.op` canónico), `op-editor-ui` (widgets independientes de la plataforma + `RenderBackend`), `op-editor-host-core` (máquinas de estado del host independientes del transporte), `op-collab` (protocolo/hash/aplicación exacta de colaboración abiertos e independientes del transporte), `op-collab-transport` (Noise/TCP nativo, admisión acotada y descubrimiento LAN opcional), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — además de `op-collab-smoke` (matriz autenticada de colaboración/recuperación de dos procesos) y `op-smoke` (ejecutor headless de pruebas de turnos de diseño). Los reproductores móviles viven en `packaging/` (shells `ios` + `android` sobre `op-engine-ffi` / `op-engine-jni`). El bundle de navegador renderiza con el WASM skia oficial de CanvasKit (cargado por separado), por lo que el fork wasm `skia-safe-op` y `wasm-libc-shim`, ya retirados, dejaron de existir.
+**Crates de biblioteca compartidas:** `op-editor-core` (estado `.op` canónico), `op-editor-ui` (widgets independientes de la plataforma + `RenderBackend`), `op-editor-host-core` (máquinas de estado del host independientes del transporte), `op-collab` (protocolo/hash/aplicación exacta de colaboración abiertos e independientes del transporte), `op-collab-transport` (Noise/TCP nativo, admisión acotada y descubrimiento LAN opcional), `op-mcp`, `op-ai`, `op-ai-skills`, `op-codegen`, `op-orchestrator`, `op-figma`, `op-git`, `op-opmerge`, `op-pen-loader`, `op-design-lint`, `op-config-store`, `op-process-io`, `op-acp`, `op-i18n`, `op-rpc-transport` — además de `op-collab-smoke` (matriz autenticada de colaboración/recuperación de dos procesos) y `op-smoke` (ejecutor headless de pruebas de turnos de diseño). Los reproductores móviles viven en `packaging/` (shells `ios` + `android` sobre `op-engine-ffi` / `op-engine-jni`).
 
 **Submódulo:** `vendor/agent` → `github.com/ZSeven-W/agent-rs` (runtime de agentes en Rust compartido entre productos).
 
