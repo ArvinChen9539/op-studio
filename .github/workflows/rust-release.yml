@@ -754,7 +754,7 @@ jobs:
               echo "::error::failed to check npm package ${name}@${version}"
               exit 1
             fi
-            npm publish "./$tarball" --access public --tag next
+            npm publish "./$tarball" --access public --tag "${{ contains(needs.version.outputs.version, '-') && 'next' || 'latest' }}"
           }
           publish_pkg "@zseven-w/op-web-sdk" "sdk-packages/zseven-w-op-web-sdk-${version}.tgz"
           publish_pkg "@zseven-w/op-web-sdk-react" "sdk-packages/zseven-w-op-web-sdk-react-${version}.tgz"
