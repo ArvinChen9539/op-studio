@@ -14,17 +14,6 @@ impl WidgetHostNative {
             return handled;
         }
         match action {
-            ToolbarAction::Create3d => {
-                let changed = op_editor_ui::widgets::model3d::insert(
-                    &mut self.editor_state,
-                    self.last_viewport_w,
-                    self.last_viewport_h,
-                );
-                if changed {
-                    self.mark_dirty();
-                }
-                changed
-            }
             ToolbarAction::Undo => self.apply_undo(),
             ToolbarAction::Redo => self.apply_redo(),
             _ => false,

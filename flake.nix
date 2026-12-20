@@ -272,7 +272,7 @@
           wasm_opt_help="$(${pkgs.binaryen}/bin/wasm-opt --help 2>&1 || true)"
           wasm_opt_flags=""
           for flag in --enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int; do
-            if printf '%s\n' "$wasm_opt_help" | grep -qF -- "$flag"; then
+            if grep -F -- "$flag" <<< "$wasm_opt_help" >/dev/null; then
               wasm_opt_flags="$wasm_opt_flags $flag"
             fi
           done
