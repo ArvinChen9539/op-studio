@@ -114,7 +114,7 @@
 
 ### 🧩 Встраиваемый SDK
 
-`op-web-sdk` (vanilla) + адаптеры `op-web-sdk-react` / `op-web-sdk-vue` — встройте просмотрщик `.op` только для чтения в своё приложение на том же wasm-рендерере, что и редактор.
+`@zseven-w/op-studio-web-sdk` (vanilla) + адаптеры `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` — встройте просмотрщик `.op` только для чтения в своё приложение на том же wasm-рендерере, что и редактор.
 
 </td>
 </tr>
@@ -143,16 +143,16 @@
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **Прямая загрузка для Linux / Windows:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
@@ -188,9 +188,9 @@ PR для обновления этого манифеста. До слияни�
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 Или используйте скрипт установки (macOS / Linux):
@@ -199,22 +199,10 @@ brew install zseven-w/openpencil/op
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-Чтобы разрешить последнюю предварительную версию:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-Чтобы разрешить последнюю предварительную версию:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Клонирование (с подмодулями)
@@ -323,25 +311,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Установите через Homebrew или скрипт установки и управляйте инструментом дизайна из терминала:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -445,7 +425,7 @@ cat design.dsl | op design - # Передача через stdin
 | **UI-фреймворк**      | jian — вендоренный чистый Rust wgpu UI-фреймворк: виджеты, раскладка, события, горячая перезагрузка (`vendor/jian`) |
 | **Оконная система**   | winit (вендоренный форк `casement`)                                             |
 | **Десктоп**           | Нативный бинарный файл `openpencil-desktop` — без браузерного движка            |
-| **Веб-SDK**           | `op-web-sdk` + адаптеры React 19 / Vue 3 — SDK для просмотра `.op` только для чтения (TypeScript) |
+| **Веб-SDK**           | `@zseven-w/op-studio-web-sdk` + адаптеры React 19 / Vue 3 — SDK для просмотра `.op` только для чтения (TypeScript) |
 | **CLI**               | `op` — управление из терминала, пакетный DSL дизайна                             |
 | **AI**                | Встроенный рантайм агентов (Rust) · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Линтинг**           | clippy · rustfmt (Rust) · oxlint · oxfmt (веб-SDK)                               |
@@ -518,9 +498,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 Веб-SDK и интеграции с редакторами/агентами
-│   ├── op-web-sdk/           SDK веб-просмотрщика `.op` только для чтения (обёртка wasm-бандла)
-│   ├── op-web-sdk-react/     Адаптер React 19
-│   ├── op-web-sdk-vue/       Адаптер Vue 3
+│   ├── op-studio-web-sdk/           SDK веб-просмотрщика `.op` только для чтения (обёртка wasm-бандла)
+│   ├── op-studio-web-sdk-react/     Адаптер React 19
+│   ├── op-studio-web-sdk-vue/       Адаптер Vue 3
 │   ├── op-vscode/            Расширение VS Code для редактирования `.op` и `.fig`
 │   ├── op-chrome-extension/  Расширение Chrome для захвата отрисованных веб-страниц
 │   ├── op-dsh/               Плагин DeepSeek Harness (`@zseven-w/dsh-openpencil`)

@@ -120,7 +120,7 @@ wasm heap.
 `wasm/` holds the build product (`op_chrome_extension_core.js` +
 `op_chrome_extension_core_bg.wasm`) and is **gitignored**, matching how the
 repo treats every other wasm-bindgen output (`crates/op-host-web/pkg/`,
-`packages/op-web-sdk/wasm/`).
+`packages/op-studio-web-sdk/wasm/`).
 
 The manifest declares
 `content_security_policy.extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; img-src 'self' https: data:"`.

@@ -114,7 +114,7 @@ Xuất từ một tệp `.op` duy nhất sang React + Tailwind, HTML + CSS, Vue,
 
 ### 🧩 SDK nhúng được
 
-`op-web-sdk` (vanilla) + adapter `op-web-sdk-react` / `op-web-sdk-vue` — nhúng trình xem `.op` chỉ đọc vào ứng dụng của bạn, chạy bằng chính trình kết xuất wasm mà editor sử dụng.
+`@zseven-w/op-studio-web-sdk` (vanilla) + adapter `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` — nhúng trình xem `.op` chỉ đọc vào ứng dụng của bạn, chạy bằng chính trình kết xuất wasm mà editor sử dụng.
 
 </td>
 </tr>
@@ -143,16 +143,16 @@ Cùng thiết kế qua các phiên peer-to-peer đã xác thực, có relay côn
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **Tải trực tiếp cho Linux / Windows:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
@@ -188,9 +188,9 @@ dùng release đã phát hành trước đó; các output dựng từ source lu�
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 Hoặc dùng script cài đặt (macOS / Linux):
@@ -199,22 +199,10 @@ Hoặc dùng script cài đặt (macOS / Linux):
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-Để cho phép bản pre-release mới nhất:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-Để cho phép bản pre-release mới nhất:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Clone (kèm submodule)
@@ -323,25 +311,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Cài qua Homebrew hoặc script cài đặt, rồi điều khiển công cụ thiết kế từ terminal:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -445,7 +425,7 @@ Hỗ trợ chuỗi inline, `@filepath` và stdin (`-`). Hoạt động với ứ
 | **Framework UI**   | jian — framework UI wgpu thuần Rust được vendor hóa: widget, layout, sự kiện, hot reload (`vendor/jian`) |
 | **Cửa sổ**         | winit (bản fork `casement` được vendor hóa)                                                 |
 | **Desktop**        | Tệp nhị phân gốc `openpencil-desktop` — không có browser engine                             |
-| **Web SDK**        | `op-web-sdk` + các adapter React 19 / Vue 3 — trình xem `.op` chỉ đọc (TypeScript)           |
+| **Web SDK**        | `@zseven-w/op-studio-web-sdk` + các adapter React 19 / Vue 3 — trình xem `.op` chỉ đọc (TypeScript)           |
 | **CLI**            | `op` — điều khiển từ terminal, batch design DSL                                             |
 | **AI**             | Runtime tác nhân Rust tích hợp sẵn · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Lint**           | clippy · rustfmt (Rust) · oxlint · oxfmt (web SDK)                                           |
@@ -518,9 +498,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 Web SDK và tích hợp editor/agent
-│   ├── op-web-sdk/           SDK trình xem web `.op` chỉ đọc (bọc bundle wasm)
-│   ├── op-web-sdk-react/     Adapter React 19
-│   ├── op-web-sdk-vue/       Adapter Vue 3
+│   ├── op-studio-web-sdk/           SDK trình xem web `.op` chỉ đọc (bọc bundle wasm)
+│   ├── op-studio-web-sdk-react/     Adapter React 19
+│   ├── op-studio-web-sdk-vue/       Adapter Vue 3
 │   ├── op-vscode/            Tiện ích VS Code để chỉnh sửa `.op` và `.fig`
 │   ├── op-chrome-extension/  Tiện ích Chrome để chụp trang web đã kết xuất
 │   ├── op-dsh/               Plugin DeepSeek Harness (`@zseven-w/dsh-openpencil`)

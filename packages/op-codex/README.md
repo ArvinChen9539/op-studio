@@ -299,7 +299,7 @@ Codex OP Studio brings **[OP Studio](https://github.com/ZSeven-W/op-studio)** in
 | <img src="./docs/images/ecosystem/craft-skills.svg" alt="Craft Skills" width="40" /> | **[Craft Skills](https://github.com/ZSeven-W/craft-skills)** | Research- and evaluation-driven agent skills for image workflows, visual design and asset verification. |
 | <img src="./docs/images/ecosystem/dsh-qa.svg" alt="DSH QA" width="40" /> | **[DSH QA](https://github.com/ZSeven-W/dsh-qa)** | Evidence-based app exploration and replayable QA scenarios across browser, desktop, iOS and Android drivers. |
 
-For the standalone OP Studio editor, see the **[Homebrew tap](https://github.com/ZSeven-W/homebrew-openpencil)** for macOS and **[Scoop bucket](https://github.com/ZSeven-W/scoop-openpencil)** for Windows. This Codex plugin installs its matching editor runtime through its own setup flow.
+For the standalone OP Studio editor, see the **[Homebrew tap](https://github.com/ZSeven-W/homebrew-op-studio)** for macOS and **[Scoop bucket](https://github.com/ZSeven-W/scoop-op-studio)** for Windows. This Codex plugin installs its matching editor runtime through its own setup flow.
 
 ## Contributing
 

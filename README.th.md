@@ -114,7 +114,7 @@ Orchestrator แบ่งหน้าที่ซับซ้อนออกเ�
 
 ### 🧩 SDK ที่ฝังได้
 
-`op-web-sdk` (vanilla) + อะแดปเตอร์ `op-web-sdk-react` / `op-web-sdk-vue` — ฝังตัวแสดง `.op` แบบอ่านอย่างเดียวในแอปของคุณ ขับเคลื่อนด้วยตัวเรนเดอร์ wasm ตัวเดียวกับที่เอดิเตอร์ใช้
+`@zseven-w/op-studio-web-sdk` (vanilla) + อะแดปเตอร์ `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` — ฝังตัวแสดง `.op` แบบอ่านอย่างเดียวในแอปของคุณ ขับเคลื่อนด้วยตัวเรนเดอร์ wasm ตัวเดียวกับที่เอดิเตอร์ใช้
 
 </td>
 </tr>
@@ -143,16 +143,16 @@ Orchestrator แบ่งหน้าที่ซับซ้อนออกเ�
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **ดาวน์โหลดโดยตรงสำหรับ Linux / Windows:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
@@ -188,9 +188,9 @@ release ที่เผยแพร่ก่อนหน้า ส่วน outp
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 หรือใช้สคริปต์ติดตั้ง (macOS / Linux):
@@ -199,22 +199,10 @@ brew install zseven-w/openpencil/op
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-หากต้องการอนุญาต pre-release ล่าสุด:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-หากต้องการอนุญาต pre-release ล่าสุด:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Clone (พร้อม submodule)
@@ -323,25 +311,17 @@ docker run -p 3100:3100 openpencil-web-rust
 ติดตั้งผ่าน Homebrew หรือสคริปต์ติดตั้ง แล้วควบคุมเครื่องมือออกแบบจากเทอร์มินัลของคุณ:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -445,7 +425,7 @@ cat design.dsl | op design - # Pipe จาก stdin
 | **เฟรมเวิร์ก UI** | jian — เฟรมเวิร์ก UI แบบ wgpu ที่เป็น pure-Rust และ vendored: widgets, layout, events, hot reload (`vendor/jian`) |
 | **Windowing**  | winit (vendored `casement` fork)                                                         |
 | **Desktop**    | Native binary `openpencil-desktop` — ไม่มี browser engine                                |
-| **Web SDK**    | `op-web-sdk` + React 19 / Vue 3 adapters — `.op` viewer แบบอ่านอย่างเดียว (TypeScript)   |
+| **Web SDK**    | `@zseven-w/op-studio-web-sdk` + React 19 / Vue 3 adapters — `.op` viewer แบบอ่านอย่างเดียว (TypeScript)   |
 | **CLI**        | `op` — ควบคุมจาก terminal, batch design DSL                                              |
 | **AI**         | Agent runtime ในตัว (Rust) · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Lint**       | clippy · rustfmt (Rust) · oxlint · oxfmt (web SDK)                                       |
@@ -518,9 +498,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 Web SDK และการเชื่อมต่อกับเอดิเตอร์/เอเจนต์
-│   ├── op-web-sdk/           `.op` web viewer SDK แบบอ่านอย่างเดียว (wrap wasm bundle)
-│   ├── op-web-sdk-react/     React 19 adapter
-│   ├── op-web-sdk-vue/       Vue 3 adapter
+│   ├── op-studio-web-sdk/           `.op` web viewer SDK แบบอ่านอย่างเดียว (wrap wasm bundle)
+│   ├── op-studio-web-sdk-react/     React 19 adapter
+│   ├── op-studio-web-sdk-vue/       Vue 3 adapter
 │   ├── op-vscode/            ส่วนขยาย VS Code สำหรับแก้ไข `.op` และ `.fig`
 │   ├── op-chrome-extension/  ส่วนขยาย Chrome สำหรับจับภาพหน้าเว็บที่เรนเดอร์แล้ว
 │   ├── op-dsh/               ปลั๊กอิน DeepSeek Harness (`@zseven-w/dsh-openpencil`)

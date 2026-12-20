@@ -122,7 +122,7 @@ Web 應用程式 + macOS、Windows 和 Linux 上的原生桌面應用程式 — 
 
 ### 🧩 可嵌入 SDK
 
-`op-web-sdk`（原生 JS）+ `op-web-sdk-react` / `op-web-sdk-vue` 轉接器 — 在你自己的應用程式中嵌入唯讀 `.op` 檢視器，由編輯器同款 wasm 渲染器驅動。
+`@zseven-w/op-studio-web-sdk`（原生 JS）+ `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` 轉接器 — 在你自己的應用程式中嵌入唯讀 `.op` 檢視器，由編輯器同款 wasm 渲染器驅動。
 
 </td>
 </tr>
@@ -151,16 +151,16 @@ Web 應用程式 + macOS、Windows 和 Linux 上的原生桌面應用程式 — 
 **macOS（Homebrew）：**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows（Scoop）：**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **Linux / Windows 直接下載：** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe`（Windows）、`.AppImage` / `.deb`（Linux）
@@ -195,9 +195,9 @@ manifest。在 PR 合併前，預先建置的 output 仍使用上一個已發布
 **CLI（`op`）：**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 或使用安裝指令碼（macOS / Linux）：
@@ -206,22 +206,10 @@ brew install zseven-w/openpencil/op
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-若要允許最新的預發布版本：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell：
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-若要允許最新的預發布版本：
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## 複製（含子模組）
@@ -330,25 +318,17 @@ docker run -p 3100:3100 openpencil-web-rust
 透過 Homebrew 或安裝指令碼安裝後，即可從終端機控制設計工具：
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -452,7 +432,7 @@ cat design.dsl | op design - # 從 stdin 管道輸入
 | **UI 框架**      | jian — 內建的純 Rust wgpu UI 框架：widgets、版面配置、事件、熱重載（`vendor/jian`） |
 | **視窗系統**     | winit（vendored `casement` fork）                                                 |
 | **桌面端**       | 原生二進位檔 `openpencil-desktop` — 無需瀏覽器引擎                                |
-| **Web SDK**      | `op-web-sdk` + React 19 / Vue 3 轉接器 — 唯讀 `.op` 檢視器（TypeScript）          |
+| **Web SDK**      | `@zseven-w/op-studio-web-sdk` + React 19 / Vue 3 轉接器 — 唯讀 `.op` 檢視器（TypeScript）          |
 | **CLI**          | `op` — 終端機控制、批次設計 DSL                                                   |
 | **AI**           | 內建 Rust Agent 執行環境 · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Lint**         | clippy · rustfmt（Rust）· oxlint · oxfmt（Web SDK）                              |
@@ -526,9 +506,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 Web SDK 與編輯器/智慧體整合
-│   ├── op-web-sdk/           唯讀 `.op` Web 檢視器 SDK（包裝 wasm 套件）
-│   ├── op-web-sdk-react/     React 19 轉接器
-│   ├── op-web-sdk-vue/       Vue 3 轉接器
+│   ├── op-studio-web-sdk/           唯讀 `.op` Web 檢視器 SDK（包裝 wasm 套件）
+│   ├── op-studio-web-sdk-react/     React 19 轉接器
+│   ├── op-studio-web-sdk-vue/       Vue 3 轉接器
 │   ├── op-vscode/            用於編輯 `.op` 和 `.fig` 的 VS Code 擴充功能
 │   ├── op-chrome-extension/  用於擷取渲染後網頁的 Chrome 擴充功能
 │   ├── op-dsh/               DeepSeek Harness 外掛 (`@zseven-w/dsh-openpencil`)

@@ -25,7 +25,7 @@ release_flattener_test=$repo_root/tools/flatten-release-artifacts.test.sh
 appimage_packager=$repo_root/scripts/package-appimage.sh
 macos_bundler=$repo_root/scripts/bundle-macos.sh
 wasm_builder=$repo_root/tools/check-wasm-bundle.sh
-sdk_wasm_builder=$repo_root/crates/op-web-sdk/tools/build-wasm.sh
+sdk_wasm_builder=$repo_root/crates/op-studio-web-sdk/tools/build-wasm.sh
 dockerfile=${OPENPENCIL_WEB_DOCKERFILE:-$repo_root/Dockerfile.web-rust}
 vscode_package=$repo_root/packages/op-vscode/package.json
 bun_lock=$repo_root/packages/bun.lock
@@ -462,7 +462,7 @@ scoop_update = package_steps.find { |step| step["name"] == "Update Scoop manifes
 raise "missing Scoop manifest generation" unless scoop_update
 scoop_source = scoop_update.fetch("run")
 unless scoop_source.scan(/^write_scoop_manifest \\$/).length == 2 &&
-    scoop_source.include?("scoop-bucket/bucket/openpencil.json") &&
+    scoop_source.include?("scoop-bucket/bucket/op-studio.json") &&
     scoop_source.include?("scoop-bucket/bucket/op.json") &&
     scoop_source.include?("openpencil-desktop.exe") && scoop_source.include?("op.exe")
   raise "Scoop desktop and CLI must both use the reviewed shared manifest generator"

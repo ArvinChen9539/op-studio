@@ -311,7 +311,7 @@
           // {
             pname = "openpencil-web-sdk-wasm";
             CARGO_PROFILE_RELEASE_OPT_LEVEL = "z";
-            cargoBuildCommand = "cargo build --release --target wasm32-unknown-unknown --package op-web-sdk";
+            cargoBuildCommand = "cargo build --release --target wasm32-unknown-unknown --package op-studio-web-sdk";
             nativeBuildInputs = commonArgs.nativeBuildInputs ++ [wasmBindgen.package pkgs.binaryen pkgs.nodejs pkgs.gzip];
             installPhase = ''
               runHook preInstall
@@ -378,38 +378,38 @@
           nativeBuildInputs = [bunToolchain.bun pkgs.coreutils pkgs.nodejs_22];
           buildPhase = ''
             runHook preBuild
-            rm -rf packages/node_modules packages/op-web-sdk/wasm
+            rm -rf packages/node_modules packages/op-studio-web-sdk/wasm
             cp -R ${bunDeps}/packages/node_modules packages/node_modules
-            for workspace in op-web-sdk op-web-sdk-react op-web-sdk-vue; do
+            for workspace in op-studio-web-sdk op-studio-web-sdk-react op-studio-web-sdk-vue; do
               cp -R ${bunDeps}/packages/$workspace/node_modules packages/$workspace/
             done
             chmod -R u+w packages/node_modules
-            chmod -R u+w packages/op-web-sdk/node_modules packages/op-web-sdk-react/node_modules packages/op-web-sdk-vue/node_modules
+            chmod -R u+w packages/op-studio-web-sdk/node_modules packages/op-studio-web-sdk-react/node_modules packages/op-studio-web-sdk-vue/node_modules
             patchShebangs packages/node_modules
             find packages/node_modules -type f -exec sed -i \
               -e 's|^#!/usr/bin/env bun$|#!${bunToolchain.bun}/bin/bun|' \
               -e 's|^#!/usr/bin/env node$|#!${pkgs.nodejs_22}/bin/node|' {} +
-            mkdir -p packages/op-web-sdk/wasm
-            cp -R ${webSdkWasm}/. packages/op-web-sdk/wasm/
+            mkdir -p packages/op-studio-web-sdk/wasm
+            cp -R ${webSdkWasm}/. packages/op-studio-web-sdk/wasm/
             bun run --cwd packages sync-version:check
             bun run --cwd packages lint
-            bun run --cwd packages/op-web-sdk typecheck
-            bun run --cwd packages/op-web-sdk test
-            bun run --cwd packages/op-web-sdk build
-            bun run --cwd packages/op-web-sdk-react typecheck
-            bun run --cwd packages/op-web-sdk-react test
-            bun run --cwd packages/op-web-sdk-react build
-            bun run --cwd packages/op-web-sdk-vue typecheck
-            bun run --cwd packages/op-web-sdk-vue test
-            bun run --cwd packages/op-web-sdk-vue build
+            bun run --cwd packages/op-studio-web-sdk typecheck
+            bun run --cwd packages/op-studio-web-sdk test
+            bun run --cwd packages/op-studio-web-sdk build
+            bun run --cwd packages/op-studio-web-sdk-react typecheck
+            bun run --cwd packages/op-studio-web-sdk-react test
+            bun run --cwd packages/op-studio-web-sdk-react build
+            bun run --cwd packages/op-studio-web-sdk-vue typecheck
+            bun run --cwd packages/op-studio-web-sdk-vue test
+            bun run --cwd packages/op-studio-web-sdk-vue build
             runHook postBuild
           '';
           installPhase = ''
             runHook preInstall
             mkdir -p $out
-            (cd packages/op-web-sdk && bun pm pack --destination $out)
-            (cd packages/op-web-sdk-react && bun pm pack --destination $out)
-            (cd packages/op-web-sdk-vue && bun pm pack --destination $out)
+            (cd packages/op-studio-web-sdk && bun pm pack --destination $out)
+            (cd packages/op-studio-web-sdk-react && bun pm pack --destination $out)
+            (cd packages/op-studio-web-sdk-vue && bun pm pack --destination $out)
             runHook postInstall
           '';
         };

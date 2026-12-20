@@ -114,7 +114,7 @@ Claude Code, Codex, OpenCode, Kiro 또는 Copilot CLI에 원클릭 설치. 터�
 
 ### 🧩 임베드 가능한 SDK
 
-`op-web-sdk`(vanilla) + `op-web-sdk-react` / `op-web-sdk-vue` 어댑터 — 에디터와 같은 wasm 렌더러로 동작하는 읽기 전용 `.op` 뷰어를 여러분의 앱에 임베드하세요.
+`@zseven-w/op-studio-web-sdk`(vanilla) + `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` 어댑터 — 에디터와 같은 wasm 렌더러로 동작하는 읽기 전용 `.op` 뷰어를 여러분의 앱에 임베드하세요.
 
 </td>
 </tr>
@@ -143,16 +143,16 @@ Claude Code, Codex, OpenCode, Kiro 또는 Copilot CLI에 원클릭 설치. 터�
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **Linux / Windows 직접 다운로드:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
@@ -188,9 +188,9 @@ workflow가 이 manifest를 갱신하는 PR을 엽니다. PR이 merge되기 전�
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 또는 설치 스크립트를 사용하세요 (macOS / Linux):
@@ -199,22 +199,10 @@ brew install zseven-w/openpencil/op
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-최신 pre-release를 허용하려면:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-최신 pre-release를 허용하려면:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## 복제 (서브모듈 포함)
@@ -323,25 +311,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Homebrew 또는 설치 스크립트로 설치한 뒤 터미널에서 디자인 도구를 제어하세요:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -445,7 +425,7 @@ cat design.dsl | op design - # stdin에서 파이프 입력
 | **UI 프레임워크** | jian — 벤더링된 순수 Rust wgpu UI 프레임워크: 위젯, 레이아웃, 이벤트, 핫 리로드 (`vendor/jian`) |
 | **윈도잉**    | winit (벤더링된 `casement` 포크)                                               |
 | **데스크톱**  | 네이티브 바이너리 `openpencil-desktop` — 브라우저 엔진 없음                    |
-| **웹 SDK**    | `op-web-sdk` + React 19 / Vue 3 어댑터 — 읽기 전용 `.op` 뷰어 (TypeScript)      |
+| **웹 SDK**    | `@zseven-w/op-studio-web-sdk` + React 19 / Vue 3 어댑터 — 읽기 전용 `.op` 뷰어 (TypeScript)      |
 | **CLI**       | `op` — 터미널 제어, 배치 디자인 DSL                                            |
 | **AI**        | 내장 Rust 에이전트 런타임 · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **린트**      | clippy · rustfmt (Rust) · oxlint · oxfmt (웹 SDK)                              |
@@ -518,9 +498,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 웹 SDK 및 에디터/에이전트 통합
-│   ├── op-web-sdk/           읽기 전용 `.op` 웹 뷰어 SDK (wasm 번들을 래핑)
-│   ├── op-web-sdk-react/     React 19 어댑터
-│   ├── op-web-sdk-vue/       Vue 3 어댑터
+│   ├── op-studio-web-sdk/           읽기 전용 `.op` 웹 뷰어 SDK (wasm 번들을 래핑)
+│   ├── op-studio-web-sdk-react/     React 19 어댑터
+│   ├── op-studio-web-sdk-vue/       Vue 3 어댑터
 │   ├── op-vscode/            `.op` 및 `.fig` 편집용 VS Code 확장
 │   ├── op-chrome-extension/  렌더링된 웹 페이지 캡처용 Chrome 확장
 │   ├── op-dsh/               DeepSeek Harness 플러그인 (`@zseven-w/dsh-openpencil`)

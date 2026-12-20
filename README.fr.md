@@ -114,7 +114,7 @@ Exportez depuis un seul fichier `.op` vers React + Tailwind, HTML + CSS, Vue, Sv
 
 ### 🧩 SDK intégrable
 
-`op-web-sdk` (vanilla) + adaptateurs `op-web-sdk-react` / `op-web-sdk-vue` — intégrez une visionneuse `.op` en lecture seule dans votre propre application, propulsée par le même moteur de rendu wasm que l'éditeur.
+`@zseven-w/op-studio-web-sdk` (vanilla) + adaptateurs `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` — intégrez une visionneuse `.op` en lecture seule dans votre propre application, propulsée par le même moteur de rendu wasm que l'éditeur.
 
 </td>
 </tr>
@@ -143,16 +143,16 @@ Concevez ensemble via des sessions pair-à-pair authentifiées, avec un relais p
 **macOS (Homebrew) :**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop) :**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **Téléchargement direct Linux / Windows :** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
@@ -189,9 +189,9 @@ compilées depuis les sources utilisent toujours le code extrait.
 **CLI (`op`) :**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 Ou utilisez le script d'installation (macOS / Linux) :
@@ -200,22 +200,10 @@ Ou utilisez le script d'installation (macOS / Linux) :
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-Pour autoriser la préversion la plus récente :
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell :
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-Pour autoriser la préversion la plus récente :
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Clonage (avec les sous-modules)
@@ -324,25 +312,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Installez via Homebrew ou le script d'installation, puis contrôlez l'outil de design depuis votre terminal :
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -446,7 +426,7 @@ Prend en charge les chaînes en ligne, `@filepath` et stdin (`-`). Fonctionne av
 | **Framework UI** | jian — framework UI wgpu en Rust pur vendored : widgets, layout, événements, rechargement à chaud (`vendor/jian`) |
 | **Fenêtrage**         | winit (fork vendored `casement`)                                                             |
 | **Bureau**            | Binaire natif `openpencil-desktop` — sans moteur de navigateur                               |
-| **SDK web**           | `op-web-sdk` + adaptateurs React 19 / Vue 3 — visualiseur `.op` en lecture seule (TypeScript) |
+| **SDK web**           | `@zseven-w/op-studio-web-sdk` + adaptateurs React 19 / Vue 3 — visualiseur `.op` en lecture seule (TypeScript) |
 | **CLI**               | `op` — contrôle depuis le terminal, DSL de design par lots                                   |
 | **IA**                | Runtime d'agent Rust intégré · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Lint**              | clippy · rustfmt (Rust) · oxlint · oxfmt (SDK web)                                           |
@@ -519,9 +499,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 SDK web et intégrations éditeur/agent
-│   ├── op-web-sdk/           SDK visualiseur web `.op` en lecture seule (enveloppe le bundle wasm)
-│   ├── op-web-sdk-react/     Adaptateur React 19
-│   ├── op-web-sdk-vue/       Adaptateur Vue 3
+│   ├── op-studio-web-sdk/           SDK visualiseur web `.op` en lecture seule (enveloppe le bundle wasm)
+│   ├── op-studio-web-sdk-react/     Adaptateur React 19
+│   ├── op-studio-web-sdk-vue/       Adaptateur Vue 3
 │   ├── op-vscode/            Extension VS Code pour éditer les `.op` et `.fig`
 │   ├── op-chrome-extension/  Extension Chrome pour capturer les pages web rendues
 │   ├── op-dsh/               Plugin DeepSeek Harness (`@zseven-w/dsh-openpencil`)

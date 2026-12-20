@@ -299,7 +299,7 @@ Codex OP Studio 把 **[OP Studio](https://github.com/ZSeven-W/op-studio)** 带�
 | <img src="./docs/images/ecosystem/craft-skills.svg" alt="Craft Skills" width="40" /> | **[Craft Skills](https://github.com/ZSeven-W/craft-skills)** | 研究与评测驱动的 Agent 技能，覆盖图像工作流、视觉设计和素材验收。 |
 | <img src="./docs/images/ecosystem/dsh-qa.svg" alt="DSH QA" width="40" /> | **[DSH QA](https://github.com/ZSeven-W/dsh-qa)** | 带证据的应用探索与可重放 QA 场景，覆盖浏览器、桌面、iOS 和 Android 驱动。 |
 
-独立 OP Studio 编辑器还提供 macOS 的 **[Homebrew tap](https://github.com/ZSeven-W/homebrew-openpencil)** 和 Windows 的 **[Scoop bucket](https://github.com/ZSeven-W/scoop-openpencil)**。本 Codex 插件通过自己的安装流程获取匹配的编辑器运行环境。
+独立 OP Studio 编辑器还提供 macOS 的 **[Homebrew tap](https://github.com/ZSeven-W/homebrew-op-studio)** 和 Windows 的 **[Scoop bucket](https://github.com/ZSeven-W/scoop-op-studio)**。本 Codex 插件通过自己的安装流程获取匹配的编辑器运行环境。
 
 ## 参与贡献
 

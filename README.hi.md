@@ -114,7 +114,7 @@ Claude Code, Codex, OpenCode, Kiro, या Copilot CLIs में वन-क्�
 
 ### 🧩 एम्बेड करने योग्य SDK
 
-`op-web-sdk` (vanilla) + `op-web-sdk-react` / `op-web-sdk-vue` एडैप्टर — अपने ऐप में केवल-पढ़ने वाला `.op` व्यूअर एम्बेड करें, जो एडिटर वाले ही wasm रेंडरर से चलता है।
+`@zseven-w/op-studio-web-sdk` (vanilla) + `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` एडैप्टर — अपने ऐप में केवल-पढ़ने वाला `.op` व्यूअर एम्बेड करें, जो एडिटर वाले ही wasm रेंडरर से चलता है।
 
 </td>
 </tr>
@@ -143,16 +143,16 @@ Claude Code, Codex, OpenCode, Kiro, या Copilot CLIs में वन-क्�
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **Linux / Windows सीधे डाउनलोड करें:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
@@ -189,9 +189,9 @@ source का उपयोग करते हैं।
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 या install script का उपयोग करें (macOS / Linux):
@@ -200,22 +200,10 @@ brew install zseven-w/openpencil/op
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-नवीनतम pre-release की अनुमति देने के लिए:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-नवीनतम pre-release की अनुमति देने के लिए:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Clone करें (submodules सहित)
@@ -324,25 +312,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Homebrew या इंस्टॉल स्क्रिप्ट से इंस्टॉल करें, फिर अपने टर्मिनल से डिज़ाइन टूल नियंत्रित करें:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -446,7 +426,7 @@ cat design.dsl | op design - # stdin से पाइप करें
 | **UI फ़्रेमवर्क**  | jian — वेंडर्ड शुद्ध-Rust wgpu UI फ़्रेमवर्क: विजेट्स, लेआउट, इवेंट, हॉट रीलोड (`vendor/jian`) |
 | **विंडोइंग**       | winit (वेंडर्ड `casement` फ़ोर्क)                                                |
 | **डेस्कटॉप**       | नेटिव बाइनरी `openpencil-desktop` — कोई ब्राउज़र इंजन नहीं                       |
-| **वेब SDK**        | `op-web-sdk` + React 19 / Vue 3 एडाप्टर — रीड-ओनली `.op` व्यूअर (TypeScript)     |
+| **वेब SDK**        | `@zseven-w/op-studio-web-sdk` + React 19 / Vue 3 एडाप्टर — रीड-ओनली `.op` व्यूअर (TypeScript)     |
 | **CLI**            | `op` — टर्मिनल नियंत्रण, बैच डिज़ाइन DSL                                         |
 | **AI**             | बिल्ट-इन Rust एजेंट रनटाइम · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Lint**           | clippy · rustfmt (Rust) · oxlint · oxfmt (web SDK)                               |
@@ -519,9 +499,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 वेब SDK और एडिटर/एजेंट इंटीग्रेशन
-│   ├── op-web-sdk/           रीड-ओनली `.op` वेब व्यूअर SDK (wasm बंडल को रैप करता है)
-│   ├── op-web-sdk-react/     React 19 एडाप्टर
-│   ├── op-web-sdk-vue/       Vue 3 एडाप्टर
+│   ├── op-studio-web-sdk/           रीड-ओनली `.op` वेब व्यूअर SDK (wasm बंडल को रैप करता है)
+│   ├── op-studio-web-sdk-react/     React 19 एडाप्टर
+│   ├── op-studio-web-sdk-vue/       Vue 3 एडाप्टर
 │   ├── op-vscode/            `.op` और `.fig` संपादन के लिए VS Code एक्सटेंशन
 │   ├── op-chrome-extension/  रेंडर किए गए वेब पेज कैप्चर करने के लिए Chrome एक्सटेंशन
 │   ├── op-dsh/               DeepSeek Harness प्लगइन (`@zseven-w/dsh-openpencil`)

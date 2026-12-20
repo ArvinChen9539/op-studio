@@ -114,7 +114,7 @@ Ekspor dari satu file `.op` ke React + Tailwind, HTML + CSS, Vue, Svelte, Flutte
 
 ### 🧩 SDK yang Dapat Disematkan
 
-`op-web-sdk` (vanilla) + adaptor `op-web-sdk-react` / `op-web-sdk-vue` — sematkan penampil `.op` baca-saja di aplikasi Anda sendiri, ditenagai renderer wasm yang sama dengan editor.
+`@zseven-w/op-studio-web-sdk` (vanilla) + adaptor `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` — sematkan penampil `.op` baca-saja di aplikasi Anda sendiri, ditenagai renderer wasm yang sama dengan editor.
 
 </td>
 </tr>
@@ -143,16 +143,16 @@ Mendesain bersama melalui sesi peer-to-peer terautentikasi dengan relay publik d
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **Unduh langsung untuk Linux / Windows:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
@@ -189,9 +189,9 @@ sedang di-checkout.
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 Atau gunakan skrip instalasi (macOS / Linux):
@@ -200,22 +200,10 @@ Atau gunakan skrip instalasi (macOS / Linux):
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-Untuk mengizinkan pre-release terbaru:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-Untuk mengizinkan pre-release terbaru:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Clone (dengan submodule)
@@ -324,25 +312,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Instal melalui Homebrew atau skrip instalasi, lalu kendalikan alat desain dari terminal Anda:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -446,7 +426,7 @@ Mendukung string inline, `@filepath`, dan stdin (`-`). Bekerja dengan aplikasi d
 | **Framework UI** | jian — framework UI wgpu murni-Rust yang di-vendor: widget, layout, event, hot reload (`vendor/jian`) |
 | **Windowing**   | winit (fork `casement` yang di-vendor)                                          |
 | **Desktop**     | Binary native `openpencil-desktop` — tanpa engine browser                        |
-| **Web SDK**     | `op-web-sdk` + adapter React 19 / Vue 3 — viewer `.op` baca-saja (TypeScript)     |
+| **Web SDK**     | `@zseven-w/op-studio-web-sdk` + adapter React 19 / Vue 3 — viewer `.op` baca-saja (TypeScript)     |
 | **CLI**         | `op` — kontrol terminal, batch design DSL                                        |
 | **AI**          | Runtime agen Rust bawaan · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Lint**        | clippy · rustfmt (Rust) · oxlint · oxfmt (web SDK)                               |
@@ -519,9 +499,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 Web SDK dan integrasi editor/agen
-│   ├── op-web-sdk/           SDK viewer web `.op` baca-saja (membungkus bundle wasm)
-│   ├── op-web-sdk-react/     Adapter React 19
-│   ├── op-web-sdk-vue/       Adapter Vue 3
+│   ├── op-studio-web-sdk/           SDK viewer web `.op` baca-saja (membungkus bundle wasm)
+│   ├── op-studio-web-sdk-react/     Adapter React 19
+│   ├── op-studio-web-sdk-vue/       Adapter Vue 3
 │   ├── op-vscode/            Ekstensi VS Code untuk mengedit `.op` dan `.fig`
 │   ├── op-chrome-extension/  Ekstensi Chrome untuk menangkap halaman web yang dirender
 │   ├── op-dsh/               Plugin DeepSeek Harness (`@zseven-w/dsh-openpencil`)

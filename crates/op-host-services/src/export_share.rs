@@ -6,7 +6,7 @@
 //! There is no hosted service to upload to, so a share is ONE file the
 //! author sends however they like. Two shapes were measured:
 //!
-//! - **Live viewer** — the `.op` plus `packages/op-web-sdk`'s wasm viewer
+//! - **Live viewer** — the `.op` plus `packages/op-studio-web-sdk`'s wasm viewer
 //!   inlined as base64. Even after moving to the pure-Rust `wgpu` viewer
 //!   (~2.3 MB gzip, zero CanvasKit), inlining it still produces a multi-MB
 //!   base64 payload requiring WebGPU/WebGL2 and a decode step, and — decisive —

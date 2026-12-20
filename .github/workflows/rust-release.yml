@@ -19,7 +19,7 @@ name: Rust release artifacts
 # Platform installer and notarization paths still require a real tag run;
 # repository-owned scripts and workflow contract checks cover local validation.
 # The `build` job packages `op-host-desktop` and the `op` CLI together.
-# Web uses `Dockerfile.web-rust`; SDK tarballs use `packages/op-web-sdk*`.
+# Web uses `Dockerfile.web-rust`; SDK tarballs use `packages/op-studio-web-sdk*`.
 # The standalone `.github/workflows/wasm-bundle-build.yml` still gates the
 # pure-Rust wgpu web bundle on push/PR. This release workflow only assembles the
 # tagged, publishable artifacts.
@@ -704,19 +704,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd packages/op-web-sdk
+          cd packages/op-studio-web-sdk
           bun run sync-wasm
           bun run build
-          cd ../op-web-sdk-react
+          cd ../op-studio-web-sdk-react
           bun run build
-          cd ../op-web-sdk-vue
+          cd ../op-studio-web-sdk-vue
           bun run build
       - name: Pack npm tarballs
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p sdk-packages
-          for pkg in op-web-sdk op-web-sdk-react op-web-sdk-vue; do
+          for pkg in op-studio-web-sdk op-studio-web-sdk-react op-studio-web-sdk-vue; do
             (cd "packages/${pkg}" && bun pm pack --destination "${GITHUB_WORKSPACE}/sdk-packages")
           done
           ls -la sdk-packages
@@ -756,9 +756,9 @@ jobs:
             fi
             npm publish "./$tarball" --access public --tag "${{ contains(needs.version.outputs.version, '-') && 'next' || 'latest' }}"
           }
-          publish_pkg "@zseven-w/op-web-sdk" "sdk-packages/zseven-w-op-web-sdk-${version}.tgz"
-          publish_pkg "@zseven-w/op-web-sdk-react" "sdk-packages/zseven-w-op-web-sdk-react-${version}.tgz"
-          publish_pkg "@zseven-w/op-web-sdk-vue" "sdk-packages/zseven-w-op-web-sdk-vue-${version}.tgz"
+          publish_pkg "@zseven-w/op-studio-web-sdk" "sdk-packages/zseven-w-op-studio-web-sdk-${version}.tgz"
+          publish_pkg "@zseven-w/op-studio-web-sdk-react" "sdk-packages/zseven-w-op-studio-web-sdk-react-${version}.tgz"
+          publish_pkg "@zseven-w/op-studio-web-sdk-vue" "sdk-packages/zseven-w-op-studio-web-sdk-vue-${version}.tgz"
       - name: Upload SDK tarballs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -1132,8 +1132,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v') && (github.event_name != 'workflow_dispatch' || inputs.ios_app_store_only == false)
     env:
       OP_VERSION: ${{ needs.version.outputs.version }}
-      HOMEBREW_TAP_REPOSITORY: ${{ vars.HOMEBREW_TAP_REPOSITORY || 'ZSeven-W/homebrew-openpencil' }}
-      SCOOP_BUCKET_REPOSITORY: ${{ vars.SCOOP_BUCKET_REPOSITORY || 'ZSeven-W/scoop-openpencil' }}
+      HOMEBREW_TAP_REPOSITORY: ${{ vars.HOMEBREW_TAP_REPOSITORY || 'ZSeven-W/homebrew-op-studio' }}
+      SCOOP_BUCKET_REPOSITORY: ${{ vars.SCOOP_BUCKET_REPOSITORY || 'ZSeven-W/scoop-op-studio' }}
     steps:
       - name: Checkout release helpers without credentials
         uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
@@ -1171,8 +1171,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p homebrew-tap/Casks homebrew-tap/Formula
-          cat > homebrew-tap/Casks/openpencil.rb <<EOF
-          cask "openpencil" do
+          cat > homebrew-tap/Casks/op-studio.rb <<EOF
+          cask "op-studio" do
             version "${OP_VERSION}"
 
             on_arm do
@@ -1185,7 +1185,7 @@ jobs:
             end
 
             name "OP Studio"
-            desc "Open-source AI-native vector design tool"
+            desc "Vector design, prototyping and 3D modelling tool"
             homepage "https://github.com/zseven-w/op-studio"
 
             app "OP Studio.app"
@@ -1237,7 +1237,7 @@ jobs:
           end
           EOF
 
-          ruby -c homebrew-tap/Casks/openpencil.rb
+          ruby -c homebrew-tap/Casks/op-studio.rb
           ruby -c homebrew-tap/Formula/op.rb
 
       - name: Commit Homebrew updates
@@ -1247,7 +1247,7 @@ jobs:
           cd homebrew-tap
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/openpencil.rb Formula/op.rb
+          git add Casks/op-studio.rb Formula/op.rb
           if git diff --cached --quiet; then
             echo "::notice::Homebrew tap already matches v${OP_VERSION}"
           else
@@ -1375,8 +1375,8 @@ jobs:
           }
 
           write_scoop_manifest \
-            scoop-bucket/bucket/openpencil.json \
-            'Open-source AI-native vector design tool' \
+            scoop-bucket/bucket/op-studio.json \
+            'Vector design, prototyping and 3D modelling tool' \
             openpencil-desktop.exe \
             "https://github.com/zseven-w/op-studio/releases/download/v${OP_VERSION}/openpencil-desktop-windows-x86_64.zip" \
             "$DESKTOP_WIN_X64_SHA" \
@@ -1398,7 +1398,7 @@ jobs:
             'https://github.com/zseven-w/op-studio/releases/download/v$version/op-cli-windows-aarch64.zip' \
             null
 
-          jq empty scoop-bucket/bucket/openpencil.json scoop-bucket/bucket/op.json
+          jq empty scoop-bucket/bucket/op-studio.json scoop-bucket/bucket/op.json
 
       - name: Commit Scoop updates
         shell: bash
@@ -1407,7 +1407,8 @@ jobs:
           cd scoop-bucket
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bucket/openpencil.json bucket/op.json
+          cp bucket/op-studio.json bucket/openpencil.json
+          git add bucket/op-studio.json bucket/openpencil.json bucket/op.json
           if git diff --cached --quiet; then
             echo "::notice::Scoop bucket already matches v${OP_VERSION}"
           else

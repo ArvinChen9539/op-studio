@@ -114,7 +114,7 @@ Web アプリ + macOS・Windows・Linux ネイティブデスクトップ — �
 
 ### 🧩 埋め込み可能な SDK
 
-`op-web-sdk`（vanilla）+ `op-web-sdk-react` / `op-web-sdk-vue` アダプター — エディターと同じ wasm レンダラーで動く読み取り専用の `.op` ビューアーを、自分のアプリに埋め込めます。
+`@zseven-w/op-studio-web-sdk`（vanilla）+ `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` アダプター — エディターと同じ wasm レンダラーで動く読み取り専用の `.op` ビューアーを、自分のアプリに埋め込めます。
 
 </td>
 </tr>
@@ -143,16 +143,16 @@ Web アプリ + macOS・Windows・Linux ネイティブデスクトップ — �
 **macOS（Homebrew）：**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows（Scoop）：**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **Linux / Windows 直接ダウンロード：** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe`（Windows）、`.AppImage` / `.deb`（Linux）
@@ -189,9 +189,9 @@ output は以前に公開された release を引き続き使用し、ソース�
 **CLI（`op`）：**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 またはインストールスクリプトを使用します（macOS / Linux）：
@@ -200,22 +200,10 @@ brew install zseven-w/openpencil/op
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-最新のプレリリースを許可する場合：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell：
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-最新のプレリリースを許可する場合：
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## クローン（サブモジュールを含む）
@@ -324,25 +312,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Homebrew またはインストールスクリプトでインストールすると、ターミナルからデザインツールを操作できます：
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -446,7 +426,7 @@ cat design.dsl | op design - # stdin からパイプ入力
 | **UI フレームワーク** | jian — ベンダー化された純 Rust の wgpu UI フレームワーク：ウィジェット、レイアウト、イベント、ホットリロード（`vendor/jian`） |
 | **ウィンドウイング** | winit（ベンダー化された `casement` フォーク）                                   |
 | **デスクトップ**   | ネイティブバイナリ `openpencil-desktop` — ブラウザエンジン不要                   |
-| **Web SDK**        | `op-web-sdk` + React 19 / Vue 3 アダプター — 読み取り専用 `.op` ビューアー（TypeScript） |
+| **Web SDK**        | `@zseven-w/op-studio-web-sdk` + React 19 / Vue 3 アダプター — 読み取り専用 `.op` ビューアー（TypeScript） |
 | **CLI**            | `op` — ターミナル制御、バッチデザインDSL                                         |
 | **AI**             | ビルトイン Rust エージェントランタイム · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **リント**         | clippy · rustfmt（Rust） · oxlint · oxfmt（Web SDK）                             |
@@ -519,9 +499,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 Web SDK とエディター/エージェント連携
-│   ├── op-web-sdk/           読み取り専用 `.op` Web ビューアー SDK（wasm バンドルをラップ）
-│   ├── op-web-sdk-react/     React 19 アダプター
-│   ├── op-web-sdk-vue/       Vue 3 アダプター
+│   ├── op-studio-web-sdk/           読み取り専用 `.op` Web ビューアー SDK（wasm バンドルをラップ）
+│   ├── op-studio-web-sdk-react/     React 19 アダプター
+│   ├── op-studio-web-sdk-vue/       Vue 3 アダプター
 │   ├── op-vscode/            `.op` と `.fig` を編集する VS Code 拡張機能
 │   ├── op-chrome-extension/  レンダリング済み Web ページをキャプチャする Chrome 拡張機能
 │   ├── op-dsh/               DeepSeek Harness プラグイン (`@zseven-w/dsh-openpencil`)

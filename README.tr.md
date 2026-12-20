@@ -114,7 +114,7 @@ Tek bir `.op` dosyasından React + Tailwind, HTML + CSS, Vue, Svelte, Flutter, S
 
 ### 🧩 Gömülebilir SDK
 
-`op-web-sdk` (vanilla) + `op-web-sdk-react` / `op-web-sdk-vue` adaptörleri — editörle aynı wasm oluşturucusuyla çalışan salt okunur bir `.op` görüntüleyiciyi kendi uygulamanıza gömün.
+`@zseven-w/op-studio-web-sdk` (vanilla) + `@zseven-w/op-studio-web-sdk-react` / `@zseven-w/op-studio-web-sdk-vue` adaptörleri — editörle aynı wasm oluşturucusuyla çalışan salt okunur bir `.op` görüntüleyiciyi kendi uygulamanıza gömün.
 
 </td>
 </tr>
@@ -143,16 +143,16 @@ Genel aktarıcı ve yerleşik bölgesel hub'larla kimliği doğrulanmış eşler
 **macOS (Homebrew):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install --cask zseven-w/openpencil/openpencil
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install --cask zseven-w/op-studio/op-studio
 ```
 
 **Windows (Scoop):**
 
 ```powershell
-scoop bucket add openpencil https://github.com/zseven-w/scoop-openpencil
-scoop install openpencil
+scoop bucket add op-studio https://github.com/zseven-w/scoop-op-studio
+scoop install op-studio/op-studio
 ```
 
 **Linux / Windows doğrudan indirme:** [GitHub Releases](https://github.com/ZSeven-W/op-studio/releases) — `.exe` (Windows), `.AppImage` / `.deb` (Linux)
@@ -189,9 +189,9 @@ zaman checkout edilmiş kaynağı kullanır.
 **CLI (`op`):**
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 Ya da kurulum betiğini kullanın (macOS / Linux):
@@ -200,22 +200,10 @@ Ya da kurulum betiğini kullanın (macOS / Linux):
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-En yeni ön sürüme izin vermek için:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 Windows PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-En yeni ön sürüme izin vermek için:
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ## Klonlama (alt modüllerle)
@@ -324,25 +312,17 @@ docker run -p 3100:3100 openpencil-web-rust
 Homebrew veya kurulum betiğiyle yükleyin, ardından tasarım aracını terminalinizden kontrol edin:
 
 ```bash
-brew tap zseven-w/openpencil
-brew trust --tap zseven-w/openpencil
-brew install zseven-w/openpencil/op
+brew tap zseven-w/op-studio
+brew trust --tap zseven-w/op-studio
+brew install zseven-w/op-studio/op
 ```
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | bash
 ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.sh | OP_PRERELEASE=1 bash
-```
-
 ```powershell
 irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
-```
-
-```powershell
-$env:OP_PRERELEASE = "1"; irm https://raw.githubusercontent.com/ZSeven-W/op-studio/main/scripts/install-op.ps1 | iex
 ```
 
 ```bash
@@ -446,7 +426,7 @@ Satır içi metni, `@filepath` ve stdin'i (`-`) destekler. Masaüstü uygulama, 
 | **UI çatısı**           | jian — vendored saf Rust wgpu UI çatısı: widget'lar, düzen, olaylar, hot reload (`vendor/jian`) |
 | **Pencere Yönetimi**    | winit (vendored `casement` çatalı)                                               |
 | **Masaüstü**            | Yerel ikili `openpencil-desktop` — tarayıcı motoru yok                           |
-| **Web SDK**             | `op-web-sdk` + React 19 / Vue 3 adaptörleri — salt okunur `.op` görüntüleyici (TypeScript) |
+| **Web SDK**             | `@zseven-w/op-studio-web-sdk` + React 19 / Vue 3 adaptörleri — salt okunur `.op` görüntüleyici (TypeScript) |
 | **CLI**                 | `op` — terminal kontrolü, toplu tasarım DSL                                      |
 | **AI**                  | Yerleşik Rust ajan çalışma ortamı · Anthropic SDK · Claude Agent SDK · OpenCode SDK · Copilot SDK |
 | **Lint**                | clippy · rustfmt (Rust) · oxlint · oxfmt (web SDK)                               |
@@ -519,9 +499,9 @@ op-studio/
 │   └── ...                   op-opmerge / op-pen-loader / op-design-lint / op-i18n /
 │                             op-config-store / op-process-io / op-acp / op-smoke / ...
 ├── packages/                 Web SDK ve editör/ajan entegrasyonları
-│   ├── op-web-sdk/           Salt okunur `.op` web görüntüleyici SDK'sı (wasm paketini sarmalar)
-│   ├── op-web-sdk-react/     React 19 adaptörü
-│   ├── op-web-sdk-vue/       Vue 3 adaptörü
+│   ├── op-studio-web-sdk/           Salt okunur `.op` web görüntüleyici SDK'sı (wasm paketini sarmalar)
+│   ├── op-studio-web-sdk-react/     React 19 adaptörü
+│   ├── op-studio-web-sdk-vue/       Vue 3 adaptörü
 │   ├── op-vscode/            `.op` ve `.fig` düzenleme için VS Code uzantısı
 │   ├── op-chrome-extension/  Oluşturulmuş web sayfalarını yakalamak için Chrome uzantısı
 │   ├── op-dsh/               DeepSeek Harness eklentisi (`@zseven-w/dsh-openpencil`)
