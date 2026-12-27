@@ -62,6 +62,22 @@ pub async fn mount_portable(canvas_id: String, assets: Object) -> Result<Portabl
 
 #[wasm_bindgen]
 impl PortableCanvas {
+    /// Extend the starter font in a standalone editor without reopening the
+    /// document or discarding the current selection or undo history.
+    pub fn complete_cjk_font(&self, bytes: &[u8]) -> Result<(), JsValue> {
+        if bytes.len() > 24 * 1024 * 1024
+            || crate::font_meta::parse_family(bytes).as_deref() != Some("Noto Sans SC")
+        {
+            return Err(JsValue::from_str("Invalid CJK font"));
+        }
+        crate::bundled_fonts_web::register_bundled_font(&self.inner, bytes)
+            .ok_or_else(|| JsValue::from_str("Could not register CJK font"))?;
+        let mut shell = self.inner.try_borrow_mut().map_err(|_| busy())?;
+        shell.host.invalidate_layout_scene();
+        shell.host.mark_editor_state_dirty();
+        RepaintContext::repaint(&mut *shell)
+    }
+
     /// Validate the complete file, including its image table, before replacing anything.
     pub fn open(&self, json: &str) -> Result<(), JsValue> {
         let parsed = parse_document_json(json).map_err(|e| JsValue::from_str(&e.to_string()))?;

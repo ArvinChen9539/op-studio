@@ -103,7 +103,7 @@ pub(crate) fn drain_pending_apply<C: RepaintContext + 'static>(inner: &Rc<RefCel
 }
 
 /// Register one fetched face and return the family it was registered under.
-fn register_bundled_font<C: RepaintContext + 'static>(
+pub(crate) fn register_bundled_font<C: RepaintContext + 'static>(
     inner: &Rc<RefCell<C>>,
     bytes: &[u8],
 ) -> Option<String> {

@@ -44,3 +44,26 @@ npm test
 点击 Agent，使用 WorkBuddy 账号完成授权。嵌入版用两分钟内有效的一次性连接码完成本机配对。只有点击生成或请求修改时才发送设计需求。默认不附带图层，选区修改仅附带用户确认的图层 ID、类型、纯文本、字号和纯色填充。最多 24 层。云端任务可能使用账号积分。应用前会检查设计版本和选区，拒绝覆盖已经更新的稿件。生成新稿在当前页新增画板，修改仅能作用于选中的图层。关闭等待窗口不会撤销已创建的云端任务。
 
 静态部署入口为 `/api/v1/workbuddy/canvas`，回调使用同域 `/api/v1/workbuddy/oauth/callback`。发布前请使用正式客户端核对实际授权、任务响应和编辑结果。连接器包仍使用本地插件格式，公开连接器市场需要按平台规范另行配置。
+
+## 独立 Web 编辑器的静态资源
+
+默认构建从同一站点并行读取运行资源，使用完整字体，不依赖外部服务。启用中文预览字体后，画布会先使用预览字形，完整字体在挂载后补载。编辑中的文档、选区与撤销历史会保留。
+
+要构建由 Cloudflare Pages 分发的版本，先按上面的步骤生成 `dist/wasm` 和 `dist/wasm/assets`。在本包目录运行下列命令，将示例域名换成实际的 HTTPS 来源，不带路径或末尾斜线。预览字体需要 FontTools 的 `pyftsubset`，字表包含常用界面和官方模板使用的字符。
+
+```sh
+pyftsubset ../../packaging/shared/fonts/NotoSansSC-VF.ttf \
+  --unicodes-file=tools/studio-preview-unicodes.txt \
+  --output-file=dist/studio-preview.ttf --layout-features='*' \
+  --name-IDs='*' --name-languages='*' --notdef-glyph --notdef-outline --recommended-glyphs
+OP_STUDIO_PREVIEW_FONT=dist/studio-preview.ttf \
+OP_STUDIO_ASSET_ORIGIN=https://assets.example.org \
+OP_STUDIO_SITE_ORIGIN=https://editor.example.org \
+node build.mjs dist/wasm dist
+```
+
+1. 只把 `dist/op-studio-web-assets.zip` 上传到 Pages。构建按清单生成带 SHA-256 文件名的静态资源和 `_headers`，允许编辑器来源跨域读取。不要上传整个 `dist`。公网请求不携带凭据和引荐来源。
+2. 将编辑器页面 CSP 的 `connect-src` 加上静态资源来源，保留原有的同源规则。在编辑器站点部署 `dist/studio/`，保留同源文件作为回退。不要给社区 API 或用户文档套用公共缓存策略。
+3. 确认浏览器能读取全部资源，阻断 CDN 时能从原站打开，且再次访问可命中本地缓存。旧版页面可能仍持有旧脚本，切换版本时应保留与旧脚本匹配的引擎。
+
+只需要预览字体时，可以仅设置 `OP_STUDIO_PREVIEW_FONT`。不设置 `OP_STUDIO_SITE_ORIGIN` 时，构建不会创建新的 Pages 压缩包。请求路径、长度和摘要来自构建清单，下载和缓存命中时均校验内容。

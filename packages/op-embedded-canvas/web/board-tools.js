@@ -216,7 +216,7 @@ export function createBlankCopyDocument(title = '未命名海报') {
             width: 1080,
             height: 1440,
             clip: true,
-            fills: [{ type: 'solid', color: '#f7f5f0' }],
+            fill: [{ type: 'solid', color: '#f7f5f0' }],
             children: [
               {
                 id: 'title-1',
@@ -229,7 +229,7 @@ export function createBlankCopyDocument(title = '未命名海报') {
                 fontFamily: 'Noto Sans SC',
                 fontSize: 96,
                 fontWeight: 700,
-                fill: '#18181b',
+                fill: [{ type: 'solid', color: '#18181b' }],
               },
               {
                 id: 'subtitle-1',
@@ -242,7 +242,7 @@ export function createBlankCopyDocument(title = '未命名海报') {
                 fontFamily: 'Noto Sans SC',
                 fontSize: 34,
                 fontWeight: 400,
-                fill: '#52525b',
+                fill: [{ type: 'solid', color: '#52525b' }],
               },
             ],
           },

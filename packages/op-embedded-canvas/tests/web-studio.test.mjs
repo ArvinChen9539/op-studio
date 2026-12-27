@@ -101,10 +101,19 @@ test('resolves op-image refs in exported SVG and parses dimensions', () => {
   const resolved = resolveInlineOpImages(svg, { images: { k1: 'data:image/png;base64,CCCC' } });
   assert.ok(resolved.includes('href="data:image/png;base64,CCCC"'));
   assert.deepEqual(parseSvgDimensions(resolved), { width: 1080, height: 1440 });
-  assert.equal(sanitizeDownloadName('10 荧光票根 · 周末街机', '.png'), '10-荧光票根-·-周末街机.png');
+  assert.equal(
+    sanitizeDownloadName('10 荧光票根 · 周末街机', '.png'),
+    '10-荧光票根-·-周末街机.png',
+  );
 });
 
 test('creates valid blank copy document', () => {
   const blank = createBlankCopyDocument('测试');
   assert.equal(listBoards(blank).length, 1);
+  const frame = blank.pages[0].children[0];
+  for (const node of [frame, ...frame.children]) {
+    assert.equal(node.fill.length, 1);
+    assert.equal(node.fill[0].type, 'solid');
+    assert.match(node.fill[0].color, /^#[0-9a-f]{6}$/i);
+  }
 });

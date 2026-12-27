@@ -11,6 +11,7 @@ import { gzipSync } from 'node:zlib';
 import { buildSync } from 'esbuild';
 import { spawnSync } from 'node:child_process';
 import demo from './demo.mjs';
+import { studioHtml, writeStudioManifest, writeStudioPages } from './studio-assets.mjs';
 import { templates } from './buddy/examples.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -66,6 +67,8 @@ for (const file of [
   'copy-store.js',
   'web-export.js',
   'web-studio.js',
+  'asset-loader.js',
+  'studio-sources.js',
   'studio.html',
   'studio.css',
 ])
@@ -133,10 +136,17 @@ write(join(out, 'NOTICE.txt'), notice);
 console.log('Portable HTML:', Buffer.byteLength(page));
 
 // Emit standalone OP Studio Web host bundle for same-origin web hosting (e.g. /studio/).
-write(join(studio, 'index.html'), read(join(host, 'studio.html'), 'utf8'));
-write(join(studioWeb, 'studio.css'), read(join(host, 'studio.css'), 'utf8'));
-write(join(studioWeb, 'studio.js'), bundle('web-studio.js', 'esm'));
+const runtime = writeStudioManifest({ host, studioAssets, resources });
+const studioScript = bundle('web-studio.js', 'esm');
+const studioCss = read(join(host, 'studio.css'), 'utf8');
+write(
+  join(studio, 'index.html'),
+  studioHtml(read(join(host, 'studio.html'), 'utf8'), studioScript, studioCss),
+);
+write(join(studioWeb, 'studio.css'), studioCss);
+write(join(studioWeb, 'studio.js'), studioScript);
 write(join(studioWeb, 'NOTICE.txt'), notice);
+writeStudioPages({ out, studioAssets, runtime, notice });
 console.log('Web Studio bundle ready:', studio);
 if (existsSync(join(here, 'qwenwork/qwapp.config.mjs'))) {
   cpSync(join(here, 'qwenwork'), qwen, { recursive: true });
