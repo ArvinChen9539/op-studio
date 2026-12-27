@@ -6,6 +6,7 @@ import init, { mount_portable } from './op_host_web.js';
 import { icon } from './catalog.js';
 import { cdn, runtime } from './studio-manifest.js';
 import { loadRuntime, finishFont } from './asset-loader.js';
+import { prepareCommunityCopy } from './community-download.js';
 import { loadCommunityCopy, waitForExternalHandoff } from './studio-sources.js';
 import {
   collectEditableLayers,
@@ -673,6 +674,8 @@ function bindControls() {
 async function boot() {
   try {
     el('logo').src = 'data:image/png;base64,' + icon;
+    const params = new URLSearchParams(location.search);
+    const prepared = prepareCommunityCopy(params);
     const loader = await loadRuntime({
       cdn,
       runtime,
@@ -690,7 +693,6 @@ async function boot() {
 
     bindControls();
 
-    const params = new URLSearchParams(location.search);
     const sourceParam = params.get('source');
     const workId = params.get('work');
     const boardParam = params.get('board') || '';
@@ -699,7 +701,7 @@ async function boot() {
 
     let ready = true;
     if (sourceParam === 'community' && workId) {
-      ready = await loadCommunityCopy(workId, boardParam, params, openCopyDocument);
+      ready = await loadCommunityCopy(workId, boardParam, params, openCopyDocument, prepared);
     } else if (isHandoff) {
       el('phase').textContent = '正在接收试排练习副本…';
       const { event, payload } = await waitForExternalHandoff();

@@ -69,6 +69,7 @@ for (const file of [
   'web-studio.js',
   'asset-loader.js',
   'studio-sources.js',
+  'community-download.js',
   'studio.html',
   'studio.css',
 ])

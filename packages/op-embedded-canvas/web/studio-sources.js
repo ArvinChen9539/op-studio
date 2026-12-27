@@ -1,3 +1,5 @@
+import { fetchCommunityCopy } from './community-download.js';
+
 const ALLOWED_HANDOFF_ORIGINS = new Set([
   'https://finiyang.com',
   'https://www.finiyang.com',
@@ -14,7 +16,7 @@ function isAllowedHandoffOrigin(origin) {
   return /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
 }
 
-export async function loadCommunityCopy(workId, boardName, params, openCopyDocument) {
+export async function loadCommunityCopy(workId, boardName, params, openCopyDocument, prepared) {
   const staticFile = params.get('file') || '';
   if (
     staticFile &&
@@ -51,17 +53,12 @@ export async function loadCommunityCopy(workId, boardName, params, openCopyDocum
   }
 
   el('phase').textContent = '正在校验社区作品许可并加载独立副本…';
-  const metaRes = await fetch(`/api/v1/community/works/${encodeURIComponent(workId)}`, {
-    credentials: 'same-origin',
-  });
-  if (!metaRes.ok) {
-    throw new Error(`无法读取社区作品（HTTP ${metaRes.status}）`);
-  }
-  const work = await metaRes.json();
-  const downloadUrl = work.download?.download_url || work.download?.url || '';
+  const result = await (prepared ?? fetchCommunityCopy(workId));
+  if (result.error) throw result.error;
+  const { work, documentJson } = result;
 
   // Strict Redline #1: View-only works cannot be opened for editing or download.
-  if (work.share_mode === 'showcase_only' || !downloadUrl) {
+  if (work.share_mode === 'showcase_only' || !documentJson) {
     const backHref = `/community/w/${encodeURIComponent(workId)}`;
     el('boot-progress').hidden = true;
     el('phase').textContent =
@@ -72,12 +69,7 @@ export async function loadCommunityCopy(workId, boardName, params, openCopyDocum
     return false;
   }
 
-  el('phase').textContent = `正在下载「${work.title}」源稿并创建独立副本…`;
-  const opRes = await fetch(downloadUrl, { credentials: 'same-origin' });
-  if (!opRes.ok) {
-    throw new Error(`源稿下载失败（HTTP ${opRes.status}）`);
-  }
-  const documentJson = await opRes.text();
+  el('phase').textContent = `正在为「${work.title}」创建独立副本…`;
   const authorName = work.author?.display_name || work.author?.handle || 'Community Author';
   const licenseId = work.license?.id || '';
   const licenseUri = work.license?.uri || '';
