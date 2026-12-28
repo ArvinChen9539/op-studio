@@ -47,8 +47,10 @@ pub(super) fn button(
             word("model3d.reset"),
             t.muted_foreground,
         ),
-        C::Spin | C::Shadows | C::Softbox => {
-            let (s, on) = if c == C::Softbox {
+        C::Spin | C::Shadows | C::Softbox | C::Clay => {
+            let (s, on) = if c == C::Clay {
+                (word("model3d.clay"), m.clay)
+            } else if c == C::Softbox {
                 (word("model3d.softbox"), m.softbox)
             } else if c == C::Spin {
                 (word("model3d.spin"), m.spin)

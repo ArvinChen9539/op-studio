@@ -54,12 +54,15 @@ pub(crate) struct StageLayout {
     locked: bool,
     single: bool,
     full: bool,
+    primitives_full: bool,
     mesh: bool,
     sculpt: Option<bool>,
     material: bool,
     shapes: bool,
     readonly: bool,
 }
+const FINISH_GRID_HEIGHT: f32 = Finish::ALL.len().div_ceil(4) as f32 * 31.;
+const MATERIAL_HEIGHT: f32 = 260. + FINISH_GRID_HEIGHT;
 impl StageLayout {
     pub fn new(state: &EditorState, model: Option<&Model3d>) -> Option<Self> {
         let m = model?;
@@ -73,6 +76,7 @@ impl StageLayout {
             locked: part.locked || readonly,
             single: m.parts.len() == 1,
             full: m.parts.len() >= MAX_PARTS,
+            primitives_full: m.primitive_slots_full(),
             mesh,
             sculpt: part.surface.as_ref().and_then(|s| s.sculpt).map(|c| c.0),
             material: state.editor_ui.stage.material_open,
@@ -84,7 +88,7 @@ impl StageLayout {
         (if self.shapes { SHAPES_H } else { 0. }) + if self.sculpt.is_some() { 36. } else { 0. }
     }
     pub fn height(self) -> f32 {
-        780. + self.extra() + if self.material { 353. } else { 0. }
+        814. + self.extra() + if self.material { MATERIAL_HEIGHT } else { 0. }
     }
     fn disabled(self, cell: Cell) -> bool {
         match cell {
@@ -93,7 +97,9 @@ impl StageLayout {
                     || match c {
                         C::Remove => self.locked || self.single,
                         C::Previous | C::Next => self.single,
-                        C::Duplicate | C::Add => self.full,
+                        C::Duplicate => self.full || (!self.mesh && self.primitives_full),
+                        C::Add => self.full || self.primitives_full,
+                        C::Kind(_) if self.mesh && self.primitives_full => true,
                         C::Kind(_) | C::Sculpt(_) | C::FinishType(_) | C::Color(_) => self.locked,
                         _ => false,
                     }
@@ -246,13 +252,13 @@ fn walk(x: f32, y: f32, width: f32, stage: Option<StageLayout>, mut visit: impl 
                 Cell::Value(f),
                 r(
                     (half + GAP) * (i % 2) as f32,
-                    dy + 570. + (i / 2) as f32 * 36.,
+                    dy + 477. + FINISH_GRID_HEIGHT + (i / 2) as f32 * 36.,
                     half,
                     30.,
                 ),
             );
         }
-        dy += 353.;
+        dy += MATERIAL_HEIGHT;
     }
     dy += 40.;
     visit(Cell::Divider, div(dy + 442.));
@@ -282,8 +288,9 @@ fn walk(x: f32, y: f32, width: f32, stage: Option<StageLayout>, mut visit: impl 
     visit(Cell::Tool(C::Spin), r(0., dy + 597., half, 28.));
     visit(Cell::Tool(C::Shadows), r(half + GAP, dy + 597., half, 28.));
     visit(Cell::Tool(C::Softbox), r(0., dy + 631., w, 28.));
-    visit(Cell::Divider, div(dy + 672.));
-    visit(Cell::Export, r(0., dy + 690., w, 34.));
+    visit(Cell::Tool(C::Clay), r(0., dy + 665., w, 28.));
+    visit(Cell::Divider, div(dy + 706.));
+    visit(Cell::Export, r(0., dy + 724., w, 34.));
 }
 
 pub(super) fn actions(

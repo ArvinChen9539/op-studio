@@ -36,6 +36,8 @@ pub(super) struct Painted {
     /// Shade as a coat of strands instead of a two-sided sheet.
     #[serde(default)]
     strands: bool,
+    #[serde(default)]
+    pub(super) atlas: Option<super::atlas::Atlas>,
 }
 
 fn octahedral(n: Vec3) -> [i8; 2] {

@@ -204,7 +204,8 @@ fn cached_pose_is_bound_to_one_page_revision_and_selection() {
 
 #[test]
 fn model3d_full_detail_budget_counts_instances_and_hidden_surfaces() {
-    let faces = vec![[0u32, 1, 2]; 64_000];
+    const BATCH: usize = 50_000;
+    let faces = vec![[0u32, 1, 2]; BATCH];
     let mesh: crate::model_surface::Surface = serde_json::from_value(serde_json::json!({
         "vertices": [[0,0,0], [0,0.5,0], [0.5,0,0]],
         "colors": [[30,30,30], [20,20,20], [40,40,40]],
@@ -213,16 +214,98 @@ fn model3d_full_detail_budget_counts_instances_and_hidden_surfaces() {
     .unwrap();
     let mut spec = Model3d::default();
     spec.parts.clear();
-    for i in 0..25 {
+    for i in 0..MAX_CUSTOM_TRIANGLES / BATCH {
         let mut part = Part::new(format!("Layer {i}"), Solid::Box);
         part.surface = Some(mesh.clone());
         spec.parts.push(part);
     }
-    assert_eq!(spec.parts.len() * 64_000, MAX_CUSTOM_TRIANGLES);
+    assert_eq!(spec.parts.len() * BATCH, MAX_CUSTOM_TRIANGLES);
     spec.validate().unwrap();
     let mut extra = Part::new("Hidden".into(), Solid::Box);
     extra.hidden = true;
     extra.surface = Some(serde_json::from_str("[[[0,0,0],[0,0.5,0],[0.5,0,0]]]").unwrap());
     spec.parts.push(extra);
     assert!(spec.validate().unwrap_err().contains("custom triangles"));
+}
+
+#[test]
+fn model3d_only_index_dense_stages_get_extra_faces() {
+    assert_eq!(triangle_budget(1_600_000), 2_000_000);
+    assert_eq!(triangle_budget(1_600_001), 1_600_000);
+    assert_eq!(triangle_budget(usize::MAX), BASE_CUSTOM_TRIANGLES);
+
+    // A final hidden instance can move a stage out of the compact tier.
+    // Repeated instances must count even though the backing mesh is shared.
+    let faces = vec![[0u32, 1, 2]; 64_000];
+    let mut vertices = vec![[0.0, 0.0, 0.0]; 64_000];
+    vertices[1][0] = 0.5;
+    vertices[2][1] = 0.5;
+    let mesh: crate::model_surface::Surface = serde_json::from_value(serde_json::json!({
+        "vertices": vertices,
+        "colors": vec![[40, 20, 20]; 64_000],
+        "faces": faces
+    }))
+    .unwrap();
+    let mut spec = Model3d::default();
+    spec.parts.clear();
+    for i in 0..25 {
+        let mut part = Part::new(format!("Dense {i}"), Solid::Box);
+        part.surface = Some(mesh.clone());
+        spec.parts.push(part);
+    }
+    spec.validate().unwrap();
+    let mut last = Part::new("Hidden".into(), Solid::Box);
+    last.hidden = true;
+    last.surface = Some(serde_json::from_str("[[[0,0,0],[0,0.5,0],[0.5,0,0]]]").unwrap());
+    spec.parts.push(last);
+    let error = spec.validate().unwrap_err();
+    assert!(error.contains("1600000 custom triangles"), "{error}");
+    spec.parts.reverse();
+    assert!(spec
+        .validate()
+        .unwrap_err()
+        .contains("1600000 custom triangles"));
+}
+
+#[test]
+fn compact_regions_share_stage_without_raising_procedural_capacity() {
+    let mut m = Model3d::default();
+    let mut patch = Part::new("Patch".into(), Solid::Sphere);
+    let tile: crate::model_surface::Surface = serde_json::from_value(serde_json::json!({
+        "vertices": [[0,0,0], [0,0.5,0], [0.5,0,0]],
+        "colors": [[151,151,151],[151,151,151],[151,151,151]],
+        "faces": [[0,1,2]]
+    }))
+    .unwrap();
+    patch.surface = Some(tile);
+    m.parts = (0..MAX_PARTS)
+        .map(|i| {
+            let mut p = patch.clone();
+            p.id = format!("patch {i}");
+            p
+        })
+        .collect();
+    m.active = MAX_PARTS - 1;
+    m.validate().unwrap();
+    let json = serde_json::to_string(&m).unwrap();
+    assert_eq!(Model3d::parse(&json).unwrap().active, MAX_PARTS - 1);
+    m.change(Control3d::Duplicate);
+    assert_eq!(m.parts.len(), MAX_PARTS);
+    m.parts.push(Part::new("overflow".into(), Solid::Sphere));
+    assert!(m.validate().is_err());
+    m.parts.truncate(256);
+    for p in &mut m.parts {
+        p.surface = None;
+    }
+    m.active = 255;
+    m.validate().unwrap();
+    m.change(Control3d::Add);
+    assert_eq!(m.parts.len(), 256);
+    m.parts.push(patch);
+    m.active = 256;
+    m.validate().unwrap();
+    m.change(Control3d::Kind(Solid::Sphere));
+    assert!(m.parts[256].surface.is_some());
+    m.parts[256].surface = None;
+    assert!(m.validate().is_err());
 }

@@ -15,9 +15,13 @@ pub enum Finish {
     Satin,
     Pearl,
     Lace,
+    Skin,
+    Hair,
+    Sheer,
+    Patent,
 }
 impl Finish {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 16] = [
         Self::Plain,
         Self::Stone,
         Self::Gold,
@@ -30,6 +34,10 @@ impl Finish {
         Self::Satin,
         Self::Pearl,
         Self::Lace,
+        Self::Skin,
+        Self::Hair,
+        Self::Sheer,
+        Self::Patent,
     ];
     /// Locale key of the finish's name.
     pub fn label_key(self) -> &'static str {
@@ -46,6 +54,10 @@ impl Finish {
             Self::Satin => "model3d.finish.satin",
             Self::Pearl => "model3d.finish.pearl",
             Self::Lace => "model3d.finish.lace",
+            Self::Skin => "model3d.finish.skin",
+            Self::Hair => "model3d.finish.hair",
+            Self::Sheer => "model3d.finish.sheer",
+            Self::Patent => "model3d.finish.patent",
         }
     }
     pub fn preset(self) -> [f32; 4] {
@@ -61,7 +73,11 @@ impl Finish {
             Self::Satin => [0.12, 0.235, 0.28, 13.],
             Self::Pearl => [0.15, 0.18, 0.05, 12.],
             Self::Lace => [0., 0.61, 0.67, 6.],
+            Self::Skin => [0., 0.62, 0.65, 4.6],
             Self::Silk => [0., 0.49, 0.28, 4.],
+            Self::Hair => [0., 0.39, 0., 9.],
+            Self::Sheer => [0., 0.55, 0., 7.],
+            Self::Patent => [0., 0.15, 0., 7.],
         }
     }
 }
@@ -71,7 +87,13 @@ impl super::Part {
     pub fn apply_finish(&mut self, f: Finish) {
         self.finish = f;
         [self.metallic, self.roughness, self.bump, self.tile_size] = f.preset();
-        self.specular = 1.;
+        self.specular = match f {
+            Finish::Skin => 0.18,
+            Finish::Hair => 0.105,
+            Finish::Sheer => 0.128,
+            Finish::Patent => 0.51,
+            _ => 1.,
+        };
         [
             self.clearcoat,
             self.coat_roughness,
@@ -86,6 +108,9 @@ impl super::Part {
             Finish::Lace => [0., 0.15, 0.29, 0.66, 0.12],
             Finish::Fur => [0., 0.15, 0.37, 0.74, 0.],
             Finish::Iron => [0., 0.15, 0., 0.45, 0.46],
+            Finish::Hair => [0., 0.15, 0.21, 0.48, 0.84],
+            Finish::Sheer => [0., 0.15, 0.15, 0.36, 0.29],
+            Finish::Patent => [0.91, 0.15, 0., 0.45, 0.],
             _ => [0., 0.15, 0., 0.45, 0.],
         };
     }

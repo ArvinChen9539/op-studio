@@ -35,7 +35,8 @@ struct Binary {
     views: Vec<Value>,
     accessors: Vec<Value>,
     images: Vec<Value>,
-    maps: HashMap<usize, usize>,
+    samplers: Vec<Value>,
+    maps: HashMap<(usize, [jian_widgets::scene3d::Wrap3d; 2], bool), usize>,
 }
 impl Binary {
     fn append(&mut self, data: impl Iterator<Item = u8>, count: usize, vector: bool) -> usize {
@@ -47,7 +48,7 @@ impl Binary {
         self.accessors.len() - 1
     }
     fn image(&mut self, map: &jian_widgets::scene3d::Texture3d) -> Result<usize, String> {
-        let key = map.pixels().as_ptr() as usize;
+        let key = (map.pixels().as_ptr() as usize, map.wrap, map.nearest);
         if let Some(&i) = self.maps.get(&key) {
             return Ok(i);
         }
@@ -69,6 +70,17 @@ impl Binary {
         self.views
             .push(json!({"buffer":0,"byteOffset":offset,"byteLength":self.bytes.len()-offset}));
         self.bytes.resize(self.bytes.len().next_multiple_of(4), 0);
+        let [wrap_s, wrap_t] = map.wrap.map(|v| match v {
+            jian_widgets::scene3d::Wrap3d::Clamp => 33071,
+            jian_widgets::scene3d::Wrap3d::Mirror => 33648,
+            jian_widgets::scene3d::Wrap3d::Repeat => 10497,
+        });
+        let mut sampler = json!({"wrapS":wrap_s, "wrapT":wrap_t});
+        if map.nearest {
+            sampler["magFilter"] = json!(9728);
+            sampler["minFilter"] = json!(9728);
+        }
+        self.samplers.push(sampler);
         self.maps.insert(key, index);
         Ok(index)
     }
@@ -149,9 +161,10 @@ impl Binary {
         if !self.images.is_empty() {
             doc["textures"] = Value::Array(
                 (0..self.images.len())
-                    .map(|source| json!({"source":source}))
+                    .map(|source| json!({"source":source, "sampler":source}))
                     .collect(),
             );
+            doc["samplers"] = Value::Array(self.samplers);
             doc["images"] = Value::Array(self.images);
         }
         doc["bufferViews"] = Value::Array(self.views);
@@ -281,9 +294,9 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
         }
         if p.opacity < 1. {
             mat["alphaMode"] = json!("BLEND");
-        } else if p.openwork > 0. {
+        } else if let Some(map) = obj.mesh.texture().filter(|map| map.cutoff > 0.) {
             mat["alphaMode"] = json!("MASK");
-            mat["alphaCutoff"] = json!(0.5);
+            mat["alphaCutoff"] = json!(map.cutoff);
         }
         if let Some(tex) = obj.mesh.texture() {
             mat["pbrMetallicRoughness"]["baseColorTexture"] = json!({"index":bin.image(tex)?});
@@ -338,6 +351,44 @@ pub fn encode(model: &Model3d) -> Result<Vec<u8>, String> {
 mod tests {
     use super::*;
     use op_editor_core::model3d::Control3d;
+    #[test]
+    fn model3d_authored_color_and_normal_maps_match_viewport_and_glb() {
+        let mut m = Model3d::parse(
+            r#"{"parts":[{"id":"fabric","kind":"box","finish":"skin",
+            "tile_size":6.0,"bump":0.75,"surface":{
+              "vertices":[[-0.4,0,0],[0.4,0,0],[0,0.4,0]],"faces":[[0,1,2]],
+              "colors":[[255,255,255],[255,255,255],[255,255,255]],
+              "atlas":{"width":1,"height":1,"uv":[[0,0],[1,0],[0,1]],
+                       "cutoff":85,"rgba":"AQID/w==","normal_rgb":"gID/"}}}]}"#,
+        )
+        .unwrap();
+        for tile in [6., 1., 42.] {
+            m.parts[0].tile_size = tile;
+            let view = crate::widgets::model3d::render_scene(&m, 1., 0.);
+            let mesh = &view.objects[0].mesh;
+            assert!(mesh.diffusion() > 0.);
+            assert_eq!(mesh.uvs().unwrap()[1], [1., 0.]);
+            assert_eq!(mesh.texture().unwrap().pixels(), &[1, 2, 3, 255]);
+            let finish = mesh.finish().unwrap();
+            assert_eq!(finish.normal_scale, 0.75);
+            assert_eq!(
+                finish.normal_map.as_ref().unwrap().pixels(),
+                &[128, 128, 255, 255]
+            );
+        }
+        let bytes = encode(&m).unwrap();
+        let end = 20 + u32::from_le_bytes(bytes[12..16].try_into().unwrap()) as usize;
+        let doc: Value = serde_json::from_slice(&bytes[20..end]).unwrap();
+        assert_eq!(doc["materials"][0]["alphaMode"], "MASK");
+        assert!((doc["materials"][0]["alphaCutoff"].as_f64().unwrap() - 1. / 3.).abs() < 1e-6);
+        assert_eq!(doc["materials"][0]["normalTexture"]["index"], 1);
+        for i in 0..2 {
+            assert_eq!(doc["textures"][i]["sampler"], i);
+            assert_eq!(doc["samplers"][i]["wrapS"], 33071);
+            assert_eq!(doc["samplers"][i]["wrapT"], 33071);
+        }
+    }
+
     #[test]
     fn model3d_glb_has_independent_mesh_nodes_and_no_editor_guides() {
         let mut m = Model3d::default();

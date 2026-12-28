@@ -4,10 +4,14 @@ use super::{canvas_viewport_overlay, PaintCx};
 use crate::layout_scene::SceneNode;
 use crate::{Color, ImageBlendMode, Point2D, Rect};
 use jian_widgets::scene3d::{Camera3d, EulerRot, Mat4, Mesh3d, Object3d, Quat, Scene3d, Vec3};
-use op_editor_core::model3d::{Model3d, Solid};
+use op_editor_core::model3d::{Model3d, Palette, Rig, Solid};
 use std::f32::consts::{PI, TAU};
 use std::sync::{Arc, OnceLock};
 
+#[path = "ambient_contact.rs"]
+mod ambient_contact;
+#[path = "rig_capture.rs"]
+mod rig_capture;
 #[path = "rig_skin.rs"]
 pub(super) mod rig_skin;
 
@@ -151,12 +155,87 @@ pub fn render_scene(spec: &Model3d, aspect: f32, seconds: f32) -> Scene3d {
 
 fn posed_scene(spec: &Model3d, aspect: f32, seconds: f32, target: rig_skin::Target) -> Scene3d {
     let mut stage = bind_scene(spec, aspect, seconds);
-    if spec.rig.as_ref().is_none_or(|r| capture_pose(r, r.active)) {
-        apply_capture(spec, &mut stage, seconds, target);
-    }
-    rig_skin::apply(spec, &mut stage.objects, seconds, target);
+    let playback = spec.rig.as_ref().map(|r| (r.active, r.clock(seconds)));
+    pose_stage(spec, &mut stage, seconds, target, playback);
     stage
 }
+
+/// Share the exact preview clock and palette between appearance and geometry.
+pub(super) fn pose_stage(
+    spec: &Model3d,
+    stage: &mut Scene3d,
+    seconds: f32,
+    target: rig_skin::Target,
+    playback: Option<(usize, f32)>,
+) {
+    if let (Some(rig), Some((clip, time))) = (&spec.rig, playback) {
+        let palette = rig.sample(clip, time);
+        if capture_pose(rig, clip) {
+            apply_capture(spec, stage, seconds, target, None, playback);
+        } else if target == rig_skin::Target::Viewport {
+            apply_capture(
+                spec,
+                stage,
+                seconds,
+                target,
+                Some((rig, &palette)),
+                playback,
+            );
+        }
+        rig_skin::apply_pose(spec, &mut stage.objects, rig, &palette, target);
+    } else {
+        apply_capture(spec, stage, seconds, target, None, None);
+    }
+    ambient_contact::apply(spec, stage, target);
+    if spec.clay && stage.camera.orthographic_height.is_some() {
+        fit_clay_depth(stage);
+    }
+}
+
+// The regular orbit range reserves thousands of units for staging. A close
+// orthographic inspection needs more separation at eyelids and fabric edges.
+// Clip against the projected half-extents after posing, without changing the
+// lens or camera position. Quantized bands avoid sub-texel changes at rest.
+fn fit_clay_depth(stage: &mut Scene3d) {
+    let camera = &mut stage.camera;
+    let axis = (camera.eye - camera.target).normalize_or_zero();
+    let distance = camera.eye.distance(camera.target);
+    let mut extent = 0_f32;
+    for obj in &stage.objects {
+        let (center, half) = obj.mesh.local_bounds();
+        let mut include = |transform: Mat4| {
+            let mid = transform.transform_point3(center);
+            let projected = (transform.transpose() * axis.extend(0.)).truncate().abs();
+            let outer = (mid - camera.target).dot(axis).abs() + half.dot(projected);
+            if !outer.is_finite() {
+                return false;
+            }
+            extent = extent.max(outer);
+            true
+        };
+        if let Some((_, palette)) = obj.mesh.joints() {
+            // A convex combination of skin matrices stays inside the
+            // interval spanned by their bounds. No vertex readback needed.
+            if !palette.iter().all(|bone| include(obj.transform * *bone)) {
+                return;
+            }
+        } else if !include(obj.transform) {
+            return;
+        }
+    }
+    // Keep a displacement allowance for interactive tools. Use a wider
+    // minimum band on large scenes, even when seen almost edge-on.
+    let reserve = (distance - 256.).clamp(0., 256.) * 0.25;
+    let needed = (extent * 1.125 + 4.).max(reserve);
+    let range = needed.log2().ceil().exp2();
+    let near = (distance - range).max(0.5);
+    let far = distance + range;
+    if range.is_finite() && near < far && far.is_finite() && axis != Vec3::ZERO {
+        camera.near = near;
+        camera.far = far;
+    }
+}
+
 pub(super) fn radius(spec: &Model3d) -> f32 {
     let target = Vec3::from(spec.camera_target.unwrap_or_default());
     spec.parts
@@ -180,13 +259,22 @@ pub(super) fn capture_pose(rig: &op_editor_core::model3d::Rig, clip: usize) -> b
 
 // Only apply view-dependent data in the viewport. A GLB export of the
 // bind pose must keep relightable materials, independent of the camera.
-pub(super) fn apply_capture(
+fn apply_capture(
     spec: &Model3d,
     stage: &mut Scene3d,
     seconds: f32,
     target: rig_skin::Target,
+    pose: Option<(&Rig, &Palette)>,
+    playback: Option<(usize, f32)>,
 ) {
-    if spec.orthographic_height.is_none() || !spec.softbox || spec.shadows {
+    // Captures combined with cast shadows belong only in the live viewport.
+    // Exporters need the unlit source colours and the undeformed rest materials.
+    let capture_shadows = spec.shadow_capture && matches!(target, rig_skin::Target::Viewport);
+    if spec.clay
+        || !spec.softbox
+        || (spec.shadows && !capture_shadows)
+        || (spec.orthographic_height.is_none() && !spec.lens_capture)
+    {
         return;
     }
     let yaw = spec.yaw + if spec.spin { seconds * 30. } else { 0. };
@@ -194,20 +282,80 @@ pub(super) fn apply_capture(
         let p = &spec.parts[object.id as usize];
         let Some(surface) = &p.surface else { continue };
         let [x, y, z] = p.rotate;
-        if x != 0. || z != 0. || p.emission != 0. {
+        if x != 0. || z != 0. || p.emission != 0. || !surface.has_radiance() {
             continue;
         }
+        let (view_yaw, view_pitch, view_weight) = if stage.camera.orthographic_height.is_none() {
+            let posed = pose
+                .zip(p.skin.as_ref())
+                .map(|((rig, palette), skin)| (rig, palette, skin));
+            let ray = match (&spec.rig, &p.skin) {
+                (Some(rig), Some(skin)) if p.capture_at_joint => rig_capture::joint_ray(
+                    stage.camera.eye,
+                    rig,
+                    pose.map(|(_, palette)| palette),
+                    skin.bone,
+                ),
+                _ => rig_capture::perspective(stage.camera.eye, object, posed),
+            };
+            let Some(view) = ray else {
+                continue;
+            };
+            view
+        } else {
+            (yaw, spec.pitch, 1.)
+        };
+        let relative_light = spec.light + (yaw - view_yaw);
+        // Skin keeps a small relightable component so the normal map
+        // remains visible under calibrated studio lighting.
+        let detail =
+            if p.finish == op_editor_core::model3d::Finish::Skin && !object.mesh.radiance_gain() {
+                1. - 0.33 * p.bump.min(1.)
+            } else {
+                1.
+            };
+        let detail = detail * view_weight;
         let lit = match target {
-            rig_skin::Target::Viewport => surface.viewport_radiance(
-                &object.mesh,
-                yaw - y,
-                spec.pitch,
-                spec.light,
-                spec.fill_light,
-            ),
+            rig_skin::Target::Viewport => {
+                let (azimuth, pitch, weight) =
+                    if let (Some((rig, palette)), Some(skin)) = (pose, &p.skin) {
+                        let projected = if p.capture_at_joint {
+                            rig_capture::at_joint(palette, skin.bone, view_yaw, view_pitch)
+                        } else {
+                            rig_capture::reproject(rig, palette, skin, object, view_yaw, view_pitch)
+                        };
+                        let Some(projected) = projected else {
+                            continue;
+                        };
+                        projected
+                    } else {
+                        (view_yaw, view_pitch, 1.)
+                    };
+                // Use the same playback cursor as skinning, including scrubbed previews.
+                // The base BRDF, mesh coverage, and geometry export stay independent.
+                let gain = match (p.capture_fade, &spec.rig, playback) {
+                    (Some(fade), Some(rig), Some((clip, time))) => fade.weight(rig, clip, time),
+                    _ => 1.,
+                };
+                rig_capture::viewport_lighting(
+                    p,
+                    &object.mesh,
+                    [azimuth - y, pitch, spec.light, spec.fill_light],
+                    yaw - view_yaw,
+                    weight * detail,
+                    gain,
+                )
+            }
             rig_skin::Target::Geometry => surface
-                .sampled_radiance(yaw - y, spec.pitch, spec.light, spec.fill_light)
-                .and_then(|samples| object.mesh.clone().with_radiance(samples).ok()),
+                .sampled_radiance(view_yaw - y, view_pitch, relative_light, spec.fill_light)
+                .and_then(|mut samples| {
+                    if detail < 1. {
+                        for v in &mut samples {
+                            v[3] = (f32::from(v[3]) * detail).round() as u8;
+                        }
+                    }
+                    object.mesh.clone().with_radiance(samples).ok()
+                }),
         };
         if let Some(mesh) = lit {
             object.mesh = mesh;
@@ -257,12 +405,14 @@ pub(crate) fn bind_scene(spec: &Model3d, aspect: f32, seconds: f32) -> Scene3d {
                 Vec3::from(p.at),
             );
             let [r, g, b] = p.rgb().unwrap_or([120, 120, 120]);
-            Object3d::new(
+            let mut object = Object3d::new(
                 i as u64,
-                super::material3d::material_mesh(p),
+                super::material3d::material_mesh(p).with_alpha_core(p.alpha_core),
                 transform,
                 Color::rgb_u8(r, g, b),
-            )
+            );
+            object.blend_group = p.blend_group.map(u64::from);
+            object
         })
         .collect();
     Scene3d {
@@ -271,7 +421,20 @@ pub(crate) fn bind_scene(spec: &Model3d, aspect: f32, seconds: f32) -> Scene3d {
         light_direction: Vec3::new(lx, 1.15, lz),
         ambient: spec.fill_light,
         softbox: spec.softbox,
-        shadow: spec.shadows.then_some((Vec3::ZERO, 160.)),
+        clay: spec.clay,
+        shadow: spec.shadows.then(|| {
+            // An orthographic detail can be only a few units across and
+            // far from the origin. Give it a local shadow map with room
+            // for off-camera blockers. Keep the world map for wide views
+            // and for existing material projects.
+            if let (true, Some(span)) = (spec.clay, orthographic_height) {
+                let crop = 0.65 * span * aspect.hypot(1.);
+                if crop < 160. {
+                    return (target, crop.max(15.));
+                }
+            }
+            (Vec3::ZERO, 160.)
+        }),
         ..Default::default()
     }
 }
@@ -296,8 +459,11 @@ pub(super) fn paint(
     let Ok(spec) = Model3d::parse(raw) else {
         return false;
     };
-    let time = if spec.spin || spec.rig.as_ref().is_some_and(|r| r.playing) {
+    let time = if spec.spin {
         crate::shader_clock::animated_time_seconds()
+    } else if let Some(r) = spec.rig.as_ref().filter(|r| r.playing) {
+        let clip = &r.clips[r.active];
+        crate::shader_clock::time_while(|t| !clip.play_once || r.clock(t) < clip.duration)
     } else {
         0.
     };
@@ -506,6 +672,112 @@ mod tests {
         assert!(!scene(&m, 1., 0.).softbox);
         assert!(!m.encode().unwrap().contains("softbox"));
     }
+    #[test]
+    fn clay_is_reversible_and_does_not_repaint_parts() {
+        let mut spec = Model3d::default();
+        let original = spec.encode().unwrap();
+        assert!(!original.contains("\"clay\""));
+        let parts = spec.parts.clone();
+        spec.change(Control3d::Clay);
+        assert!(render_scene(&spec, 1., 0.).clay);
+        assert_eq!(parts, spec.parts);
+        let saved = spec.encode().unwrap();
+        assert!(Model3d::parse(&saved[6..]).unwrap().clay);
+        spec.change(Control3d::Clay);
+        assert_eq!(original, spec.encode().unwrap());
+    }
+    #[test]
+    fn model3d_alpha_core_round_trip_does_not_duplicate_editable_parts() {
+        let mut spec = Model3d::default();
+        assert!(!spec.encode().unwrap().contains("alpha_core"));
+        spec.parts[0].alpha_core = true;
+        let parsed = Model3d::parse(&spec.encode().unwrap()[6..]).unwrap();
+        let view = render_scene(&parsed, 1., 0.);
+        assert_eq!(view.objects.len(), parsed.parts.len());
+        assert!(view.objects[0].mesh.alpha_core());
+        assert!(view.objects.iter().skip(1).all(|o| !o.mesh.alpha_core()));
+    }
+    #[test]
+    fn split_layer_ids_round_trip_without_reusing_pick_ids() {
+        let mut spec = Model3d::default();
+        let mut second = spec.parts[0].clone();
+        second.id = "piece-b".into();
+        spec.parts = vec![spec.parts.remove(0), second];
+        spec.active = 0;
+        for part in &mut spec.parts {
+            part.blend_group = Some(18);
+            part.opacity = 0.4;
+        }
+        let encoded = spec.encode().unwrap();
+        let parsed = Model3d::parse(&encoded[6..]).unwrap();
+        let scene = render_scene(&parsed, 1., 0.);
+        assert_eq!(scene.objects[0].blend_group, Some(18));
+        assert_eq!(scene.objects[1].blend_group, Some(18));
+        assert_ne!(scene.objects[0].id, scene.objects[1].id);
+    }
+    #[test]
+    fn clay_shadows_follow_the_detail_camera_only() {
+        let mut spec = Model3d {
+            camera_target: Some([5., 72., 9.]),
+            orthographic_height: Some(12.),
+            shadows: true,
+            zoom: 1.,
+            ..Default::default()
+        };
+        let world = Some((Vec3::ZERO, 160.));
+        let target = Vec3::new(5., 72., 9.);
+        assert_eq!(bind_scene(&spec, 1., 0.).shadow, world);
+        spec.clay = true;
+        assert_eq!(bind_scene(&spec, 1., 0.).shadow, Some((target, 15.)));
+        let wide = bind_scene(&spec, 3., 0.).shadow.unwrap();
+        assert_eq!(wide.0, target);
+        assert!(wide.1 > 24. && wide.1 < 25.);
+        spec.zoom = 2.;
+        assert_eq!(bind_scene(&spec, 3., 0.).shadow, Some((target, 15.)));
+        spec.orthographic_height = Some(500.);
+        assert_eq!(bind_scene(&spec, 1., 0.).shadow, world);
+        spec.orthographic_height = None;
+        assert_eq!(bind_scene(&spec, 1., 0.).shadow, world);
+        spec.shadows = false;
+        assert!(bind_scene(&spec, 1., 0.).shadow.is_none());
+    }
+
+    #[test]
+    fn clay_depth_uses_posed_bounds_without_moving_the_camera() {
+        let mut spec = Model3d {
+            orthographic_height: Some(36.),
+            camera_target: Some([7., 23., 41.]),
+            yaw: 63.,
+            pitch: -7.,
+            ..Default::default()
+        };
+        let coarse = render_scene(&spec, 1., 0.);
+        spec.clay = true;
+        let mut inspected = render_scene(&spec, 1., 0.);
+        assert_eq!(coarse.camera.eye, inspected.camera.eye);
+        assert_eq!(coarse.camera.target, inspected.camera.target);
+        assert!(
+            inspected.camera.far - inspected.camera.near < coarse.camera.far - coarse.camera.near
+        );
+        let dir = (inspected.camera.target - inspected.camera.eye).normalize();
+        inspected.objects[0].transform =
+            Mat4::from_translation(dir * 810.) * inspected.objects[0].transform;
+        fit_clay_depth(&mut inspected);
+        for object in &inspected.objects {
+            for &point in object.mesh.positions() {
+                let placed = object.transform.transform_point3(point.into());
+                let z = dir.dot(placed - inspected.camera.eye);
+                assert!((inspected.camera.near..inspected.camera.far).contains(&z));
+            }
+        }
+        spec.orthographic_height = None;
+        let perspective = render_scene(&spec, 1., 0.);
+        spec.clay = false;
+        let prior = render_scene(&spec, 1., 0.);
+        assert_eq!(prior.camera.near, perspective.camera.near);
+        assert_eq!(prior.camera.far, perspective.camera.far);
+    }
+
     #[test]
     fn model3d_depth_pick_and_spin() {
         let mut spec = Model3d {

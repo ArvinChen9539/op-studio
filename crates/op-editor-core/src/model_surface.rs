@@ -11,6 +11,7 @@ mod radiance;
 
 #[derive(Clone, Debug)]
 pub struct Surface {
+    shared: Option<Arc<str>>,
     radiance: Option<Arc<radiance::Capture>>,
     // The wire format is an immutable JSON string. Validate and quote it
     // once rather than escaping megabytes of base64 on every pose commit.
@@ -21,11 +22,22 @@ pub struct Surface {
 }
 impl PartialEq for Surface {
     fn eq(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.packed, &other.packed) || self.packed.get() == other.packed.get()
+        (Arc::ptr_eq(&self.packed, &other.packed) || self.packed.get() == other.packed.get())
+            && (match (&self.shared, &other.shared) {
+                (Some(a), Some(b)) => Arc::ptr_eq(a, b) || a == b,
+                (None, None) => true,
+                _ => false,
+            })
     }
 }
 impl Serialize for Surface {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        if let Some(shared) = &self.shared {
+            // A standalone part (clipboard / export) always carries its maps.
+            let full =
+                part_set::inline(self.payload(), shared).map_err(serde::ser::Error::custom)?;
+            return s.serialize_str(&full);
+        }
         if s.is_human_readable() {
             self.packed.serialize(s)
         } else {
@@ -33,8 +45,12 @@ impl Serialize for Surface {
         }
     }
 }
+#[path = "model_atlas.rs"]
+mod atlas;
 #[path = "model_painted.rs"]
 mod painted;
+#[path = "model_part_set.rs"]
+pub(crate) mod part_set;
 #[path = "model_sculpt.rs"]
 mod sculpt;
 use sculpt::Sculpt;
@@ -67,6 +83,33 @@ impl Surface {
         self.packed.get().len()
     }
 
+    pub(crate) fn check_atlas(
+        &self,
+        part: &crate::model3d::Part,
+        pixels: &mut part_set::MapBudget,
+    ) -> Result<(), String> {
+        pixels.include(self)?;
+        if self.mesh.texture().is_some()
+            && (part.openwork > 0. || part.finish == crate::model3d::Finish::Fur)
+        {
+            return Err("an authored atlas cannot use generated cutouts or fibers".into());
+        }
+        Ok(())
+    }
+
+    fn atlas_pixels(&self) -> usize {
+        let Some(tex) = self.mesh.texture() else {
+            return 0;
+        };
+        let [w, h] = tex.size();
+        let layers = 1 + usize::from(self.mesh.finish().is_some_and(|f| f.normal_map.is_some()));
+        w as usize * h as usize * layers
+    }
+
+    pub fn has_radiance(&self) -> bool {
+        self.radiance.is_some()
+    }
+
     /// Display-space radiance for an orthographic studio turntable.
     pub fn sampled_radiance(
         &self,
@@ -88,6 +131,20 @@ impl Surface {
         light: f32,
         fill: f32,
     ) -> Option<Mesh3d> {
+        self.weighted_viewport_radiance(mesh, yaw, pitch, light, fill, 1.)
+    }
+
+    /// Reduce the contribution of a measured ring when a pose departs
+    /// from the orientation represented by the capture.
+    pub fn weighted_viewport_radiance(
+        &self,
+        mesh: &Mesh3d,
+        yaw: f32,
+        pitch: f32,
+        light: f32,
+        fill: f32,
+        confidence: f32,
+    ) -> Option<Mesh3d> {
         let capture = self.radiance.as_ref()?;
         if mesh.positions().len() != self.mesh.positions().len() {
             return None;
@@ -98,7 +155,7 @@ impl Surface {
                 capture.bytes.clone(),
                 first,
                 fraction,
-                f32::from(weight) / 255.,
+                f32::from(weight) / 255. * confidence,
             )
             .ok()
     }
@@ -137,11 +194,20 @@ impl Surface {
                     STANDARD.encode(miniz_oxide::deflate::compress_to_vec_zlib(&raw, 4))
                 )
             }
-            Source::Painted(p) => format!(
-                "{}{}",
-                painted::PREFIX,
-                STANDARD.encode(miniz_oxide::deflate::compress_to_vec_zlib(&p.encode()?, 9))
-            ),
+            Source::Painted(mut p) => {
+                let map = p.atlas.take();
+                let body = p.encode()?;
+                let (prefix, bytes) = if let Some(map) = map {
+                    (atlas::PREFIX, map.encode(body)?)
+                } else {
+                    (painted::PREFIX, body)
+                };
+                format!(
+                    "{}{}",
+                    prefix,
+                    STANDARD.encode(miniz_oxide::deflate::compress_to_vec_zlib(&bytes, 9))
+                )
+            }
             Source::Faces(tris) => {
                 if tris.len() > 65_536 {
                     return Err("too many triangles");
@@ -159,6 +225,13 @@ impl Surface {
             CACHE.with(|c| c.borrow().iter().find(|s| s.payload() == packed).cloned())
         {
             return Ok(item);
+        }
+        if let Some(data) = packed.strip_prefix("vt2:") {
+            let (mesh, capture) = radiance::decode_gain(data)?;
+            return Self::remember(&packed, None, mesh, Some(Arc::new(capture)));
+        }
+        if let Some(data) = packed.strip_prefix(atlas::PREFIX) {
+            return Self::remember(&packed, None, atlas::decode(data)?, None);
         }
         if let Some(data) = packed.strip_prefix("vr1:") {
             let (mesh, capture) = radiance::decode(data)?;
@@ -267,6 +340,7 @@ impl Surface {
         radiance: Option<Arc<radiance::Capture>>,
     ) -> Result<Self, &'static str> {
         let item = Self {
+            shared: None,
             packed: serde_json::value::to_raw_value(packed)
                 .map_err(|_| "invalid packed surface")?
                 .into(),
@@ -277,7 +351,9 @@ impl Surface {
         CACHE.with(|c| {
             let mut queue = c.borrow_mut();
             let cost = |s: &Self| {
-                s.mesh.indices().len() + s.radiance.as_ref().map_or(0, |r| r.bytes.len() / 16)
+                s.mesh.indices().len()
+                    + s.atlas_pixels() / 4
+                    + s.radiance.as_ref().map_or(0, |r| r.bytes.len() / 16)
             };
             let mut total = cost(&item);
             for entry in queue.iter().rev() {

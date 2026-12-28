@@ -18,9 +18,9 @@ pub(super) fn transport(state: &EditorState, spec: &Model3d) -> Option<RigPrevie
         if p.binding.as_ref().is_some_and(|d| !binding::valid(d, spec)) {
             p.binding = None;
         }
-        return Some(p);
+        return Some(held(r, p, crate::shader_clock::last_time_seconds()));
     }
-    Some(RigPreview {
+    let p = RigPreview {
         root: state.selection.anchor.clone(),
         clip: r.active,
         bone: 0,
@@ -30,12 +30,29 @@ pub(super) fn transport(state: &EditorState, spec: &Model3d) -> Option<RigPrevie
         base: r.time,
         axis: 2,
         binding: None,
-    })
+    };
+    Some(held(r, p, crate::shader_clock::last_time_seconds()))
+}
+fn held(r: &Rig, mut p: RigPreview, t: f32) -> RigPreview {
+    let clip = &r.clips[p.clip];
+    if p.playing && clip.play_once && cursor(r, &p, t) >= clip.duration {
+        p.playing = false;
+        p.base = clip.duration;
+    }
+    p
+}
+fn toggle(clip: &Clip, p: &mut RigPreview) {
+    if clip.play_once && p.base >= clip.duration {
+        p.base = 0.;
+        p.playing = true;
+    } else {
+        p.playing = !p.playing;
+    }
 }
 fn cursor(r: &Rig, p: &RigPreview, t: f32) -> f32 {
     let end = r.clips[p.clip].duration;
     if p.playing {
-        (p.base + t - p.start).rem_euclid(end)
+        r.clips[p.clip].playback_time(p.base + (t - p.start))
     } else {
         p.base.clamp(0., end)
     }
@@ -49,30 +66,18 @@ pub(super) fn scene(stage: &Stage, r: Rect, time: f32) -> Scene3d {
         spec = &preview;
     }
     let mut scene = model3d::bind_scene(spec, r.size.x / r.size.y, time);
-    let show_capture = spec.rig.as_ref().is_none_or(|r| {
-        let clip = stage.transport.as_ref().map_or(r.active, |p| p.clip);
-        model3d::capture_pose(r, clip)
-    });
-    if show_capture {
-        model3d::apply_capture(spec, &mut scene, time, model3d::rig_skin::Target::Viewport);
-    }
-    if let (Some(p), Some(rig)) = (&stage.transport, &stage.spec.rig) {
-        use model3d::rig_skin::{self, Target};
-        // The pat tool and ruler both need posed CPU vertices for their
-        // geometry queries. Other views may skin in the vertex shader.
-        let target = if stage.pats.is_empty() && stage.mode != super::StageTool::Measure {
-            Target::Viewport
-        } else {
-            Target::Geometry
-        };
-        rig_skin::apply_at(
-            spec,
-            &mut scene.objects,
-            p.clip,
-            cursor(rig, p, time),
-            target,
-        );
-    }
+    let playback = stage
+        .transport
+        .as_ref()
+        .zip(spec.rig.as_ref())
+        .map(|(p, rig)| (p.clip, cursor(rig, p, time)));
+    // CPU queries still require the posed vertices for pat and ruler tools.
+    let target = if stage.pats.is_empty() && stage.mode != super::StageTool::Measure {
+        model3d::rig_skin::Target::Viewport
+    } else {
+        model3d::rig_skin::Target::Geometry
+    };
+    model3d::pose_stage(spec, &mut scene, time, target, playback);
     scene
 }
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -315,6 +320,7 @@ fn make(state: &mut EditorState) {
         part.skin = Some(Skin {
             bone: i,
             chain: vec![],
+            painted: None,
             blend: vec![],
         });
     }
@@ -325,6 +331,7 @@ fn make(state: &mut EditorState) {
         playing: false,
         time: 0.,
         clips: vec![Clip {
+            play_once: false,
             name: "Pose".into(),
             duration: 3.,
             tracks: vec![Track {
@@ -429,7 +436,7 @@ pub(super) fn press(
                     p.binding = None;
                 }
             }
-            Play => p.playing = !p.playing,
+            Play => toggle(&rig.clips[p.clip], &mut p),
             Start => {
                 p.base = 0.;
                 p.playing = false;
@@ -534,6 +541,30 @@ mod tests {
         assert!(stage_press(&mut state, full, play));
         assert!(state.stage_ruler().is_none());
         assert_eq!(state.document_revision(), before);
+    }
+
+    #[test]
+    fn model3d_one_shot_stops_and_restarts_from_the_first_key() {
+        let mut state = EditorState::starter();
+        state.create_model_3d(Model3d::default(), (0., 0.)).unwrap();
+        make(&mut state);
+        let mut spec = state.stage_spec().unwrap();
+        let mut p = transport(&state, &spec).unwrap();
+        let r = spec.rig.as_mut().unwrap();
+        p.start = 11.;
+        p.base = 0.5;
+        p.playing = true;
+        assert_eq!(cursor(r, &p, 14.), 0.5);
+        r.clips[0].play_once = true;
+        assert_eq!(cursor(r, &p, 12.), 1.5);
+        p = held(r, p, 14.);
+        assert!(!p.playing);
+        assert_eq!(cursor(r, &p, 0.), 3.);
+        p.start = 16.;
+        toggle(&r.clips[0], &mut p);
+        assert!(p.playing);
+        assert_eq!(cursor(r, &p, 16.), 0.);
+        assert_eq!(cursor(r, &p, 17.), 1.);
     }
 
     #[test]

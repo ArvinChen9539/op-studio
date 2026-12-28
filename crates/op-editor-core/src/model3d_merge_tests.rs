@@ -35,6 +35,7 @@ fn clip(name: &str, bone: usize) -> Clip {
         scale: [1.; 3],
     };
     Clip {
+        play_once: false,
         name: name.into(),
         duration: 1.,
         tracks: vec![Track {
@@ -187,6 +188,7 @@ fn clips_and_tracks_merge_but_a_changed_skeleton_does_not() {
         m.parts[0].skin = Some(Skin {
             bone: 1,
             chain: vec![],
+            painted: None,
             blend: vec![],
         });
     };

@@ -99,8 +99,13 @@ pub(crate) fn last_time_seconds() -> f32 {
 
 /// Time-varying design layers share the canvas redraw and pan-cache gate.
 pub(crate) fn animated_time_seconds() -> f32 {
+    time_while(|_| true)
+}
+
+/// Return the host timestamp even on the final paint of a finite clip.
+pub(crate) fn time_while(running: impl FnOnce(f32) -> bool) -> f32 {
     let time = FRAME_TIME_S.with(Cell::get);
-    if time.is_some() {
+    if time.is_some_and(running) {
         PAINTED.with(|painted| painted.set(true));
     }
     time.unwrap_or(0.)

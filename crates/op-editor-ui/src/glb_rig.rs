@@ -17,7 +17,11 @@ pub(super) fn geometry(
         .iter()
         .map(|p| obj.transform.transform_point3((*p).into()))
         .collect();
-    let weights: Vec<_> = vertices.iter().map(|p| binding.weights(rig, *p)).collect();
+    let weights: Vec<_> = vertices
+        .iter()
+        .enumerate()
+        .map(|(i, p)| binding.vertex_weights(rig, i, *p))
+        .collect();
     let normals = src
         .normals()
         .ok_or("missing skin normals")?

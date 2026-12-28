@@ -276,6 +276,7 @@ pub(super) fn press(
             d.candidate = Some(Skin {
                 bone: p.bone,
                 chain: vec![],
+                painted: None,
                 blend: vec![],
             });
             d.layer = 0;

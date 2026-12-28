@@ -1,11 +1,11 @@
 //! vr1 adds a fixed-size ring of view samples to a vc1 surface.
 //! Each azimuth contains one unpremultiplied display RGBA per vertex.
 //! Here alpha measures confidence, not geometric coverage.
-use super::{painted, Arc, Mesh3d};
+use super::{atlas, painted, Arc, Mesh3d};
 use base64::{engine::general_purpose::STANDARD, Engine};
 
 const VIEWS: usize = 12;
-const LIMIT: usize = 16 + painted::LIMIT + 65536 * VIEWS * 4;
+const RING_LIMIT: usize = 16 + 65536 * VIEWS * 4;
 #[derive(Debug)]
 pub(super) struct Capture {
     pitch: f32,
@@ -15,21 +15,37 @@ pub(super) struct Capture {
 }
 
 pub(super) fn decode(data: &str) -> Result<(Mesh3d, Capture), &'static str> {
+    decode_stream(data, painted::LIMIT, painted::decode)
+}
+
+/// vt2 wraps the vt1 atlas body with the same directional header as
+/// vr1. RGB channels adjust the lit material, with 128 meaning no change.
+pub(super) fn decode_gain(data: &str) -> Result<(Mesh3d, Capture), &'static str> {
+    let (mesh, ring) = decode_stream(data, atlas::LIMIT, atlas::decode_bytes)?;
+    Ok((mesh.with_radiance_gain(true), ring))
+}
+
+fn decode_stream(
+    data: &str,
+    body_limit: usize,
+    read_mesh: fn(&[u8]) -> Result<Mesh3d, &'static str>,
+) -> Result<(Mesh3d, Capture), &'static str> {
     const BAD: &str = "invalid directional surface";
-    if data.len() > LIMIT * 2 {
+    let limit = RING_LIMIT + body_limit;
+    if data.len() > limit * 2 {
         return Err(BAD);
     }
     let compressed = STANDARD.decode(data).map_err(|_| BAD)?;
-    let bytes = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&compressed, LIMIT)
+    let bytes = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&compressed, limit)
         .map_err(|_| BAD)?;
     let header: &[u8; 16] = bytes.first_chunk().ok_or(BAD)?;
     let n = u32::from_le_bytes(header[0..4].try_into().unwrap()) as usize;
-    if n > painted::LIMIT || n + 16 > bytes.len() {
+    if n > body_limit || n + 16 > bytes.len() {
         return Err(BAD);
     }
     let float = |i: usize| f32::from_le_bytes(header[i..i + 4].try_into().unwrap());
     let (pitch, light, fill) = (float(4), float(8), float(12));
-    let mesh = painted::decode(&bytes[16..16 + n])?;
+    let mesh = read_mesh(&bytes[16..16 + n])?;
     let samples = &bytes[16 + n..];
     if samples.len() != mesh.positions().len() * VIEWS * 4
         || !(-90.0..=90.).contains(&pitch)
@@ -48,6 +64,17 @@ pub(super) fn decode(data: &str) -> Result<(Mesh3d, Capture), &'static str> {
         },
     ))
 }
+impl super::Surface {
+    /// The reference key and fill of a multiplicative material calibration.
+    /// Absolute radiance and plain albedo have no relightable gain.
+    pub fn gain_illuminant(&self) -> Option<[f32; 2]> {
+        let capture = self.radiance.as_ref()?;
+        self.mesh
+            .radiance_gain()
+            .then_some([capture.light, capture.fill])
+    }
+}
+
 impl Capture {
     pub(super) fn blend(
         &self,
@@ -150,6 +177,12 @@ mod tests {
         assert!(std::ptr::eq(a.samples(), b.samples()));
         assert_eq!(a.offsets(), [11 * 12, 0]);
         assert_eq!(a.blend(), [0.5, 1.]);
+        assert!(surface.has_radiance());
+        assert_eq!(surface.gain_illuminant(), None);
+        let faded = surface
+            .weighted_viewport_radiance(&surface.mesh, 345., 0., 0., 0., 0.6)
+            .unwrap();
+        assert_eq!(faded.radiance_views().unwrap().blend(), [0.5, 0.6]);
         assert_eq!(b.offsets(), [12, 24]);
         assert!(surface
             .viewport_radiance(&surface.mesh, 0., 20., 0., 0.)

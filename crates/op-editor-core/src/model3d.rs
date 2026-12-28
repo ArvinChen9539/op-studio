@@ -11,16 +11,24 @@ use jian_ops_schema::node::PenNode;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
+#[path = "model_capture_fade.rs"]
+mod capture_fade;
+pub use capture_fade::{CaptureFade, CaptureSupport};
 #[path = "model_rig.rs"]
 mod rig;
-pub use rig::{Bone, Clip, Influence, Key, Palette, Rig, Skin, Track, VertexWeights};
+pub use rig::{
+    Bone, Clip, Influence, Key, PaintedWeights, Palette, Rig, Skin, Track, VertexWeights,
+};
 
 pub use op_util::MODEL_3D_PREFIX as PREFIX;
-pub const MAX_PARTS: usize = 256;
+#[path = "model3d_budget.rs"]
+mod budget;
+use budget::triangle_budget;
+#[cfg(test)]
+use budget::BASE_CUSTOM_TRIANGLES;
+pub use budget::{MAX_CUSTOM_TRIANGLES, MAX_PARTS};
 /// World-space scale used by both the stage ruler and GLB export.
 pub const STAGE_UNITS_PER_METER: f32 = 100.;
-/// Count every surface instance, including hidden parts, before constructing a stage.
-pub const MAX_CUSTOM_TRIANGLES: usize = 1_600_000;
 /// Multiple directional surfaces share one stage limit. Keep their per-mesh
 /// decompression and total triangle limits independent of the JSON size.
 pub const MAX_SCENE_BYTES: usize = 32 * 1024 * 1024;
@@ -39,21 +47,9 @@ pub enum StageTool {
 mod interaction;
 pub use interaction::{BindingDraft, RigPreview, StagePat, StageRuler, StageSnap, StageState};
 
-fn coat_roughness() -> f32 {
-    0.15
-}
-fn sheen_roughness() -> f32 {
-    0.45
-}
-fn default_coat(v: &f32) -> bool {
-    *v == coat_roughness()
-}
-fn default_sheen(v: &f32) -> bool {
-    *v == sheen_roughness()
-}
-fn default_roughness() -> f32 {
-    0.72
-}
+#[path = "model_ambient_contact.rs"]
+mod ambient;
+pub use ambient::AmbientContact;
 fn off(value: &bool) -> bool {
     !*value
 }
@@ -96,25 +92,11 @@ impl Solid {
 
 #[path = "model_finish.rs"]
 mod finish;
+use defaults::{
+    coat_roughness, default_coat, default_color, default_repeat, default_roughness, default_sheen,
+    default_size, opaque, sheen_roughness, solid, unit_default,
+};
 pub use finish::Finish;
-fn default_repeat() -> f32 {
-    12.
-}
-fn opaque(value: &f32) -> bool {
-    *value == 1.
-}
-fn solid(value: &f32) -> bool {
-    *value == 0.
-}
-fn unit_default() -> f32 {
-    1.
-}
-fn default_size() -> [f32; 3] {
-    [140.; 3]
-}
-fn default_color() -> String {
-    SWATCHES[0].into()
-}
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Part {
@@ -128,6 +110,23 @@ pub struct Part {
     pub group: String,
     #[serde(default, skip_serializing_if = "off")]
     pub hidden: bool,
+    /// Transport normals with the posed triangle planes across joint seams.
+    #[serde(default, skip_serializing_if = "off")]
+    pub pose_normals: bool,
+    /// Preserve the compositing order when editing a translucent layer in pieces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blend_group: Option<u16>,
+    /// Use the base joint for lighting across cuts without changing vertex skinning.
+    #[serde(default, skip_serializing_if = "off")]
+    pub capture_at_joint: bool,
+    /// Optional joint-driven loss of confidence in a static lighting capture.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capture_fade: Option<CaptureFade>,
+    /// Depth-test the dense core of a blended cutout before its soft fringe.
+    #[serde(default, skip_serializing_if = "off")]
+    pub alpha_core: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ambient_contact: Option<AmbientContact>,
     #[serde(default, skip_serializing_if = "off")]
     pub locked: bool,
     #[serde(default)]
@@ -178,6 +177,12 @@ impl Part {
             surface: None,
             group: String::new(),
             hidden: false,
+            pose_normals: false,
+            blend_group: None,
+            capture_at_joint: false,
+            capture_fade: None,
+            alpha_core: false,
+            ambient_contact: None,
             locked: false,
             at: [0.; 3],
             size: default_size(),
@@ -218,6 +223,7 @@ impl Part {
 #[serde(default, deny_unknown_fields)]
 pub struct Model3d {
     pub version: u8,
+    #[serde(with = "crate::model_surface::part_set")]
     pub parts: Vec<Part>,
     pub active: usize,
     /// Orbit, elevation and light azimuth in degrees.
@@ -231,6 +237,19 @@ pub struct Model3d {
     pub shadows: bool,
     #[serde(skip_serializing_if = "off")]
     pub softbox: bool,
+    /// Neutral viewport inspection. Never destructively recolours the document.
+    #[serde(skip_serializing_if = "off")]
+    pub clay: bool,
+    /// Enable pose-local capture under perspective. Legacy projects use parallel views only.
+    #[serde(skip_serializing_if = "off")]
+    pub lens_capture: bool,
+    /// Opt into softbox exposure capture together with live cast shadows.
+    /// Existing projects keep the original shadow-only material path.
+    #[serde(skip_serializing_if = "off")]
+    pub shadow_capture: bool,
+    /// Optional distance in stage units for contact occlusion in a softbox.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ambient_radius: Option<f32>,
     pub fov: f32,
     /// Vertical span in stage units at zoom 1. Unset for perspective.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -249,27 +268,8 @@ thread_local! {
 }
 static NEXT_STAMP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
-impl Default for Model3d {
-    fn default() -> Self {
-        Self {
-            version: 1,
-            parts: vec![Part::new("Box 1".into(), Solid::Box)],
-            active: 0,
-            yaw: 32.,
-            pitch: 22.,
-            light: -46.,
-            zoom: 1.,
-            spin: false,
-            rig: None,
-            shadows: false,
-            softbox: false,
-            fov: 36.,
-            orthographic_height: None,
-            camera_target: None,
-            fill_light: 0.65,
-        }
-    }
-}
+#[path = "model3d_defaults.rs"]
+mod defaults;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Control3d {
@@ -292,6 +292,7 @@ pub enum Control3d {
     Spin,
     Shadows,
     Softbox,
+    Clay,
     Visibility,
     Lock,
     Reset,
@@ -299,13 +300,8 @@ pub enum Control3d {
 
 impl Model3d {
     pub fn validate(&self) -> Result<(), String> {
-        if self.version != 1
-            || self.parts.is_empty()
-            || self.parts.len() > MAX_PARTS
-            || self.active >= self.parts.len()
-        {
-            return Err("3D v1 requires 1..256 parts and a valid active index".into());
-        }
+        self.validate_part_budget()?;
+        ambient::validate(self)?;
         if !(-85.0..=85.0).contains(&self.pitch)
             || !(0.1..=4.).contains(&self.zoom)
             || !self.yaw.is_finite()
@@ -332,17 +328,25 @@ impl Model3d {
             rig.validate()?;
         }
         let mut names = HashSet::new();
-        let mut triangles = 0;
+        let mut atlas_pixels = crate::model_surface::part_set::MapBudget::default();
+        let (mut triangles, mut vertices) = (0, 0);
         for p in &self.parts {
             if let Some(skin) = &p.skin {
                 skin.validate(self.rig.as_ref().ok_or("binding requires a skeleton")?)?;
+                skin.check_surface(p)?;
+            }
+            if let Some(fade) = p.capture_fade {
+                fade.validate_part(self.rig.as_ref(), p)?;
             }
             if let Some(surface) = &p.surface {
                 triangles += surface.mesh.indices().len() / 3;
+                vertices += surface.mesh.positions().len();
+                surface.check_atlas(p, &mut atlas_pixels)?;
             }
-            if triangles > MAX_CUSTOM_TRIANGLES {
+            let limit = triangle_budget(vertices);
+            if triangles > limit {
                 return Err(format!(
-                    "3D stage exceeds {MAX_CUSTOM_TRIANGLES} custom triangles"
+                    "3D stage exceeds {limit} custom triangles ({triangles} faces, {vertices} vertices so far)"
                 ));
             }
             if p.group.len() > 96 || p.group.chars().any(char::is_control) {
@@ -447,6 +451,7 @@ impl Model3d {
         use Control3d::*;
         let i = self.active;
         let n = self.parts.len();
+        let full = self.primitive_slots_full();
         let part = &mut self.parts[i];
         match control {
             _ if part.locked
@@ -470,14 +475,16 @@ impl Model3d {
             FinishType(f) => {
                 part.apply_finish(f);
             }
-            Kind(k) => {
+            Kind(k) if !full || part.surface.is_none() => {
                 part.kind = k;
                 part.surface = None;
             }
             Color(c) if c < SWATCHES.len() => part.color = SWATCHES[c].into(),
             Previous => self.active = (i + n - 1) % n,
             Next => self.active = (i + 1) % n,
-            Add | Duplicate if n < MAX_PARTS => {
+            Add | Duplicate
+                if n < MAX_PARTS && (!full || (control == Duplicate && part.surface.is_some())) =>
+            {
                 let mut p = if control == Add {
                     let mut fresh = Part::new(String::new(), Solid::Sphere);
                     fresh.size = [78.; 3];
@@ -519,6 +526,7 @@ impl Model3d {
             Spin => self.spin = !self.spin,
             Shadows => self.shadows = !self.shadows,
             Softbox => self.softbox = !self.softbox,
+            Clay => self.clay = !self.clay,
             Visibility => part.hidden = !part.hidden,
             Lock => part.locked = !part.locked,
             Reset => {

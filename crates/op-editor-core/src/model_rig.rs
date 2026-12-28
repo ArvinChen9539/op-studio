@@ -3,6 +3,9 @@
 use jian_widgets::scene3d::{EulerRot, Mat4, Quat, Vec3};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
+#[path = "model_vertex_weights.rs"]
+mod painted;
+pub use painted::PaintedWeights;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -31,7 +34,19 @@ pub struct Bone {
 pub struct Clip {
     pub name: String,
     pub duration: f32,
+    /// Hold the last pose until the transport is explicitly replayed.
+    #[serde(default, skip_serializing_if = "super::off")]
+    pub play_once: bool,
     pub tracks: Vec<Track>,
+}
+impl Clip {
+    pub fn playback_time(&self, time: f32) -> f32 {
+        if self.play_once {
+            time.clamp(0., self.duration)
+        } else {
+            time.rem_euclid(self.duration)
+        }
+    }
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -58,6 +73,9 @@ fn ones() -> [f32; 3] {
 #[serde(deny_unknown_fields)]
 pub struct Skin {
     pub bone: usize,
+    /// Optional base binding by vertex index. Spatial layers can be applied over it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub painted: Option<PaintedWeights>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub chain: Vec<usize>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -162,7 +180,7 @@ impl Rig {
     }
     pub fn clock(&self, seconds: f32) -> f32 {
         if self.playing {
-            (self.time + seconds).rem_euclid(self.clips[self.active].duration)
+            self.clips[self.active].playback_time(self.time + seconds)
         } else {
             self.time
         }
@@ -235,6 +253,12 @@ impl Skin {
         {
             return Err("invalid skin indices or influence count".into());
         }
+        if let Some(paint) = &self.painted {
+            if !self.chain.is_empty() {
+                return Err("choose either a chain or painted base weights".into());
+            }
+            paint.validate(count)?;
+        }
         for w in self.chain.windows(2) {
             if rig.bones[w[1]].parent != Some(w[0])
                 || Vec3::from(rig.bones[w[0]].pivot).distance_squared(rig.bones[w[1]].pivot.into())
@@ -260,10 +284,20 @@ impl Skin {
         Ok(())
     }
     pub fn rigid(&self) -> bool {
-        self.blend.is_empty() && self.chain.is_empty()
+        self.blend.is_empty() && self.chain.is_empty() && self.painted.is_none()
     }
     pub fn weights(&self, rig: &Rig, point: Vec3) -> VertexWeights {
-        let mut out = VertexWeights::single(self.bone as u8);
+        self.vertex_weights(rig, usize::MAX, point)
+    }
+
+    /// Resolve a vertex on a stable indexed surface. Off-surface points use
+    /// the base joint when there is no matching authored vertex.
+    pub fn vertex_weights(&self, rig: &Rig, index: usize, point: Vec3) -> VertexWeights {
+        let mut out = self
+            .painted
+            .as_ref()
+            .and_then(|m| m.get(index))
+            .unwrap_or_else(|| VertexWeights::single(self.bone as u8));
         let mut best = f32::INFINITY;
         for nodes in self.chain.windows(2) {
             let a = Vec3::from(rig.bones[nodes[0]].pivot);
@@ -328,6 +362,19 @@ mod tests {
         );
     }
     #[test]
+    fn model3d_play_once_holds_the_last_pose_without_changing_old_clips() {
+        let mut m = sample();
+        assert!(!m.encode().unwrap().contains("play_once"));
+        let r = m.rig.as_mut().unwrap();
+        r.clips[0].play_once = true;
+        r.time = 0.5;
+        assert_eq!(r.clock(0.25), 0.75);
+        assert_eq!(r.clock(1.5), 2.);
+        assert_eq!(r.clock(42.), 2.);
+        assert_eq!(r.sample(0, r.clock(42.)).joints, r.sample(0, 2.).joints);
+        assert_eq!(m, Model3d::parse(&m.encode().unwrap()[6..]).unwrap());
+    }
+    #[test]
     fn model3d_rejects_bad_rigs() {
         let mut m = sample();
         m.rig.as_mut().unwrap().bones[1].parent = Some(1);
@@ -349,6 +396,7 @@ mod tests {
         let r = m.rig.as_mut().unwrap();
         let mut skin = Skin {
             bone: 0,
+            painted: None,
             blend: vec![],
             chain: vec![],
         };

@@ -22,6 +22,7 @@ struct Cached {
 /// The latest deformation. A paused rig is painted again for every hover and
 /// camera move; reusing its meshes also spares uploading them to the GPU.
 struct Posed {
+    pose_normals: bool,
     bind_frame: Option<Mat4>,
     normals: Option<usize>,
     palette: Vec<Mat4>,
@@ -29,6 +30,7 @@ struct Posed {
 }
 /// One object waiting to be deformed.
 struct Job {
+    pose_normals: bool,
     bind_frame: Option<Mat4>,
     object: usize,
     source: Mesh3d,
@@ -56,7 +58,10 @@ fn weights(obj: &Object3d, skin: &Skin, rig: &Rig) -> (Arc<[VertexWeights]>, Mes
             .mesh
             .positions()
             .iter()
-            .map(|v| skin.weights(rig, obj.transform.transform_point3((*v).into())))
+            .enumerate()
+            .map(|(index, v)| {
+                skin.vertex_weights(rig, index, obj.transform.transform_point3((*v).into()))
+            })
             .collect();
         let mut total = values.len() + q.iter().map(|h| h.weights.len()).sum::<usize>();
         while q.len() >= 256 || total > 3_800_000 {
@@ -81,26 +86,21 @@ fn weights(obj: &Object3d, skin: &Skin, rig: &Rig) -> (Arc<[VertexWeights]>, Mes
         (values, mesh)
     })
 }
-pub(super) fn apply(spec: &Model3d, objects: &mut [Object3d], time: f32, target: Target) {
-    let Some(rig) = &spec.rig else { return };
-    apply_at(spec, objects, rig.active, rig.clock(time), target);
-}
-pub(in crate::widgets) fn apply_at(
+pub(super) fn apply_pose(
     spec: &Model3d,
     objects: &mut [Object3d],
-    clip: usize,
-    time: f32,
+    rig: &Rig,
+    pose: &Palette,
     target: Target,
 ) {
-    let Some(rig) = &spec.rig else { return };
-    let pose = rig.sample(clip, time);
     let mut jobs = Vec::new();
     for (index, obj) in objects.iter_mut().enumerate() {
         if let Some(skin) = &spec.parts[obj.id as usize].skin {
             if skin.rigid() {
                 obj.transform = pose.matrices[skin.bone] * obj.transform;
             } else {
-                jobs.extend(prepare(index, obj, skin, rig, &pose, target));
+                let adjusted = spec.parts[obj.id as usize].pose_normals;
+                jobs.extend(prepare(index, obj, skin, rig, pose, target, adjusted));
             }
         }
     }
@@ -114,6 +114,7 @@ pub(in crate::widgets) fn apply_at(
                 .find(|h| Arc::ptr_eq(&h.weights, &job.weights))
             {
                 entry.posed = Some(Posed {
+                    pose_normals: job.pose_normals,
                     bind_frame: job.bind_frame,
                     normals: normals_key(&job.source),
                     palette: job.palette,
@@ -132,6 +133,7 @@ fn prepare(
     rig: &Rig,
     pose: &Palette,
     target: Target,
+    pose_normals: bool,
 ) -> Option<Job> {
     let (weights, binding) = weights(obj, skin, rig);
     // Blend rigid poses before applying the often nonuniform part size.
@@ -146,7 +148,7 @@ fn prepare(
             .collect()
     };
     // The viewport shader blends matrices; preserve-volume poses use the CPU.
-    if target == Target::Viewport && !rig.preserve_volume {
+    if target == Target::Viewport && !rig.preserve_volume && !pose_normals {
         let mut preview = obj.mesh.clone();
         if preview.reuse_skin(&binding).is_ok() && preview.pose_skin(&palette).is_ok() {
             obj.mesh = preview;
@@ -157,7 +159,8 @@ fn prepare(
         let cache = cell.borrow();
         let entry = cache.iter().find(|h| Arc::ptr_eq(&h.weights, &weights))?;
         let posed = entry.posed.as_ref()?;
-        (posed.bind_frame == bind_frame
+        (posed.pose_normals == pose_normals
+            && posed.bind_frame == bind_frame
             && posed.normals == normals_key(&obj.mesh)
             && posed.palette == palette)
             .then(|| obj.mesh.in_pose_of(&posed.mesh))
@@ -167,6 +170,7 @@ fn prepare(
         return None;
     }
     Some(Job {
+        pose_normals,
         bind_frame,
         object,
         source: obj.mesh.clone(),
@@ -174,6 +178,8 @@ fn prepare(
         palette,
     })
 }
+#[path = "surface_normals.rs"]
+mod surface_normals;
 fn skin_all(jobs: Vec<Job>) -> Vec<(Job, Mesh3d)> {
     jobs.into_iter()
         .filter_map(|job| {
@@ -185,6 +191,11 @@ fn skin_all(jobs: Vec<Job>) -> Vec<(Job, Mesh3d)> {
                 None => job.source.skinned(&job.weights, &job.palette),
             }
             .ok()?;
+            let mesh = if job.pose_normals {
+                surface_normals::transport(&job, &mesh).unwrap_or(mesh)
+            } else {
+                mesh
+            };
             Some((job, mesh))
         })
         .collect()

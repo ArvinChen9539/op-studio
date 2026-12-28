@@ -1,6 +1,6 @@
 //! Periodic procedural maps shared by the real-time renderer and GLB writer.
 //! Detail stays in object space. Material edits do not rebuild the base surface.
-use jian_widgets::scene3d::{Finish3d, Mesh3d, Texture3d, Vec3};
+use jian_widgets::scene3d::{Finish3d, Mesh3d, SurfaceOptics, Texture3d, Vec3};
 use op_editor_core::model3d::{Finish, Part, Solid};
 use std::{
     cell::RefCell,
@@ -92,7 +92,19 @@ fn pattern(f: Finish, x: f32, y: f32) -> (f32, f32) {
             let h = 1. - rosette + thread * 0.12;
             (0.74 + h * 0.26, h)
         }
-        Finish::Plain | Finish::Pearl => (1., 0.),
+        Finish::Skin => {
+            // Isotropic follicle depressions over softer variations. All
+            // octaves are periodic so repeats share height and slope.
+            let grain = noise(x, y, 111, 121);
+            let pores = ((noise(x, y, 68, 73) - 0.045) * 2.25).clamp(0., 1.);
+            let pit = pores * pores;
+            let field = noise(x, y, 16, 19) + noise(x, y, 33, 37) * 0.55;
+            (
+                0.977 - 0.110 * pit + 0.023 * field + 0.019 * grain,
+                -0.38 * pit + 0.13 * grain + 0.09 * field,
+            )
+        }
+        Finish::Plain | Finish::Pearl | Finish::Patent | Finish::Hair | Finish::Sheer => (1., 0.),
     }
 }
 fn maps(f: Finish) -> (Texture3d, Texture3d) {
@@ -326,6 +338,7 @@ struct Key {
     tile: f32,
     smooth: f32,
     textured: bool,
+    cylindrical: bool,
     fur_length: f32,
 }
 struct Cached {
@@ -335,6 +348,11 @@ struct Cached {
 }
 thread_local! {static CACHE:RefCell<VecDeque<Cached>>=const{RefCell::new(VecDeque::new())};}
 fn prepared(p: &Part, base: Mesh3d) -> Mesh3d {
+    // Atlas UVs are normalized in the bind pose. Scaling them by the
+    // procedural tile width would move details after rescaling a part.
+    if base.texture().is_some() {
+        return base;
+    }
     let textured =
         p.anisotropy > 0. || !matches!(p.finish, Finish::Plain | Finish::Pearl) || p.openwork > 0.;
     // A painted surface has shared vertices with normals of its own.
@@ -348,6 +366,7 @@ fn prepared(p: &Part, base: Mesh3d) -> Mesh3d {
         tile: p.tile_size,
         smooth: p.smooth,
         textured,
+        cylindrical: p.finish == Finish::Skin,
         fur_length: if p.finish == Finish::Fur { p.bump } else { 0. },
     };
     CACHE.with(|cache| {
@@ -360,6 +379,20 @@ fn prepared(p: &Part, base: Mesh3d) -> Mesh3d {
             let uv = if let Some(uv) = mesh.uvs().filter(|_| p.surface.is_some()) {
                 uv.iter()
                     .map(|pair| pair.map(|v| v / p.tile_size))
+                    .collect()
+            } else if key.cylindrical && authored {
+                // Stay in the bind frame across animation, including the
+                // transition from front-facing to grazing triangles.
+                let radius = (p.size[0] * p.size[2]).sqrt() * 0.39;
+                mesh.positions()
+                    .iter()
+                    .map(|v| {
+                        let point = Vec3::from(*v) * Vec3::from(p.size);
+                        [
+                            point.x.atan2(point.z) * radius / p.tile_size,
+                            -point.y / p.tile_size,
+                        ]
+                    })
                     .collect()
             } else if p.surface.is_none() && p.kind != Solid::Box {
                 rotational_uv(&mesh, p)
@@ -415,7 +448,15 @@ pub(super) fn material_mesh(p: &Part) -> Mesh3d {
         .as_ref()
         .map_or_else(|| super::model3d::mesh(p.kind), |s| s.mesh.clone());
     let mut mesh = prepared(p, base);
-    let normal_map = if matches!(p.finish, Finish::Plain | Finish::Pearl) {
+    let normal_map = if mesh.texture().is_some() {
+        if p.finish == Finish::Skin {
+            mesh = mesh.with_diffusion(0.96).expect("bounded studio diffusion");
+        }
+        mesh.finish().and_then(|f| f.normal_map.clone())
+    } else if matches!(
+        p.finish,
+        Finish::Plain | Finish::Pearl | Finish::Patent | Finish::Sheer | Finish::Hair
+    ) {
         None
     } else {
         let (albedo, normal) = maps(p.finish);
@@ -427,24 +468,36 @@ pub(super) fn material_mesh(p: &Part) -> Mesh3d {
             .with_texture(openwork_map(p.finish, p.openwork))
             .unwrap();
     }
-    mesh.with_reflectance(jian_widgets::scene3d::Reflectance3d {
-        specular: p.specular,
-        clearcoat: p.clearcoat,
-        coat_roughness: p.coat_roughness,
-        sheen: p.sheen,
-        sheen_roughness: p.sheen_roughness,
-        anisotropy: p.anisotropy,
-    })
-    .expect("validated material")
-    .with_finish(Finish3d {
-        opacity: p.opacity,
-        metallic: p.metallic,
-        roughness: p.roughness,
-        emission: p.emission,
-        normal_scale: p.bump,
-        normal_map,
-    })
-    .unwrap()
+    let optics = match p.finish {
+        // Calibrated views already describe the light reflected by a bead.
+        // Keep those and the legacy capture pipeline untouched.
+        Finish::Pearl if mesh.radiance_views().is_none() && mesh.radiance().is_none() => {
+            SurfaceOptics::Nacre
+        }
+        Finish::Patent => SurfaceOptics::Patent,
+        Finish::Sheer => SurfaceOptics::Sheer,
+        Finish::Hair => SurfaceOptics::Hair,
+        _ => SurfaceOptics::Standard,
+    };
+    mesh.with_optics(optics)
+        .with_reflectance(jian_widgets::scene3d::Reflectance3d {
+            specular: p.specular,
+            clearcoat: p.clearcoat,
+            coat_roughness: p.coat_roughness,
+            sheen: p.sheen,
+            sheen_roughness: p.sheen_roughness,
+            anisotropy: p.anisotropy,
+        })
+        .expect("validated material")
+        .with_finish(Finish3d {
+            opacity: p.opacity,
+            metallic: p.metallic,
+            roughness: p.roughness,
+            emission: p.emission,
+            normal_scale: if normal_map.is_some() { p.bump } else { 0. },
+            normal_map,
+        })
+        .unwrap()
 }
 
 #[cfg(test)]
@@ -495,6 +548,21 @@ mod tests {
         assert_eq!(material_mesh(p).indices().len(), base.indices().len());
     }
     #[test]
+    fn model3d_nacre_does_not_change_the_geometry_cache_or_leak_to_plain() {
+        let mut scene = op_editor_core::model3d::Model3d::default();
+        let p = &mut scene.parts[0];
+        p.anisotropy = 0.0;
+        p.finish = Finish::Plain;
+        let plain = material_mesh(p);
+        p.finish = Finish::Pearl;
+        let gem = material_mesh(p);
+        assert_eq!(gem.optics(), SurfaceOptics::Nacre);
+        assert_eq!(gem.positions(), plain.positions());
+        assert_eq!(gem.indices(), plain.indices());
+        p.finish = Finish::Plain;
+        assert_eq!(material_mesh(p).optics(), SurfaceOptics::Standard);
+    }
+    #[test]
     fn model3d_mask_has_controllable_open_area() {
         for ratio in [0.15_f32, 0.50, 0.86, 1.0] {
             let mask = openwork_map(Finish::Plain, ratio);
@@ -505,6 +573,46 @@ mod tests {
                 .sum::<f32>();
             assert!((cut / (N * N) as f32 - ratio).abs() < 0.009);
             assert_eq!(mask.cutoff, 0.5);
+        }
+    }
+    #[test]
+    fn model3d_skin_maps_are_periodic_and_keep_their_bind_uvs() {
+        for t in [0., 0.13, 0.67, 0.95] {
+            assert_eq!(pattern(Finish::Skin, 0., t), pattern(Finish::Skin, 1., t));
+            assert_eq!(pattern(Finish::Skin, t, 0.), pattern(Finish::Skin, t, 1.));
+        }
+        let mut p: Part = serde_json::from_str(r#"{"id":"surface","kind":"box","surface":{"vertices":[[0,0,0.25],[0,0.1,0.25],[0.25,0,0]],"colors":[[220,190,150],[220,190,150],[220,190,150]],"faces":[[0,1,2]]}}"#).unwrap();
+        p.apply_finish(Finish::Skin);
+        let mesh = material_mesh(&p);
+        assert!(mesh.texture().is_some());
+        assert!(mesh.finish().unwrap().normal_map.is_some());
+        let uv = mesh.uvs().unwrap();
+        assert_eq!(uv[0][0], uv[1][0]);
+        assert!(uv[2][0] > uv[0][0]);
+        let encoded = serde_json::to_string(&p).unwrap();
+        assert_eq!(
+            serde_json::from_str::<Part>(&encoded).unwrap().finish,
+            Finish::Skin
+        );
+    }
+
+    #[test]
+    fn model3d_optical_finishes_round_trip_and_preserve_opacity() {
+        for (finish, mode) in [
+            (Finish::Hair, SurfaceOptics::Hair),
+            (Finish::Sheer, SurfaceOptics::Sheer),
+            (Finish::Patent, SurfaceOptics::Patent),
+            (Finish::Plain, SurfaceOptics::Standard),
+        ] {
+            let mut part = Part::new("Sample".into(), Solid::Sphere);
+            part.opacity = 0.37;
+            part.apply_finish(finish);
+            let s = serde_json::to_string(&part).unwrap();
+            let restored: Part = serde_json::from_str(&s).unwrap();
+            let mesh = material_mesh(&restored);
+            assert_eq!(mesh.optics(), mode);
+            assert_eq!(mesh.opacity(), 0.37);
+            assert_eq!(restored.finish, finish);
         }
     }
 }

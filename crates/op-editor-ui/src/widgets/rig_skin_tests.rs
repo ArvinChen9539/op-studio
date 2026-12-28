@@ -58,6 +58,7 @@ fn sharing_the_work_changes_no_vertex() {
     let jobs = || {
         (0..7)
             .map(|object| Job {
+                pose_normals: false,
                 bind_frame: None,
                 object,
                 source: source.clone(),
