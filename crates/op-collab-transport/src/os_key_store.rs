@@ -247,27 +247,49 @@ fn decode_private_key(encoded: &str) -> Result<DeviceStaticKey, KeyStoreError> {
     result
 }
 
-#[cfg(all(
-    feature = "native",
-    any(
-        all(target_os = "linux", not(target_env = "ohos")),
-        target_os = "macos"
-    )
-))]
+#[cfg(all(feature = "native", target_os = "macos"))]
 struct KeyringEntry(keyring::Entry);
 
-#[cfg(all(
-    feature = "native",
-    any(
-        all(target_os = "linux", not(target_env = "ohos")),
-        target_os = "macos"
-    )
-))]
+#[cfg(all(feature = "native", target_os = "macos"))]
 impl KeyringEntry {
     fn new() -> Result<Self, KeyStoreError> {
         keyring::Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT)
             .map(Self)
             .map_err(map_keyring_error)
+    }
+
+    fn entry(&self) -> Result<&keyring::Entry, KeyStoreError> {
+        Ok(&self.0)
+    }
+}
+
+#[cfg(all(feature = "native", target_os = "linux", not(target_env = "ohos")))]
+use keyring_core as keyring;
+
+#[cfg(all(feature = "native", target_os = "linux", not(target_env = "ohos")))]
+struct KeyringEntry(std::cell::OnceCell<keyring::Entry>);
+
+#[cfg(all(feature = "native", target_os = "linux", not(target_env = "ohos")))]
+impl KeyringEntry {
+    fn new() -> Result<Self, KeyStoreError> {
+        // Store::new opens a D-Bus session. Defer it until the first read.
+        Ok(Self(std::cell::OnceCell::new()))
+    }
+
+    fn entry(&self) -> Result<&keyring::Entry, KeyStoreError> {
+        use keyring::api::CredentialStoreApi;
+        use zbus_secret_service_keyring_store::Store;
+
+        if let Some(entry) = self.0.get() {
+            return Ok(entry);
+        }
+        // Match the service, username and explicit default target written by
+        // keyring 3. A different collection must never supply the device key.
+        let modifiers = std::collections::HashMap::from([("target", "default")]);
+        let entry = Store::new()
+            .and_then(|store| store.build(KEYRING_SERVICE, KEYRING_ACCOUNT, Some(&modifiers)))
+            .map_err(map_keyring_error)?;
+        Ok(self.0.get_or_init(|| entry))
     }
 }
 
@@ -280,7 +302,7 @@ impl KeyringEntry {
 ))]
 impl CredentialEntry for KeyringEntry {
     fn load(&self) -> Result<Option<Zeroizing<String>>, KeyStoreError> {
-        match self.0.get_password() {
+        match self.entry()?.get_password() {
             Ok(value) => Ok(Some(Zeroizing::new(value))),
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(error) => Err(map_keyring_error(error)),
@@ -288,7 +310,7 @@ impl CredentialEntry for KeyringEntry {
     }
 
     fn store(&self, value: &str) -> Result<(), KeyStoreError> {
-        self.0.set_password(value).map_err(map_keyring_error)
+        self.entry()?.set_password(value).map_err(map_keyring_error)
     }
 }
 
@@ -502,17 +524,22 @@ mod tests {
     #[cfg(all(feature = "native", target_os = "linux", not(target_env = "ohos")))]
     #[test]
     fn linux_absent_secret_service_is_distinct_from_access_or_runtime_failures() {
+        use secret_service::Error;
+        use zbus_secret_service_keyring_store::errors::decode_error;
+
         assert!(matches!(
-            map_keyring_error(keyring::Error::PlatformFailure(Box::new(
-                secret_service::Error::Unavailable
-            ))),
+            map_keyring_error(decode_error(Error::Unavailable)),
             KeyStoreError::PlatformStoreUnavailable
         ));
+        for error in [Error::Locked, Error::Prompt, Error::NoResult] {
+            assert!(matches!(
+                map_keyring_error(decode_error(error)),
+                KeyStoreError::PlatformStoreAccessDenied
+            ));
+        }
         assert!(matches!(
-            map_keyring_error(keyring::Error::NoStorageAccess(Box::new(
-                secret_service::Error::Locked
-            ))),
-            KeyStoreError::PlatformStoreAccessDenied
+            map_keyring_error(keyring::Error::Ambiguous(Vec::new())),
+            KeyStoreError::UnsafePlatformEntry
         ));
         assert!(matches!(
             map_keyring_error(keyring::Error::PlatformFailure(Box::new(
