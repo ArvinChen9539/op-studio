@@ -277,6 +277,21 @@ pub fn lookup(key: &str) -> Option<&'static str> {
             "Margins run from the edge to the hole center. Enter values or try the example."
         }
         "cad.finish" => "Finish",
+        "settings.mcp.sharedView" => "Share canvas view",
+        "settings.mcp.sharedViewDesc" => "Let MCP change your page, selection, tool, pan and zoom",
+        "mcp.activity" => "MCP activity",
+        "mcp.edited" => "MCP edited",
+        "mcp.following" => "Following MCP",
+        "mcp.waiting" => "Waiting for MCP edits to this document",
+        "mcp.noTarget" => "Document edited · No target to show",
+        "mcp.locate" => "Locate",
+        "mcp.result" => "Show result",
+        "mcp.follow" => "Follow",
+        "mcp.stop" => "Stop",
+        "mcp.return" => "My view",
+        "mcp.settings" => "MCP settings · Share canvas view",
+        "mcp.stopped" => "No longer following",
+        "mcp.resume" => "Resume",
         _ => return None,
     })
 }

@@ -59,12 +59,14 @@ fn pump_rejects_stale_apply_after_document_switch_and_accepts_current_epoch() {
     server.set_current_path(Some(PathBuf::from("/tmp/op-doc-b.op")));
 
     let mut state = EditorState::new();
+    state.editor_ui.agent_settings.mcp_shared_view = true;
     state.selection.anchor = op_editor_core::NodeId::new("n1");
     state.selection.set = vec![op_editor_core::NodeId::new("n1")];
 
     let (ack_tx, ack_rx) = mpsc::sync_channel(1);
     apply_tx
         .send(UiRequest::Apply {
+            source: Source::Agent,
             tool_name: "clear_selection".to_string(),
             cmd: EditorCommand::ClearSelection,
             expected_epoch: Some(routing_epoch),
@@ -88,6 +90,7 @@ fn pump_rejects_stale_apply_after_document_switch_and_accepts_current_epoch() {
     let current_epoch = server.current_document_epoch();
     apply_tx
         .send(UiRequest::Apply {
+            source: Source::Agent,
             tool_name: "clear_selection".to_string(),
             cmd: EditorCommand::ClearSelection,
             expected_epoch: Some(current_epoch),
@@ -106,6 +109,46 @@ fn pump_rejects_stale_apply_after_document_switch_and_accepts_current_epoch() {
 }
 
 #[test]
+fn queued_write_cannot_follow_a_reselected_page_with_a_reused_id() {
+    let mut server = McpLiveServer::start(0).unwrap();
+    let mut state = EditorState::new();
+    assert_eq!(state.add_page(), Some(1));
+    let epoch = server.current_document_epoch();
+    let snapshot = server
+        .view
+        .snapshot(&mut state, epoch, Source::Agent)
+        .unwrap();
+    let source = Source::for_write(&snapshot);
+    assert!(state.remove_page(1));
+    assert_eq!(state.add_page(), Some(1));
+    let replacement = state.doc.pages.as_ref().unwrap()[1].clone();
+    assert_eq!(snapshot.doc.pages.as_ref().unwrap()[1].id, replacement.id);
+    *server.view.current(&state, epoch, Source::Agent).unwrap() =
+        op_editor_core::mcp_activity::Canvas::capture(&state);
+    let (ack, response) = mpsc::sync_channel(1);
+    server.waiting.push(PendingWrite {
+        source,
+        tool_name: "rename_page".into(),
+        cmd: EditorCommand::RenamePage {
+            index: 1,
+            name: "Stale".into(),
+        },
+        expected_epoch: Some(epoch),
+        ack,
+        since: Instant::now(),
+    });
+    server.pump(&mut state);
+    assert!(
+        !response
+            .recv_timeout(Duration::from_secs(1))
+            .unwrap()
+            .applied
+    );
+    assert_eq!(state.doc.pages.as_ref().unwrap()[1], replacement);
+    server.stop();
+}
+
+#[test]
 fn pump_rejects_queued_pending_write_whose_epoch_advanced_before_retry() {
     let (req_tx, req_rx) = mpsc::channel();
     let (stop_tx, _stop_rx) = mpsc::channel();
@@ -118,6 +161,7 @@ fn pump_rejects_queued_pending_write_whose_epoch_advanced_before_retry() {
     // session). It must NOT go through the immediate `Apply` arm again.
     let (stale_tx, stale_rx) = mpsc::sync_channel(1);
     server.waiting.push(PendingWrite {
+        source: Source::Agent,
         tool_name: "clear_selection".to_string(),
         cmd: EditorCommand::ClearSelection,
         expected_epoch: Some(routing_epoch),
@@ -129,6 +173,7 @@ fn pump_rejects_queued_pending_write_whose_epoch_advanced_before_retry() {
     server.set_current_path(Some(PathBuf::from("/tmp/op-queued-b.op")));
 
     let mut state = EditorState::new();
+    state.editor_ui.agent_settings.mcp_shared_view = true;
     state.selection.anchor = op_editor_core::NodeId::new("n1");
     state.selection.set = vec![op_editor_core::NodeId::new("n1")];
 
@@ -150,6 +195,7 @@ fn pump_rejects_queued_pending_write_whose_epoch_advanced_before_retry() {
     // Control: a queued write carrying the CURRENT epoch still applies on retry.
     let (fresh_tx, fresh_rx) = mpsc::sync_channel(1);
     server.waiting.push(PendingWrite {
+        source: Source::Agent,
         tool_name: "clear_selection".to_string(),
         cmd: EditorCommand::ClearSelection,
         expected_epoch: Some(server.current_document_epoch()),

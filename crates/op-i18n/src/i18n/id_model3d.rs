@@ -275,6 +275,23 @@ pub fn lookup(key: &str) -> Option<&'static str> {
         "cad.centerHint" => "Masukkan pusat dan ukuran lalu terapkan.",
         "cad.gridHint" => "Margin diukur dari tepi ke pusat lubang. Coba contoh.",
         "cad.finish" => "Selesai",
+        "settings.mcp.sharedView" => "Bagikan tampilan kanvas",
+        "settings.mcp.sharedViewDesc" => {
+            "Izinkan MCP mengubah halaman, pilihan, alat, dan tampilan"
+        }
+        "mcp.activity" => "Aktivitas MCP",
+        "mcp.edited" => "MCP mengedit",
+        "mcp.following" => "Mengikuti MCP",
+        "mcp.waiting" => "Menunggu edit MCP",
+        "mcp.noTarget" => "Diedit · Tanpa target",
+        "mcp.locate" => "Temukan",
+        "mcp.result" => "Lihat hasil",
+        "mcp.follow" => "Ikuti",
+        "mcp.stop" => "Berhenti",
+        "mcp.return" => "Tampilan saya",
+        "mcp.settings" => "Setelan MCP · Bagikan tampilan",
+        "mcp.stopped" => "Tidak lagi mengikuti",
+        "mcp.resume" => "Lanjutkan",
         _ => return None,
     })
 }
